@@ -1,5 +1,5 @@
 export class UpdateAnamnesisDto {
   additionalInformation: string;
-  professionalId: string;
+  tutorId: string;
   duration: number;
 }

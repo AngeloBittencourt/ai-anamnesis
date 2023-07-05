@@ -12,33 +12,33 @@ datasource db {
 
 model Language {
   id                  String      @id @default(uuid())
-  languageShortCode   String      @unique
-  languageDescription String
+  languageShortCode   String      @unique @map("language_short_code")
+  languageDescription String      @map("language_description")
   anamnesis           Anamnesis[]
 
   @@map("language")
 }
 
 model Anamnesis {
-  id                    String        @id @default(uuid())
-  createdAt             DateTime      @default(now())
-  updatedAt             DateTime      @updatedAt
-  languageId            String
-  language              Language      @relation(fields: [languageId], references: [id])
+  id                    String     @id @default(uuid())
+  createdAt             DateTime   @default(now()) @map("created_at")
+  updatedAt             DateTime   @default(now()) @updatedAt @map("updated_at")
+  languageId            String     @map("language_id")
+  language              Language   @relation(fields: [languageId], references: [id])
   problem               String
-  status                String        @default("INITIATED")
+  status                String     @default("INITIATED")
   questions             Question[]
-  professional          Professional? @relation(fields: [professionalId], references: [id])
-  professionalId        String?
-  additionalInformation String?
-  duration              Int           @default(3)
+  tutor                 Tutor?     @relation(fields: [tutorId], references: [id])
+  tutorId               String?    @map("tutor_id")
+  additionalInformation String?    @map("additional_information")
+  duration              Int        @default(3)
 
   @@map("anamnesis")
 }
 
 model Question {
   id          String    @id @default(uuid())
-  anamnesisId String
+  anamnesisId String    @map("anamnesis_id")
   anamnesis   Anamnesis @relation(fields: [anamnesisId], references: [id])
   stem        String
   skipped     Boolean   @default(false)
@@ -50,22 +50,24 @@ model Question {
 
 model Choice {
   id         String   @id @default(uuid())
-  choiceText String
-  questionId String
+  choiceText String   @map("choice_text")
+  questionId String   @map("question_id")
   question   Question @relation(fields: [questionId], references: [id])
   chosen     Boolean  @default(false)
 
   @@map("choice")
 }
 
-model Professional {
-  id             String      @id @default(uuid())
-  professionalId String      @unique @default(uuid())
-  name           String
-  job            String
-  bio            String
-  avatar         String?
-  anamnesis      Anamnesis[]
+model Tutor {
+  id          String      @id @default(uuid())
+  anamnesisId String      @map("anamnesis_id")
+  name        String
+  age         Int
+  gender      String
+  job         String
+  bio         String
+  avatar      String?
+  Anamnesis   Anamnesis[]
 
-  @@map("professional")
+  @@map("tutor")
 }

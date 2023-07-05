@@ -8,6 +8,7 @@ import { AiInterfaceModule } from './ai-interface/ai-interface.module';
 import { LanguagesModule } from './languages/languages.module';
 import { QuestionsModule } from './questions/questions.module';
 import { ChoicesModule } from './choices/choices.module';
+import { TutorsModule } from './tutors/tutors.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ChoicesModule } from './choices/choices.module';
     LanguagesModule,
     QuestionsModule,
     ChoicesModule,
+    TutorsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

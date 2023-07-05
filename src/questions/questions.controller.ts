@@ -36,8 +36,6 @@ export class QuestionsController {
     const questionsCount =
       await this.questionsService.getQuestionsCountByAnamnesisId(anamnesisId);
 
-    console.log(questionsCount);
-
     if (questionsCount >= 10) {
       throw new HttpException(
         'This anamnesis already has 10 questions.',
