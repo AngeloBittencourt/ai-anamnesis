@@ -13,4 +13,12 @@ export class LanguagesService {
       },
     });
   }
+
+  getLanguageId(id: string): Promise<Language> {
+    return this.prisma.language.findUnique({
+      where: {
+        id: id,
+      },
+    });
+  }
 }

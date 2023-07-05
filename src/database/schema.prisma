@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Language {
+  id                  String      @id @default(uuid())
+  languageShortCode   String      @unique
+  languageDescription String
+  anamnesis           Anamnesis[]
+
+  @@map("language")
+}
+
+model Anamnesis {
+  id                    String        @id @default(uuid())
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  languageId            String
+  language              Language      @relation(fields: [languageId], references: [id])
+  problem               String
+  status                String        @default("INITIATED")
+  questions             Question[]
+  professional          Professional? @relation(fields: [professionalId], references: [id])
+  professionalId        String?
+  additionalInformation String?
+  duration              Int           @default(3)
+
+  @@map("anamnesis")
+}
+
+model Question {
+  id          String    @id @default(uuid())
+  anamnesisId String
+  anamnesis   Anamnesis @relation(fields: [anamnesisId], references: [id])
+  stem        String
+  skipped     Boolean   @default(false)
+  answered    Boolean   @default(false)
+  choices     Choice[]
+
+  @@map("question")
+}
+
+model Choice {
+  id         String   @id @default(uuid())
+  choiceText String
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id])
+  chosen     Boolean  @default(false)
+
+  @@map("choice")
+}
+
+model Professional {
+  id             String      @id @default(uuid())
+  professionalId String      @unique @default(uuid())
+  name           String
+  job            String
+  bio            String
+  avatar         String?
+  anamnesis      Anamnesis[]
+
+  @@map("professional")
+}
