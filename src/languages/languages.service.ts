@@ -1,0 +1,16 @@
+import { Injectable } from '@nestjs/common';
+import { Language } from '@prisma/client';
+import { PrismaService } from 'src/database/prisma.service';
+
+@Injectable()
+export class LanguagesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  getLanguageByShortCode(shortCode: string): Promise<Language> {
+    return this.prisma.language.findUnique({
+      where: {
+        languageShortCode: shortCode,
+      },
+    });
+  }
+}
