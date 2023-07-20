@@ -10,6 +10,7 @@ import { ChoicesService } from './choices.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto';
 import { CreateChoiceDto } from 'src/choices/dto/create-choice.dto';
+import { ApiOperation } from '@nestjs/swagger';
 
 @Controller('anamnesis/:anamnesisId/questions/:questionId')
 export class ChoicesController {
@@ -19,6 +20,7 @@ export class ChoicesController {
   ) {}
 
   @Post('')
+  @ApiOperation({ summary: 'Answer one question.' })
   async answerMany(
     @Param('anamnesisId') anamnesisId: string,
     @Param('questionId') questionId: string,
@@ -28,16 +30,26 @@ export class ChoicesController {
       questionId,
       choiceIds,
     );
+
+    if (!choiceIds || choiceIds?.length === 0) {
+      throw new HttpException(
+        `Choices IDs must be sent.`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     if (choices.length != choiceIds.length) {
       const foundChoiceIds = choices.map((choice) => choice.id);
       const notFound = choiceIds.filter(
         (choiceId) => foundChoiceIds.indexOf(choiceId) === -1,
       );
 
-      throw new HttpException(
-        `Choice ID not found. ${JSON.stringify(notFound)}`,
-        HttpStatus.BAD_REQUEST,
-      );
+      if (notFound.length > 0) {
+        throw new HttpException(
+          `Choice ID not found. ${JSON.stringify(notFound)}`,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
     }
 
     await this.choicesService.chooseMany(questionId, choiceIds);
@@ -45,6 +57,7 @@ export class ChoicesController {
   }
 
   @Post('choices')
+  @ApiOperation({ summary: 'Create a custom choice for a question.' })
   async createCustomChoice(
     @Param('anamnesisId') anamnesisId: string,
     @Param('questionId') questionId: string,

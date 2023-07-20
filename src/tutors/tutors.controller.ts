@@ -1,4 +1,11 @@
-import { Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpException,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { Tutor } from '@prisma/client';
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
 import { LanguagesService } from 'src/languages/languages.service';
@@ -20,6 +27,15 @@ export class TutorsController {
 
   @Post()
   async create(@Param('anamnesisId') anamnesisId: string) {
+    const tutors = await this.tutorsService.findAll(anamnesisId);
+
+    if (tutors.length > 0) {
+      throw new HttpException(
+        "There's already tutors for this anamnesis.",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
     const language = await this.languageService.getLanguageId(
       anamnesis.languageId,

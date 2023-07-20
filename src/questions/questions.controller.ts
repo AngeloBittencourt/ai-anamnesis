@@ -17,6 +17,7 @@ import { CreateChoiceDto } from '../choices/dto/create-choice.dto';
 import { ChoicesService } from 'src/choices/choices.service';
 import { LanguagesService } from 'src/languages/languages.service';
 import { UpdateQuestionDto } from './dto/update-question.dto';
+import { CreateQuestionsRequestDto } from './dto/create-questions-request.dto';
 
 @Controller('anamnesis/:anamnesisId/questions')
 export class QuestionsController {
@@ -31,7 +32,7 @@ export class QuestionsController {
   @Post()
   async createQuestions(
     @Param('anamnesisId') anamnesisId: string,
-    @Query('size') size: number,
+    @Query('size') query: CreateQuestionsRequestDto,
   ) {
     const questionsCount =
       await this.questionsService.getQuestionsCountByAnamnesisId(anamnesisId);
@@ -51,7 +52,7 @@ export class QuestionsController {
     const aiResponse = await this.questionsAiService.getQuestions(
       language.languageDescription,
       anamnesis.problem,
-      size || 3,
+      query.size || 3,
     );
 
     const choices = [];

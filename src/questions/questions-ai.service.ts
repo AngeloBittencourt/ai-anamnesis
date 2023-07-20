@@ -18,7 +18,7 @@ export class QuestionsAiService {
         {{questions-count}} = ${quantity}
         
         //json
-        Retorne o código em formato JSON válido utilizando o seguinte exemplo: [{"details-number": 1, "details-question": "", "details-options":[]}]
+        Retorne o código em formato JSON válido utilizando o seguinte exemplo: { "questions": [{"details-number": 1, "details-question": "", "details-options":[]}]}
         Sendo details-number um contador para cada pergunta.
         
         //contexto
@@ -41,7 +41,7 @@ export class QuestionsAiService {
       questionPrompt,
     );
 
-    return aiResponse.content.map(
+    return aiResponse.content.questions.map(
       (question) =>
         new QuestionAiDto(
           question['details-number'],

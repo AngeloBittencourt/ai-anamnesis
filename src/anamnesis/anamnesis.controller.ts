@@ -13,6 +13,7 @@ import { AnamnesisService } from './anamnesis.service';
 import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-language.dto';
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto';
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
+import { ApiOperation } from '@nestjs/swagger';
 
 @Controller('anamnesis')
 export class AnamnesisController {
@@ -22,6 +23,7 @@ export class AnamnesisController {
   ) {}
 
   @Post()
+  @ApiOperation({ summary: 'Create new anamnesis' })
   async create(
     @Body() createAnamnesisDto: CreateAnamnesisDto,
   ): Promise<Anamnesis> {
@@ -44,6 +46,7 @@ export class AnamnesisController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Update a anamnesis' })
   update(
     @Param('id') id: string,
     @Body() updateAnamnesisDto: UpdateAnamnesisDto,
