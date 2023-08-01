@@ -12,8 +12,6 @@ export class QuestionsService {
     return this.prisma.question.count({
       where: {
         anamnesisId,
-        skipped: false,
-        answered: false,
       },
     });
   }
@@ -23,12 +21,10 @@ export class QuestionsService {
     size?: number,
   ): Promise<Question[]> {
     return this.prisma.question.findMany({
-      take: size || 5,
+      take: size || 3,
       skip: 0,
       where: {
         anamnesisId,
-        skipped: false,
-        answered: false,
       },
       include: {
         choices: true,

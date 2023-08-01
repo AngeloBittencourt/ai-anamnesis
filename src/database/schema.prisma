@@ -65,7 +65,7 @@ model Tutor {
   age         Int
   gender      String
   job         String
-  bio         String
+  bio         String      @db.VarChar(512)
   avatar      String?
   Anamnesis   Anamnesis[]
 

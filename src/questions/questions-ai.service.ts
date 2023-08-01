@@ -15,7 +15,7 @@ export class QuestionsAiService {
       setup: `
         //variáveis
         {{user-problem}} = "${problem}"
-        {{questions-count}} = ${quantity}
+        {{questions-count}} = ${quantity || 3}
         
         //json
         Retorne o código em formato JSON válido utilizando o seguinte exemplo: { "questions": [{"details-number": 1, "details-question": "", "details-options":[]}]}

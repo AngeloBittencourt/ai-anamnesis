@@ -6,7 +6,7 @@ export class AiInterfaceService {
   async requestToAi(language, prompt) {
     const config = {
       url: 'https://api.openai.com/v1/chat/completions',
-      model: 'gpt-4-0314',
+      model: 'gpt-4-0613',
       organization: 'org-LUlB4csXdc7WYxm5YySxQDri',
       token: '***REMOVED_OPENAI_KEY***',
     };
@@ -17,7 +17,7 @@ export class AiInterfaceService {
       Aja como um robô que só sabe responder perguntas em JSON válido.
       Traga somente o JSON, sem outras explicações.
       Nunca traga uma variável nas perguntas ou respostas, sempre o conteúdo das variáveis já interpretado.
-      De sua resposta na melhor gramática em {{lang}}.
+      De sua resposta na melhor gramática em {{lang}}. Mas não traduza o nome das propriedades do JSON.
       Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "problem": "illegal" }
       Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "problem": "brand" }
     `;
@@ -51,6 +51,9 @@ export class AiInterfaceService {
 
     const response = await axios(requestObj);
 
+    console.log(requestObj.data.messages);
+    console.log(response.data.choices);
+
     return {
       content: this._validateResponse(
         this._parsePromptResponse(this._extractPromptResponse(response)),
@@ -62,8 +65,10 @@ export class AiInterfaceService {
     if (parsedResponse.problem) {
       switch (parsedResponse.problem) {
         case 'illegal':
+          console.log(parsedResponse);
           throw new Error('Something illegal');
         case 'branch':
+          console.log(parsedResponse);
           throw new Error('Something envolving a brand');
         default:
           break;

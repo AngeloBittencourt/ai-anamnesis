@@ -25,15 +25,12 @@ export class TutorsController {
     private readonly tutorsAiService: TutorsAiService,
   ) {}
 
-  @Post()
-  async create(@Param('anamnesisId') anamnesisId: string) {
+  @Get()
+  async findAll(@Param('anamnesisId') anamnesisId: string): Promise<Tutor[]> {
     const tutors = await this.tutorsService.findAll(anamnesisId);
 
     if (tutors.length > 0) {
-      throw new HttpException(
-        "There's already tutors for this anamnesis.",
-        HttpStatus.BAD_REQUEST,
-      );
+      return tutors;
     }
 
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
@@ -45,7 +42,7 @@ export class TutorsController {
       100,
     );
 
-    const aiTutors = await this.tutorsAiService.createProfessionals(
+    const aiTutors = await this.tutorsAiService.createTutors(
       anamnesis,
       language.languageDescription,
       questions,
@@ -66,10 +63,7 @@ export class TutorsController {
     });
 
     await this.tutorsService.createMany(createTutorDtos);
-  }
 
-  @Get()
-  findAll(@Param('anamnesisId') anamnesisId: string): Promise<Tutor[]> {
     return this.tutorsService.findAll(anamnesisId);
   }
 

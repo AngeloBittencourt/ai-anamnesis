@@ -7,7 +7,7 @@ import { TutorAiDto } from './dto/tutor-ai.dto';
 export class TutorsAiService {
   constructor(private readonly aiInterfaceService: AiInterfaceService) {}
 
-  async createProfessionals(
+  async createTutors(
     anamnesis: Anamnesis,
     language,
     questions: Question[],
@@ -33,7 +33,7 @@ export class TutorsAiService {
       `,
       request: `
         //pedido
-        Traga os 3 melhores profissionais fictícios para resolver esse problema. Para cada profissional desta lista de um nome completo (com nome e sobrenome) fictício. Traga o sexo biológico destes profissional. Traga a idade deste profissional. Traga a profissão desta pessoa. Traga também uma descrição de 200 caracteres do que essa pessoa faz no dia a dia que justifica ela ser o melhor profissional para resolver esse problema com as respostas já fornecidas. Traga para cada profissional um array com as palavras-chave ligadas a cada especialidade.
+        Traga os 3 melhores tutores fictícios para resolver esse problema. Para cada tutor desta lista de um nome completo (com nome e sobrenome) fictício. Traga o sexo biológico destes tutores. Traga a idade deste tutor. Traga a profissão desta pessoa. Traga também uma descrição de 200 caracteres do que essa pessoa faz no dia a dia que justifica ela ser o melhor tutor para resolver esse problema com as respostas já fornecidas. Traga para cada tutor um array com as palavras-chave ligadas a cada especialidade.
       `,
     };
 
@@ -42,7 +42,6 @@ export class TutorsAiService {
       tutorPrompt,
     );
 
-    console.log(aiResponse);
     return aiResponse.content.tutors.map(
       (tutor) =>
         new TutorAiDto(

@@ -1,23 +1,12 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpException,
-  HttpStatus,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
-import { QuestionsService } from './questions.service';
-import { QuestionsAiService } from './questions-ai.service';
+import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
-import { CreateQuestionDto } from './dto/create-question.dto';
-import { CreateChoiceDto } from '../choices/dto/create-choice.dto';
 import { ChoicesService } from 'src/choices/choices.service';
 import { LanguagesService } from 'src/languages/languages.service';
+import { CreateChoiceDto } from '../choices/dto/create-choice.dto';
+import { CreateQuestionDto } from './dto/create-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
-import { CreateQuestionsRequestDto } from './dto/create-questions-request.dto';
+import { QuestionsAiService } from './questions-ai.service';
+import { QuestionsService } from './questions.service';
 
 @Controller('anamnesis/:anamnesisId/questions')
 export class QuestionsController {
@@ -29,19 +18,19 @@ export class QuestionsController {
     private readonly languageService: LanguagesService,
   ) {}
 
-  @Post()
-  async createQuestions(
+  @Get()
+  async findAll(
     @Param('anamnesisId') anamnesisId: string,
-    @Query('size') query: CreateQuestionsRequestDto,
+    @Query('size') size: number,
   ) {
+    if (!size) size = 3;
+    if (size > 10) size = 10;
+
     const questionsCount =
       await this.questionsService.getQuestionsCountByAnamnesisId(anamnesisId);
 
-    if (questionsCount >= 10) {
-      throw new HttpException(
-        'This anamnesis already has 10 questions.',
-        HttpStatus.BAD_REQUEST,
-      );
+    if (questionsCount >= size) {
+      return this.questionsService.getQuestionsByAnamnesisId(anamnesisId, size);
     }
 
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
@@ -52,7 +41,7 @@ export class QuestionsController {
     const aiResponse = await this.questionsAiService.getQuestions(
       language.languageDescription,
       anamnesis.problem,
-      query.size || 3,
+      size - questionsCount,
     );
 
     const choices = [];
@@ -68,13 +57,7 @@ export class QuestionsController {
     }
 
     await this.choicesService.createMany(choices);
-  }
 
-  @Get()
-  async findAll(
-    @Param('anamnesisId') anamnesisId: string,
-    @Query('size') size: number,
-  ) {
     return this.questionsService.getQuestionsByAnamnesisId(anamnesisId, size);
   }
 
