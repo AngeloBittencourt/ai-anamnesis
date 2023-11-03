@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Anamnesis, Choice, Question, Tutor } from '@prisma/client';
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
 import {
+  ClassAditionalDto,
   CourseCategoryDto,
   CourseClasContetDto,
   CourseModuleDto,
@@ -396,5 +397,65 @@ export class CoursesAiService {
     );
 
     return aiResponse.content;
+  }
+
+  async aditionalClasses(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string,
+    promise: string,
+    classe,
+  ) {
+    const questionPrompt = {
+      setup: `
+        //variáveis
+        {{user-problem}} = "${anamnesis.problem}"
+        {{user-answers}} = '${JSON.stringify(questions)}'
+        {{course-details}} = "${anamnesis.additionalInformation}"
+        {{tutor-name}} = "${tutor.name}"
+        {{tutor-gender}} = "${tutor.gender}"
+        {{tutor-age}} = "${tutor.age}"
+        {{tutor-profession}} =  "${tutor.job}"
+        {{tutor-description}} = "${tutor.bio}"
+        {{course-time}} = "${anamnesis.duration}"
+        {{course-title}} = "${title}"
+        {{course-promise}} = "${promise}"
+        {{course-module}} = "${classe.module.title}"
+        {{course-class}} = "${classe.title}"
+        {{course-next-class}} = "${
+          classe.hasNextClass ? classe.nextClass.title : null
+        }"
+        
+        //json
+        Retorne em formato JSON válido seguindo o seguinte exemplo: { "class-example": "", "class-wrapup": "", "class-lifewide": ""}.
+      `,
+      request: `
+        //contexto
+        Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
+        Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
+        Entendendo que o nome do curso é esse: {{course-title}}.
+        Entendendo que é um curso de {{course-time}} módulos. 
+        Entendendo que a promessa do curso é {{course-promise}}.
+
+        //pedido
+        Para esse módulo {{course-module}} e essa aula {{course-class}}.
+        Traga exemplos possíveis de mercado para essa aula.
+        Traga um wrap-up para esse aula.
+        Traga uma proposta de prática imaginando a metodologia lifewide learning. Já traga como uma tarefa como se fosse o aluno já lendo o que deve fazer. Lembrando que não precisa entregar, executar a tarefa só ajuda o aluno a melhorar o que aprendeu.
+      `,
+    };
+    const aiResponse = await this.aiInterfaceService.requestToAi(
+      language,
+      questionPrompt,
+    );
+
+    const classes = aiResponse.content;
+    return new ClassAditionalDto(
+      classes['class-example'],
+      classes['class-wrapup'],
+      classes['class-lifewide'],
+    );
   }
 }
