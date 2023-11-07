@@ -56,7 +56,7 @@ export class CoursesAiService {
         Traga também esse mesmo título com limite de até 60 caracteres para meta title.
         Traga também uma descrição com foco em SEO com até 160 caracteres para meta description.
         Traga também 5 palavras-chave sobre o conteúdo do curso com foco em SEO para esse curso. Seja especifico nessas palavras-chave trazendo conteúdos do curso. Traga 3 palavras simples e outras 2 compostas. Não traga palavras ligadas o nível ou formato do curso.
-        Traga também uma URL do curso, que seja boa para seo e comece com o domínio "https://www.lifewide.com/ utilizando somente os substantivos.
+        Traga também uma URL do curso, que seja boa para seo utilizando somente os substantivos, não insira '/' na url.
       `,
     };
     const aiResponse = await this.aiInterfaceService.requestToAi(
@@ -441,9 +441,11 @@ export class CoursesAiService {
 
         //pedido
         Para esse módulo {{course-module}} e essa aula {{course-class}}.
-        Traga exemplos possíveis de mercado para essa aula.
+        Traga exemplo possível de mercado para essa aula.
         Traga um wrap-up para esse aula.
-        Traga uma proposta de prática imaginando a metodologia lifewide learning. Já traga como uma tarefa como se fosse o aluno já lendo o que deve fazer. Lembrando que não precisa entregar, executar a tarefa só ajuda o aluno a melhorar o que aprendeu.
+        Traga uma proposta de prática imaginando a metodologia lifewide learning. Já traga como uma tarefa como se fosse o aluno já lendo o que deve fazer. 
+        Lembrando que não precisa entregar, executar a tarefa só ajuda o aluno a melhorar o que aprendeu.
+        Não crie novas chaves no objeto apenas retorne conforme o exmplo.
       `,
     };
     const aiResponse = await this.aiInterfaceService.requestToAi(

@@ -13,7 +13,7 @@ export class AnamnesisAiService {
         {{user-problem}} = "${problem}"
         
         //json
-        Responsa utilizando JSON válido seguindo o exemplo: {"problem-improper":true/false, "problem-brand":true/false}
+        Responda utilizando JSON válido seguindo o exemplo: {"problem-improper":true/false, "problem-brand":true/false}
       `,
       request: `
         //contexto

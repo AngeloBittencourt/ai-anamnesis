@@ -46,6 +46,7 @@ export class AiInterfaceService {
               (prompt.setup ? `\n${prompt.setup}` : ''),
           },
         ],
+        response_format: { type: 'json_object' },
       },
     };
 
