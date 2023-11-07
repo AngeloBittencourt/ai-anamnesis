@@ -2,11 +2,14 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateAnamnesisDto {
   @ApiProperty()
-  additionalInformation: string;
+  additionalInformation?: string;
 
   @ApiProperty()
-  tutorId: string;
+  tutorId?: string;
 
   @ApiProperty()
-  duration: number;
+  duration?: number;
+
+  @ApiProperty()
+  explain?: string;
 }

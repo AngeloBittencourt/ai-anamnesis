@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Choice } from '@prisma/client';
-import { PrismaService } from 'src/database/prisma.service';
 import { CreateChoiceDto } from 'src/choices/dto/create-choice.dto';
+import { PrismaService } from 'src/database/prisma.service';
 
 @Injectable()
 export class ChoicesService {
@@ -36,7 +36,18 @@ export class ChoicesService {
     });
   }
 
-  chooseMany(questionId: string, choiceIds: string[]) {
+  async findManyByChosen(questionId: string): Promise<Choice[]> {
+    return this.prisma.choice.findMany({
+      where: {
+        questionId,
+        chosen: {
+          equals: true,
+        },
+      },
+    });
+  }
+
+  chooseMany(questionId: string, choiceIds: string[], selected: boolean) {
     return this.prisma.choice.updateMany({
       where: {
         questionId,
@@ -45,7 +56,7 @@ export class ChoicesService {
         },
       },
       data: {
-        chosen: true,
+        chosen: selected,
       },
     });
   }

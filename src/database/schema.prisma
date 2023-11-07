@@ -32,15 +32,18 @@ model Anamnesis {
   tutorId               String?    @map("tutor_id")
   additionalInformation String?    @map("additional_information")
   duration              Int        @default(3)
+  explain               String?    @db.VarChar(1000)
 
   @@map("anamnesis")
 }
 
 model Question {
   id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
   anamnesisId String    @map("anamnesis_id")
   anamnesis   Anamnesis @relation(fields: [anamnesisId], references: [id])
-  stem        String
+  stem        String    @db.VarChar(512)
   skipped     Boolean   @default(false)
   answered    Boolean   @default(false)
   choices     Choice[]
@@ -67,6 +70,7 @@ model Tutor {
   job         String
   bio         String      @db.VarChar(512)
   avatar      String?
+  explainMore String?     @map("explain_more") @db.VarChar(1000)
   Anamnesis   Anamnesis[]
 
   @@map("tutor")

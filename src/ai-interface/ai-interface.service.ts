@@ -6,7 +6,7 @@ export class AiInterfaceService {
   async requestToAi(language, prompt) {
     const config = {
       url: 'https://api.openai.com/v1/chat/completions',
-      model: 'gpt-4-0613',
+      model: process.env.MODEL,
       organization: 'org-LUlB4csXdc7WYxm5YySxQDri',
       token: '***REMOVED_OPENAI_KEY***',
     };
@@ -32,7 +32,7 @@ export class AiInterfaceService {
       },
       data: {
         model: config.model,
-        max_tokens: 1000,
+        max_tokens: +process.env.MAX_TOKENS,
         n: 1,
         messages: [
           {

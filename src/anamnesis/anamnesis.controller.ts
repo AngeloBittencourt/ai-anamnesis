@@ -1,25 +1,30 @@
 import {
   Body,
   Controller,
+  Get,
   HttpException,
   HttpStatus,
   Param,
   Patch,
   Post,
 } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { Anamnesis } from '@prisma/client';
 import { LanguagesService } from 'src/languages/languages.service';
+import { QuestionsService } from 'src/questions/questions.service';
+import { AnamnesisAiService } from './anamnesis-ai.service';
 import { AnamnesisService } from './anamnesis.service';
 import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-language.dto';
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto';
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
-import { ApiOperation } from '@nestjs/swagger';
 
 @Controller('anamnesis')
 export class AnamnesisController {
   constructor(
     private readonly anamnesisService: AnamnesisService,
     private readonly languageService: LanguagesService,
+    private readonly questionsService: QuestionsService,
+    private readonly anamnesisAiService: AnamnesisAiService,
   ) {}
 
   @Post()
@@ -30,12 +35,12 @@ export class AnamnesisController {
     const language = await this.languageService.getLanguageByShortCode(
       createAnamnesisDto.language || 'pt-BR',
     );
-
     const result = await this.anamnesisService.create(
       new CreateAnamnesisWithLanguageDto(
         createAnamnesisDto.problem,
         language.id,
       ),
+      language.languageDescription,
     );
 
     if (!result) {
@@ -43,6 +48,33 @@ export class AnamnesisController {
     }
 
     return result;
+  }
+
+  @Get(':anamnesisId/summary')
+  @ApiOperation({ summary: 'Anamnesis explain message' })
+  async getExplain(@Param('anamnesisId') anamnesisId: string) {
+    try {
+      const anamnesis = await this.anamnesisService.findOne(anamnesisId);
+      if (anamnesis.explain) {
+        return { explain: anamnesis.explain };
+      }
+      const language = await this.languageService.getLanguageId(
+        anamnesis.languageId,
+      );
+      const questions = await this.questionsService.getAnsweredQuestions(
+        anamnesisId,
+      );
+      const aiExplain = await this.anamnesisAiService.anamnesisExplain(
+        anamnesis,
+        language.languageDescription,
+        questions,
+      );
+      console.log(aiExplain);
+      await this.anamnesisService.update(anamnesisId, aiExplain);
+      return aiExplain;
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   @Patch(':id')

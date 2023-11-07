@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
-import { PrismaService } from 'src/database/prisma.service';
-import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-language.dto';
-import { AnamnesisAiService } from './anamnesis-ai.service';
 import { Anamnesis } from '@prisma/client';
+import { PrismaService } from 'src/database/prisma.service';
+import { AnamnesisAiService } from './anamnesis-ai.service';
+import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-language.dto';
+import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
 
 @Injectable()
 export class AnamnesisService {
@@ -16,8 +16,12 @@ export class AnamnesisService {
     return this.prisma.anamnesis.findUnique({ where: { id: anamnesisId } });
   }
 
-  async create(createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto) {
+  async create(
+    createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto,
+    language: string,
+  ) {
     const aiResponse = await this.anamnesisAiService.validateProblem(
+      language,
       createAnamnesisWithLanguageDto.problem,
     );
 

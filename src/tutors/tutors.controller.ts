@@ -1,11 +1,5 @@
-import {
-  Controller,
-  Get,
-  HttpException,
-  HttpStatus,
-  Param,
-  Post,
-} from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { Tutor } from '@prisma/client';
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
 import { LanguagesService } from 'src/languages/languages.service';
@@ -26,6 +20,7 @@ export class TutorsController {
   ) {}
 
   @Get()
+  @ApiOperation({ summary: 'Get the tutors' })
   async findAll(@Param('anamnesisId') anamnesisId: string): Promise<Tutor[]> {
     const tutors = await this.tutorsService.findAll(anamnesisId);
 
@@ -37,11 +32,9 @@ export class TutorsController {
     const language = await this.languageService.getLanguageId(
       anamnesis.languageId,
     );
-    const questions = await this.questionsService.getQuestionsByAnamnesisId(
+    const questions = await this.questionsService.getAnsweredQuestions(
       anamnesisId,
-      100,
     );
-
     const aiTutors = await this.tutorsAiService.createTutors(
       anamnesis,
       language.languageDescription,
@@ -67,8 +60,33 @@ export class TutorsController {
     return this.tutorsService.findAll(anamnesisId);
   }
 
+  @Get('introduction')
+  @ApiOperation({ summary: 'Introduce message for new questions' })
+  async introduceQuestion(@Param('anamnesisId') anamnesisId: string) {
+    const anamnesis = await this.anamnesisService.findOne(anamnesisId);
+    const language = await this.languageService.getLanguageId(
+      anamnesis.languageId,
+    );
+    const tutor = await this.tutorsService.findOne(anamnesis.tutorId);
+    if (tutor.explainMore) {
+      return { explainMore: tutor.explainMore };
+    }
+    const questions = await this.questionsService.getAnsweredQuestions(
+      anamnesisId,
+    );
+
+    const explainMore = await this.tutorsAiService.explainMore(
+      language.languageDescription,
+      anamnesis.problem,
+      tutor,
+      questions,
+    );
+    await this.tutorsService.updateone(tutor.id, explainMore);
+    return explainMore;
+  }
+
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<Tutor> {
-    return this.tutorsService.findOne(id);
+  async findOne(@Param('id') id: string): Promise<Tutor> {
+    return await this.tutorsService.findOne(id);
   }
 }

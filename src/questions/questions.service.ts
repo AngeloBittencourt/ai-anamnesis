@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import { Question } from '@prisma/client';
+import { PrismaService } from 'src/database/prisma.service';
 import { CreateQuestionDto } from './dto/create-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
-import { PrismaService } from 'src/database/prisma.service';
-import { Question } from '@prisma/client';
 
 @Injectable()
 export class QuestionsService {
@@ -18,16 +18,51 @@ export class QuestionsService {
 
   getQuestionsByAnamnesisId(
     anamnesisId: string,
-    size?: number,
+    size: number,
   ): Promise<Question[]> {
     return this.prisma.question.findMany({
-      take: size || 3,
+      orderBy: {
+        createdAt: 'asc',
+      },
+      take: size,
       skip: 0,
       where: {
         anamnesisId,
       },
       include: {
         choices: true,
+      },
+    });
+  }
+
+  getNewestsQuestions(anamnesisId: string, size: number): Promise<Question[]> {
+    return this.prisma.question.findMany({
+      orderBy: {
+        createdAt: 'asc',
+      },
+      skip: size,
+      where: {
+        anamnesisId,
+      },
+      include: {
+        choices: true,
+      },
+    });
+  }
+
+  getAnsweredQuestions(anamnesisId: string): Promise<Question[]> {
+    return this.prisma.question.findMany({
+      where: {
+        anamnesisId,
+        answered: true,
+        skipped: false,
+      },
+      include: {
+        choices: {
+          where: {
+            chosen: true,
+          },
+        },
       },
     });
   }

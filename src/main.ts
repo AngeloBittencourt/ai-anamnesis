@@ -18,7 +18,7 @@ async function bootstrap() {
     .setTitle(packageJson.title)
     .setDescription(packageJson.description)
     .setVersion(packageJson.version)
-    .addTag('caju-mais')
+    .addTag('Anamnesis')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

@@ -7,9 +7,10 @@ export class LanguagesService {
   constructor(private readonly prisma: PrismaService) {}
 
   getLanguageByShortCode(shortCode: string): Promise<Language> {
+    shortCode.toLowerCase();
     return this.prisma.language.findUnique({
       where: {
-        languageShortCode: shortCode,
+        languageShortCode: shortCode.toLowerCase(),
       },
     });
   }

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { ChoicesService } from './choices.service';
 import { PrismaModule } from 'src/database/prisma.module';
-import { ChoicesController } from './choices.controller';
 import { QuestionsService } from 'src/questions/questions.service';
+import { ChoicesController } from './choices.controller';
+import { ChoicesService } from './choices.service';
 
 @Module({
   imports: [PrismaModule],

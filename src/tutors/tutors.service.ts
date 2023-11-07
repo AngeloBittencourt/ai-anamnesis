@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { CreateTutorDto } from './dto/create-tutor.dto';
-import { PrismaService } from 'src/database/prisma.service';
 import { Tutor } from '@prisma/client';
+import { PrismaService } from 'src/database/prisma.service';
+import { CreateTutorDto } from './dto/create-tutor.dto';
+import { UpdateTutorDto } from './dto/update-tutor.dto';
 
 @Injectable()
 export class TutorsService {
@@ -23,5 +24,9 @@ export class TutorsService {
 
   findOne(id: string): Promise<Tutor> {
     return this.prisma.tutor.findUnique({ where: { id } });
+  }
+
+  async updateone(id: string, data: UpdateTutorDto): Promise<Tutor> {
+    return await this.prisma.tutor.update({ where: { id }, data });
   }
 }

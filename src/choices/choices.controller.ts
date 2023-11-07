@@ -6,11 +6,11 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
-import { ChoicesService } from './choices.service';
-import { QuestionsService } from 'src/questions/questions.service';
-import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto';
-import { CreateChoiceDto } from 'src/choices/dto/create-choice.dto';
 import { ApiOperation } from '@nestjs/swagger';
+import { CreateChoiceDto } from 'src/choices/dto/create-choice.dto';
+import { QuestionsService } from 'src/questions/questions.service';
+import { ChoicesService } from './choices.service';
+import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto';
 
 @Controller('anamnesis/:anamnesisId/questions/:questionId')
 export class ChoicesController {
@@ -31,12 +31,12 @@ export class ChoicesController {
       choiceIds,
     );
 
-    if (!choiceIds || choiceIds?.length === 0) {
-      throw new HttpException(
-        `Choices IDs must be sent.`,
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    // if (!choiceIds || choiceIds?.length === 0) {
+    //   throw new HttpException(
+    //     `Choices IDs must be sent.`,
+    //     HttpStatus.BAD_REQUEST,
+    //   );
+    // }
 
     if (choices.length != choiceIds.length) {
       const foundChoiceIds = choices.map((choice) => choice.id);
@@ -52,7 +52,26 @@ export class ChoicesController {
       }
     }
 
-    await this.choicesService.chooseMany(questionId, choiceIds);
+    const selectedChoices = await this.choicesService.findManyByChosen(
+      questionId,
+    );
+
+    console.log(selectedChoices);
+
+    if (selectedChoices.length !== choiceIds.length) {
+      const removeid = selectedChoices.filter(
+        (choice) => !choiceIds.includes(choice.id),
+      );
+      console.log(removeid);
+      removeid[0] !== undefined &&
+        (await this.choicesService.chooseMany(
+          questionId,
+          [removeid[0].id],
+          false,
+        ));
+    }
+
+    await this.choicesService.chooseMany(questionId, choiceIds, true);
     await this.questionsService.markAsAnswered(questionId);
   }
 
