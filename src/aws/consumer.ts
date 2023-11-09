@@ -177,6 +177,7 @@ export class MessageHandler {
         ),
     ]);
 
+    //class content
     // modules.map(async (module) => {
     //   await Promise.all(
     //     module.map(async ({ class: classe }) => {
@@ -209,41 +210,42 @@ export class MessageHandler {
     //   );
     // });
 
-    for (const module of modules) {
-      await Promise.all(
-        module.map(async ({ class: classe }) => {
-          console.log(classe);
-          try {
-            const { data } = await axios.get(
-              `${process.env.BFF_URL}/classes/${classe.id}`,
-            );
+    // class info
+    // for (const module of modules) {
+    //   await Promise.all(
+    //     module.map(async ({ class: classe }) => {
+    //       console.log(classe);
+    //       try {
+    //         const { data } = await axios.get(
+    //           `${process.env.BFF_URL}/classes/${classe.id}`,
+    //         );
 
-            const updateClassesData =
-              await this.coursesAiService.aditionalClasses(
-                anamnesis,
-                language,
-                tutor,
-                onelinedQuestions,
-                course.title,
-                promise,
-                data,
-              );
-            await axios.patch(
-              `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
-              {
-                example: updateClassesData.example,
-                wrapup: updateClassesData.wrapup,
-                lifewide: updateClassesData.lifewide,
-              },
-            );
-          } catch (error) {
-            console.log(error);
-          }
-        }),
-      );
+    //         const updateClassesData =
+    //           await this.coursesAiService.aditionalClasses(
+    //             anamnesis,
+    //             language,
+    //             tutor,
+    //             onelinedQuestions,
+    //             course.title,
+    //             promise,
+    //             data,
+    //           );
+    //         await axios.patch(
+    //           `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
+    //           {
+    //             example: updateClassesData.example,
+    //             wrapup: updateClassesData.wrapup,
+    //             lifewide: updateClassesData.lifewide,
+    //           },
+    //         );
+    //       } catch (error) {
+    //         console.log(error);
+    //       }
+    //     }),
+    //   );
 
-      await new Promise((resolve) => setTimeout(resolve, 60000)); // 60000 milissegundos = 60 segundos
-    }
+    //   await new Promise((resolve) => setTimeout(resolve, 60000)); // 60000 milissegundos = 60 segundos
+    // }
 
     sqs.deleteMessage(
       {
