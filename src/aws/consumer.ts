@@ -30,6 +30,7 @@ export class MessageHandler {
     };
     console.log(anamnesisId);
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
+
     // sqs.deleteMessage(
     //   {
     //     QueueUrl: process.env.AWS_QUEUE_URL,
@@ -43,6 +44,7 @@ export class MessageHandler {
     //     }
     //   },
     // );
+
     const language = await this.languageService.getLanguageId(
       anamnesis.languageId,
     );
@@ -177,38 +179,45 @@ export class MessageHandler {
         ),
     ]);
 
-    //class content
-    // modules.map(async (module) => {
-    //   await Promise.all(
-    //     module.map(async ({ class: classe }) => {
-    //       console.log(classe);
-    //       try {
-    //         const { data } = await axios.get(
-    //           `${process.env.BFF_URL}/classes/${classe.id}`,
-    //         );
+    const {
+      data: {
+        course: { modules: moduleInfo },
+      },
+    } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`);
 
-    //         const createdClassesData =
-    //           await this.coursesAiService.createClasses(
-    //             anamnesis,
-    //             language,
-    //             tutor,
-    //             onelinedQuestions,
-    //             course.title,
-    //             promise,
-    //             data,
-    //           );
-    //         await axios.patch(
-    //           `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
-    //           {
-    //             content: createdClassesData['class-content'],
-    //           },
-    //         );
-    //       } catch (error) {
-    //         console.log(error);
-    //       }
-    //     }),
-    //   );
-    // });
+    // class content
+    modules.map(async (module) => {
+      await Promise.all(
+        module.map(async ({ class: classe }) => {
+          try {
+            const { data } = await axios.get(
+              `${process.env.BFF_URL}/classes/${classe.id}`,
+            );
+
+            const createdClassesData =
+              await this.coursesAiService.createClasses(
+                anamnesis,
+                language,
+                tutor,
+                onelinedQuestions,
+                course.title,
+                promise,
+                data,
+                moduleInfo,
+              );
+            await axios.patch(
+              `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
+              {
+                content: createdClassesData['class-content'],
+              },
+            );
+          } catch (error) {
+            console.log(error);
+          }
+        }),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 60000)); // 60000 milissegundos = 60 segundos
+    });
 
     // class info
     // for (const module of modules) {

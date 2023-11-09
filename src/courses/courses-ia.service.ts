@@ -4,7 +4,6 @@ import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
 import {
   ClassAditionalDto,
   CourseCategoryDto,
-  CourseClasContetDto,
   CourseModuleDto,
   CourseOtherDataDto,
   CoursePrerequisiteDto,
@@ -162,7 +161,7 @@ export class CoursesAiService {
 
         //pedido
         Preciso que você formule a ementa de um curso de {{course-time}} módulos. Para cada módulo explique qual o beneficio de aprender esse módulo e que dor ele resolve.
-        Para cada módulo, traga 5 aulas em um array simples. Retorne apenas o JSON, com o título de cada módulo e o array com os títulos das aulas.
+        Para cada módulo, traga 2 aulas em um array simples. Retorne apenas o JSON, com o título de cada módulo e o array com os títulos das aulas.
       `,
     };
     const aiResponse = await this.aiInterfaceService.requestToAi(
@@ -353,7 +352,25 @@ export class CoursesAiService {
     title: string,
     promise: string,
     classe,
+    modules,
   ) {
+    interface Classes {
+      title: string;
+    }
+    interface Module {
+      title: string;
+      order: number;
+      classes: Classes[];
+    }
+
+    const onelinedModules: string[] = modules.map((module: Module) => {
+      return `No módulo ${module.order} que o título é ${
+        module.title
+      }, temos as seguintes aulas: ${module.classes.map((c) => c.title)} \n`;
+    });
+
+    console.log(onelinedModules);
+
     const questionPrompt = {
       setup: `
         //variáveis
@@ -373,6 +390,7 @@ export class CoursesAiService {
         {{course-next-class}} = "${
           classe.hasNextClass ? classe.nextClass.title : null
         }"
+        {{module-info}} = '${onelinedModules.map((e) => e)}'
         
         //json
         Retorne em formato JSON válido seguindo o exemplo: { "class-content": "" }
@@ -384,11 +402,14 @@ export class CoursesAiService {
         Entendendo que o nome do curso é esse: {{course-title}}.
         Entendendo que é um curso de {{course-time}} módulos. 
         Entendendo que a promessa do curso é {{course-promise}}.
+        {{module-info}}
 
+        
         //pedido
-        Crie um script de no mínimo 700 palavras que explique em detalhes com conteúdo do: {{course-module}} , {{course-class}}. Traga nesse script todo o conteúdo da aula explicando todos os conceitos. Lembre-se esta aula após gravada deve ter 15 minutos de duração e no mínimo 700 palavras.
+        Crie um texto de no mínimo 500 palavras que explique em detalhes com conteúdo do: {{course-module}} , {{course-class}}. 
+        Traga nesse texto todo o conteúdo da aula explicando todos os conceitos. Lembre-se esta aula após gravada deve ter no mínimo 500 palavras.
         Ao final faça menção sobre a próxima aula {{course-next-class}}.
-        Por fim, verifique se o texto está bem estruturado e fácil de ler, com frases curtas e parágrafos claros.
+        Verifique se o texto está bem estruturado e fácil de ler, com frases curtas e parágrafos claros.
       `,
     };
     const aiResponse = await this.aiInterfaceService.requestToAi(
