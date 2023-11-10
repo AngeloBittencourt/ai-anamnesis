@@ -363,10 +363,12 @@ export class CoursesAiService {
       classes: Classes[];
     }
 
-    const onelinedModules: string[] = modules.map((module: Module) => {
-      return `No módulo ${module.order} que o título é ${
-        module.title
-      }, temos as seguintes aulas: ${module.classes.map((c) => c.title)} \n`;
+    const onelinedModules = modules.map((module: Module) => {
+      return {
+        moduleOrder: module.order,
+        moduleTitle: module.title,
+        moduleClasses: module.classes.map((c) => c.title),
+      };
     });
 
     console.log(onelinedModules);
@@ -390,7 +392,6 @@ export class CoursesAiService {
         {{course-next-class}} = "${
           classe.hasNextClass ? classe.nextClass.title : null
         }"
-        {{module-info}} = '${onelinedModules.map((e) => e)}'
         
         //json
         Retorne em formato JSON válido seguindo o exemplo: { "class-content": "" }
@@ -402,8 +403,9 @@ export class CoursesAiService {
         Entendendo que o nome do curso é esse: {{course-title}}.
         Entendendo que é um curso de {{course-time}} módulos. 
         Entendendo que a promessa do curso é {{course-promise}}.
-        {{module-info}}
-
+        ${onelinedModules.map((module) => {
+          return `No módulo ${module.moduleOrder} que o título é ${module.moduleTitle}, temos as seguintes aulas ${module.moduleClasses} \n`;
+        })}
         
         //pedido
         Crie um texto de no mínimo 500 palavras que explique em detalhes com conteúdo do: {{course-module}} , {{course-class}}. 
