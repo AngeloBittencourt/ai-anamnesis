@@ -371,8 +371,6 @@ export class CoursesAiService {
       };
     });
 
-    console.log(onelinedModules);
-
     const questionPrompt = {
       setup: `
         //variáveis

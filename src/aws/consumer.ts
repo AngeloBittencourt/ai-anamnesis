@@ -227,7 +227,6 @@ export class MessageHandler {
     for (const module of modules) {
       await Promise.all(
         module.map(async ({ class: classe }) => {
-          console.log(classe);
           try {
             const { data } = await axios.get(
               `${process.env.BFF_URL}/classes/${classe.id}`,
