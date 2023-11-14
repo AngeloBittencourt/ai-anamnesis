@@ -70,7 +70,7 @@ export class MessageHandler {
 
     console.log(course);
 
-    const [, modules, promise] = await Promise.all([
+    const [, bonus, modules, promise] = await Promise.all([
       this.coursesAiService
         .createCategory(
           anamnesis,
@@ -87,6 +87,24 @@ export class MessageHandler {
                 category_id: data.id,
               }),
             ),
+        ),
+
+      //aula bonus
+      this.coursesAiService
+        .createBonus(
+          anamnesis,
+          language.languageDescription,
+          tutor,
+          onelinedQuestions,
+          course.title,
+        )
+        .then((data) =>
+          axios
+            .patch(`${process.env.COURSE_API_URL}/${course.id}`, {
+              objection_title: data.bonusObjection,
+              future_title: data.bonusFuture,
+            })
+            .then((res) => res.data.course),
         ),
 
       (async () => {
@@ -219,10 +237,6 @@ export class MessageHandler {
       );
     }
 
-    const sleep = (ms) => {
-      return new Promise((resolve) => setTimeout(resolve, ms));
-    };
-
     // class info
     for (const module of modules) {
       await Promise.all(
@@ -256,6 +270,40 @@ export class MessageHandler {
         }),
       );
     }
+
+    await this.coursesAiService
+      .createClasses(
+        anamnesis,
+        language.languageDescription,
+        tutor,
+        onelinedQuestions,
+        course.title,
+        promise,
+        { title: bonus.objection_title, hasNextClass: false },
+        moduleInfo,
+      )
+      .then((data) =>
+        axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
+          objection_content: data['class-content'],
+        }),
+      );
+
+    await this.coursesAiService
+      .createClasses(
+        anamnesis,
+        language.languageDescription,
+        tutor,
+        onelinedQuestions,
+        course.title,
+        promise,
+        { title: bonus.future_title, hasNextClass: false },
+        moduleInfo,
+      )
+      .then((data) =>
+        axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
+          future_content: data['class-content'],
+        }),
+      );
 
     sqs.deleteMessage(
       {

@@ -3,6 +3,7 @@ import { Anamnesis, Choice, Question, Tutor } from '@prisma/client';
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
 import {
   ClassAditionalDto,
+  CourseBonusDto,
   CourseCategoryDto,
   CourseModuleDto,
   CourseOtherDataDto,
@@ -385,7 +386,7 @@ export class CoursesAiService {
         {{course-time}} = "${anamnesis.duration}"
         {{course-title}} = "${title}"
         {{course-promise}} = "${promise}"
-        {{course-module}} = "${classe.module.title}"
+        {{course-module}} = "${classe.module.title || ' '}"
         {{course-class}} = "${classe.title}"
         {{course-next-class}} = "${
           classe.hasNextClass ? classe.nextClass.title : null
@@ -408,7 +409,11 @@ export class CoursesAiService {
         //pedido
         Crie um texto de no mínimo 500 palavras que explique em detalhes com conteúdo do: {{course-module}} , {{course-class}}. 
         Traga nesse texto todo o conteúdo da aula explicando todos os conceitos. Lembre-se esta aula após gravada deve ter no mínimo 500 palavras.
-        Ao final faça menção sobre a próxima aula {{course-next-class}}.
+        ${
+          classe.hasNextClass &&
+          ` Ao final faça menção sobre a próxima aula {{course-next-class}}.`
+        }
+       
         Verifique se o texto está bem estruturado e fácil de ler, com frases curtas e parágrafos claros.
       `,
     };
@@ -445,9 +450,6 @@ export class CoursesAiService {
         {{course-promise}} = "${promise}"
         {{course-module}} = "${classe.module.title}"
         {{course-class}} = "${classe.title}"
-        {{course-next-class}} = "${
-          classe.hasNextClass ? classe.nextClass.title : null
-        }"
         
         //json
         Retorne em formato JSON válido seguindo o seguinte exemplo: { "class-example": "", "class-wrapup": "", "class-lifewide": ""}.
@@ -479,6 +481,56 @@ export class CoursesAiService {
       classes['class-example'],
       classes['class-wrapup'],
       classes['class-lifewide'],
+    );
+  }
+
+  async createBonus(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string,
+  ) {
+    const questionPrompt = {
+      setup: `
+        //variáveis
+        {{user-problem}} = "${anamnesis.problem}"
+        {{user-answers}} = '${JSON.stringify(questions)}'
+        {{course-details}} = "${anamnesis.additionalInformation}"
+        {{tutor-name}} = "${tutor.name}"
+        {{tutor-gender}} = "${tutor.gender}"
+        {{tutor-age}} = "${tutor.age}"
+        {{tutor-profession}} =  "${tutor.job}"
+        {{tutor-description}} = "${tutor.bio}"
+        {{course-time}} = "${anamnesis.duration}"
+        {{course-title}} = "${title}"
+        
+        //json
+        Retorne em formato JSON válido seguindo o seguinte exemplo: {"course": { "course-bonus-objection": "", "course-bonus-future": ""}}.
+      `,
+      request: `
+        //contexto
+        Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
+        Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
+        Entendendo que o nome do curso é esse: {{course-title}}.
+
+
+        //pedido
+        Preciso que você formule o título de uma aula ou ferramenta bônus que mate uma objeção que poderia impedir uma pessoa de fazer o curso.
+        E preciso que formule o título de outra aula ou ferramenta bônus que ajude a pessoa a resolver um problema futuro que ela possa vir a ter assim que passe a ter resultados relevantes com o conhecimento que o curso lhe dará. 
+      `,
+    };
+    const aiResponse = await this.aiInterfaceService.requestToAi(
+      language,
+      questionPrompt,
+    );
+    console.log(aiResponse.content);
+
+    const { course } = aiResponse.content;
+
+    return new CourseBonusDto(
+      course['course-bonus-objection'],
+      course['course-bonus-future'],
     );
   }
 }

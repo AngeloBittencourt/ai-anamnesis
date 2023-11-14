@@ -23,6 +23,7 @@ export class CoursesController {
     const language = await this.languageService.getLanguageId(
       anamnesis.languageId,
     );
+
     const tutor = await this.tutorsService.findOne(anamnesis.tutorId);
 
     const questions = await this.questionsService.getAnsweredQuestions(

@@ -104,3 +104,13 @@ export class ClassAditionalDto {
   wrapup: string;
   lifewide: string;
 }
+
+export class CourseBonusDto {
+  constructor(bonusObjection: number, bonusFuture: string) {
+    this.bonusObjection = bonusObjection;
+    this.bonusFuture = bonusFuture;
+  }
+
+  bonusObjection: number;
+  bonusFuture: string;
+}
