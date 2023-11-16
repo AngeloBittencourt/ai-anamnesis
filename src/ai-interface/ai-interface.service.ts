@@ -18,9 +18,9 @@ export class AiInterfaceService {
       Traga somente o JSON, sem outras explicações.
       Nunca traga uma variável nas perguntas ou respostas, sempre o conteúdo das variáveis já interpretado.
       De sua resposta na melhor gramática em {{lang}}. Mas não traduza o nome das propriedades do JSON.
-      Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "problem": "illegal" }
-      Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "problem": "brand" }
-    `;
+      `;
+    // Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "problem": "illegal" }
+    // Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "problem": "brand" }
 
     const requestObj = {
       method: 'POST',

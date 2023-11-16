@@ -3,6 +3,7 @@ import { Anamnesis, Choice, Question, Tutor } from '@prisma/client';
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
 import {
   ClassAditionalDto,
+  ClassQuizzDto,
   CourseBonusDto,
   CourseCategoryDto,
   CourseModuleDto,
@@ -386,10 +387,10 @@ export class CoursesAiService {
         {{course-time}} = "${anamnesis.duration}"
         {{course-title}} = "${title}"
         {{course-promise}} = "${promise}"
-        {{course-module}} = "${classe.module.title || ' '}"
+        {{course-module}} = "${classe.module ? classe.module.title : title}"
         {{course-class}} = "${classe.title}"
         {{course-next-class}} = "${
-          classe.hasNextClass ? classe.nextClass.title : null
+          classe.hasNextClass ? classe.nextClass.title : title
         }"
         
         //json
@@ -410,10 +411,10 @@ export class CoursesAiService {
         Crie um texto de no mínimo 500 palavras que explique em detalhes com conteúdo do: {{course-module}} , {{course-class}}. 
         Traga nesse texto todo o conteúdo da aula explicando todos os conceitos. Lembre-se esta aula após gravada deve ter no mínimo 500 palavras.
         ${
-          classe.hasNextClass &&
-          ` Ao final faça menção sobre a próxima aula {{course-next-class}}.`
+          classe.hasNextClass
+            ? ` Ao final faça menção sobre a próxima aula {{course-next-class}}.`
+            : ''
         }
-       
         Verifique se o texto está bem estruturado e fácil de ler, com frases curtas e parágrafos claros.
       `,
     };
@@ -421,7 +422,7 @@ export class CoursesAiService {
       language,
       questionPrompt,
     );
-
+    console.log(aiResponse);
     return aiResponse.content;
   }
 
@@ -531,6 +532,66 @@ export class CoursesAiService {
     return new CourseBonusDto(
       course['course-bonus-objection'],
       course['course-bonus-future'],
+    );
+  }
+
+  async createQuizz(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string,
+    promise: string,
+    classe,
+  ) {
+    const questionPrompt = {
+      setup: `
+        //variáveis
+        {{user-problem}} = "${anamnesis.problem}"
+        {{user-answers}} = '${JSON.stringify(questions)}'
+        {{course-details}} = "${anamnesis.additionalInformation}"
+        {{tutor-name}} = "${tutor.name}"
+        {{tutor-gender}} = "${tutor.gender}"
+        {{tutor-age}} = "${tutor.age}"
+        {{tutor-profession}} =  "${tutor.job}"
+        {{tutor-description}} = "${tutor.bio}"
+        {{course-time}} = "${anamnesis.duration}"
+        {{course-title}} = "${title}"
+        {{course-promise}} = "${promise}"
+        {{course-module}} = "${classe.module.title || ' '}"
+        {{course-class}} = "${classe.title}"
+        
+        //json
+        Retorne em formato JSON válido seguindo o seguinte exemplo:  {"course": [{ "question-order-number": "", "question-title": "", "question-options": []}]}.
+      `,
+      request: `
+        //contexto
+        Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
+        Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
+        Entendendo que o nome do curso é esse: {{course-title}}.
+        Entendendo que é um curso de {{course-time}} módulos. 
+        Entendendo que a promessa do curso é {{course-promise}}.
+        
+        //pedido
+        Faça 3 perguntas para esse módulo  {{course-module}} e essa aula {{course-class}}.
+        Para cada uma das 3 perguntas ofereça 4 opções de respostas de múltipla escolha em um array.
+        Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real.
+        Indique qual a resposta correta.
+      `,
+    };
+    const aiResponse = await this.aiInterfaceService.requestToAi(
+      language,
+      questionPrompt,
+    );
+
+    return aiResponse.content.course.map(
+      (quizz) =>
+        new ClassQuizzDto(
+          +quizz['question-order-number'],
+          quizz['question-title'],
+          quizz['question-options'],
+          quizz['correct-answer'],
+        ),
     );
   }
 }
