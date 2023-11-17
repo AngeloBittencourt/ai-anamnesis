@@ -21,8 +21,8 @@ model Language {
 
 model LanguageFields {
   id         String @id @default(uuid())
-  field      String
-  content    String
+  field      String @db.VarChar(100)
+  content    String @db.VarChar(500)
   languageId String @map("language_id")
 
   @@map("language_fields")
