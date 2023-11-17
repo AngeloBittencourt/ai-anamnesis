@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Language {
+  id                  String      @id @default("1")
+  languageShortCode   String      @unique @map("language_short_code")
+  languageDescription String      @map("language_description")
+  anamnesis           Anamnesis[]
+
+  @@map("language")
+}
+
+model LanguageFields {
+  id         String @id @default(uuid())
+  field      String
+  content    String
+  languageId String @map("language_id")
+
+  @@map("language_fields")
+}
+
+model Anamnesis {
+  id                    String     @id @default(uuid())
+  createdAt             DateTime   @default(now()) @map("created_at")
+  updatedAt             DateTime   @default(now()) @updatedAt @map("updated_at")
+  languageId            String     @map("language_id")
+  language              Language   @relation(fields: [languageId], references: [id])
+  problem               String
+  status                String     @default("INITIATED")
+  questions             Question[]
+  tutor                 Tutor?     @relation(fields: [tutorId], references: [id])
+  tutorId               String?    @map("tutor_id")
+  additionalInformation String?    @map("additional_information")
+  duration              Int        @default(3)
+  explain               String?    @db.VarChar(1000)
+
+  @@map("anamnesis")
+}
+
+model Question {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+  anamnesisId String    @map("anamnesis_id")
+  anamnesis   Anamnesis @relation(fields: [anamnesisId], references: [id])
+  stem        String    @db.VarChar(512)
+  skipped     Boolean   @default(false)
+  answered    Boolean   @default(false)
+  choices     Choice[]
+
+  @@map("question")
+}
+
+model Choice {
+  id         String   @id @default(uuid())
+  choiceText String   @map("choice_text")
+  questionId String   @map("question_id")
+  question   Question @relation(fields: [questionId], references: [id])
+  chosen     Boolean  @default(false)
+
+  @@map("choice")
+}
+
+model Tutor {
+  id          String      @id @default(uuid())
+  anamnesisId String      @map("anamnesis_id")
+  name        String
+  age         Int
+  gender      String
+  job         String
+  bio         String      @db.VarChar(512)
+  avatar      String?
+  explainMore String?     @map("explain_more") @db.VarChar(1000)
+  Anamnesis   Anamnesis[]
+
+  @@map("tutor")
+}
