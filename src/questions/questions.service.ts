@@ -36,7 +36,7 @@ export class QuestionsService {
   }
 
   getQuestionById(id: string) {
-    return this.prisma.question.findFirst({
+    return this.prisma.question.findMany({
       where: {
         id: id,
       },

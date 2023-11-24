@@ -44,7 +44,7 @@ model Anamnesis {
   additionalInformation String?    @map("additional_information")
   duration              Int        @default(3)
   explain               String?    @db.VarChar(1000)
-  tokenId               String     @map("token_id")
+  tokenId               String?    @map("token_id")
 
   @@map("anamnesis")
 }

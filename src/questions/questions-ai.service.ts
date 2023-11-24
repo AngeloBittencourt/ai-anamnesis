@@ -18,8 +18,8 @@ export class QuestionsAiService {
         {{questions-count}} = ${1}
         
         //json
-        Retorne o código em formato JSON válido utilizando o seguinte exemplo: { "question": {"details-number": 1, "details-question": "", "details-options":[]}}
-        Sendo details-number um contador para cada pergunta.
+        Retorne o código em formato JSON válido utilizando o seguinte exemplo: { "question": { "details-question": "", "details-options":[]}}
+
       `,
       request: `
         //contexto
@@ -42,7 +42,6 @@ export class QuestionsAiService {
     );
 
     return new QuestionAiDto(
-      aiResponse.content.question['details-number'],
       aiResponse.content.question['details-question'],
       aiResponse.content.question['details-options'],
     );
@@ -63,14 +62,15 @@ export class QuestionsAiService {
         //variáveis
         {{user-problem}} = "${problem}"
         {{questions-count}} = ${1}
-        
+        {{previous-questions}} = '${JSON.stringify(onelinedQuestions)}'
+
         //json
-        Retorne o código em formato JSON válido utilizando o seguinte exemplo: { "questions": [{"details-number": 1, "details-question": "", "details-options":[]}]}
-        Sendo details-number um contador para cada pergunta.
+        Retorne o código em formato JSON válido utilizando o seguinte exemplo: { "question": {"details-question": "", "details-options":[]}}
+
       `,
       request: `
         //contexto
-        Entendendo que a pessoa indicou que tem esse problema para resolver: {{user-problem}}.
+        Entendendo que a pessoa indicou que tem esse problema para resolver: {{user-problem}} e já foi perguntado isso {{previous-questions}}.
         Considere que hipoteticamente você é um professor que quer ajudar e está precisando de mais detalhes para entender melhor o problema apresentado.
 
         //pedido
@@ -89,7 +89,6 @@ export class QuestionsAiService {
     );
 
     return new QuestionAiDto(
-      aiResponse.content.question['details-number'],
       aiResponse.content.question['details-question'],
       aiResponse.content.question['details-options'],
     );
@@ -146,7 +145,6 @@ export class QuestionsAiService {
     return aiResponse.content.questions.map(
       (question) =>
         new QuestionAiDto(
-          question['details-number'],
           question['details-question'],
           question['details-options'],
         ),
