@@ -14,6 +14,8 @@ model Language {
   id                  String      @id @default("1")
   languageShortCode   String      @unique @map("language_short_code")
   languageDescription String      @map("language_description")
+  country             String
+  language            String
   anamnesis           Anamnesis[]
 
   @@map("language")
