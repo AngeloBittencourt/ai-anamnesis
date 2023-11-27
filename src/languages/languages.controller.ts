@@ -4,7 +4,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { LanguageAiService } from './language-ia.service';
 import { CreateFieldDto } from './dto/create-field.dto';
 
-@Controller('languages')
+@Controller('anamnesis/languages')
 export class LanguagesController {
   constructor(
     private readonly languageService: LanguagesService,
@@ -48,7 +48,7 @@ export class LanguagesController {
     });
   }
 
-  @Get('languages')
+  @Get('list')
   async getAllLanguages() {
     const languages = await this.languageService.getAllLanguages();
     return languages;
