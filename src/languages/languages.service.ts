@@ -10,13 +10,13 @@ export class LanguagesService {
     shortCode.toLowerCase();
     const lang = await this.prisma.language.findUnique({
       where: {
-        languageShortCode: shortCode,
+        tld: shortCode,
       },
     });
     if (!lang) {
       return await this.prisma.language.findUnique({
         where: {
-          languageShortCode: 'en-us',
+          tld: 'en-us',
         },
       });
     }

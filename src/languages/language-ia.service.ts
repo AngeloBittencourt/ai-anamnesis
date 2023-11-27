@@ -42,6 +42,12 @@ export class LanguageAiService {
         "4-weeks" = "4 semanas"
         "5-weeks" = "5 semanas"
         "6-weeks" = "6 semanas"
+        "tutor-course-purpose" = "Por favor, selecione a opção que melhor descreve seu principal propósito ao criar este curso:"
+        "tutor-course-personal" = "Para meu próprio aprendizado e desenvolvimento pessoal"
+        "tutor-course-basic" = "Sou um professor de educação básica"
+        "tutor-course-higher" = "Sou um professor de educação superior"
+        "tutor-course-expert" = "Sou um especialista, autoridade ou profissional no tema"
+        "tutor-course-corporate" = "O curso é destinado a um time de profissionais de uma empresa"
       `,
     };
 
