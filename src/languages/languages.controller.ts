@@ -29,6 +29,18 @@ export class LanguagesController {
         }
       }
     });
+
+    languages.forEach(async (language) => {
+      const aiScript = await this.languageAiService.scriptLanguagePart2(
+        language.languageDescription,
+      );
+      for (const key in aiScript) {
+        if (Object.hasOwnProperty.call(aiScript, key)) {
+          const value = aiScript[key];
+          await this.languageService.createLanguageFields(language, key, value);
+        }
+      }
+    });
   }
 
   @Post('newField')

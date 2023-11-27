@@ -31,14 +31,11 @@ export class LanguagesService {
     });
   }
 
-  async getAllLanguages(): Promise<Partial<Language>[]> {
+  async getAllLanguages(): Promise<Language[]> {
     const languages = await this.prisma.language.findMany({
-      select: {
-        tld: true,
-        country: true,
-        language: true,
-      },
+      orderBy: { id: 'asc' },
     });
+    languages.sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10));
 
     return languages;
   }

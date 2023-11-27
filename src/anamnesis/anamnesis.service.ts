@@ -1,0 +1,58 @@
+import { Injectable } from '@nestjs/common';
+import { Anamnesis } from '@prisma/client';
+import { PrismaService } from 'src/database/prisma.service';
+import { AnamnesisAiService } from './anamnesis-ai.service';
+import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-language.dto';
+import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
+
+@Injectable()
+export class AnamnesisService {
+  constructor(
+    private prisma: PrismaService,
+    private anamnesisAiService: AnamnesisAiService,
+  ) {}
+
+  findOne(anamnesisId: string): Promise<Anamnesis> {
+    return this.prisma.anamnesis.findUnique({ where: { id: anamnesisId } });
+  }
+
+  async findAnamnesisByTokenAndProblem(token: string, problem: string) {
+    return await this.prisma.anamnesis.findFirst({
+      where: {
+        tokenId: token,
+        problem: problem,
+      },
+    });
+  }
+
+  async create(
+    createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto,
+    language: string,
+  ) {
+    const aiResponse = await this.anamnesisAiService.validateProblem(
+      language,
+      createAnamnesisWithLanguageDto.problem,
+    );
+
+    if (!aiResponse) {
+      return false;
+    }
+
+    return this.prisma.anamnesis.create({
+      data: {
+        ...createAnamnesisWithLanguageDto,
+      },
+    });
+  }
+
+  update(id: string, updateAnamnesisDto: UpdateAnamnesisDto) {
+    return this.prisma.anamnesis.update({
+      where: {
+        id,
+      },
+      data: {
+        ...updateAnamnesisDto,
+      },
+    });
+  }
+}

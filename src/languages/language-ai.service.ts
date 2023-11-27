@@ -35,6 +35,27 @@ export class LanguageAiService {
         "tutors-head" = "Selecione um tutor de inteligência artificial que vai te ajudar a montar esse curso"
         "tutor-more-question" = "Responda mais perguntas e personalize mais o seu curso"
         "tutor-more-question-cta" = "Responder mais perguntas"
+      `,
+    };
+
+    const aiResponse = await this.aiInterfaceService.requestToAi(
+      language,
+      validationPromptObject,
+    );
+
+    return aiResponse.content;
+  }
+
+  async scriptLanguagePart2(language) {
+    const validationPromptObject = {
+      setup: `
+        //json
+        Retorne o código em formato JSON válido utilizando o seguinte exemplo: {"key1": "value1", "key2": "value2"}
+      `,
+      request: `
+        //pedido
+        Traga a tradução dos campos na linguagem especificada
+        Não mude a mensagem, só melhore a gramática.
         "tutor-more-info" = "Existe alguma informação importante que não perguntamos?"
         "tutor-more-info-cta" = "Inserir informações"
         "tutor-course-time" = "Em quantas semanas você gostaria de resolver esse problema?"
