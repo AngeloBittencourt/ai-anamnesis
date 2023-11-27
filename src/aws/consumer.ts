@@ -5,7 +5,7 @@ import * as AWS from 'aws-sdk';
 import axios from 'axios';
 
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
-import { CoursesAiService } from 'src/courses/courses-ia.service';
+import { CoursesAiService } from 'src/courses/courses-ai.service';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { TutorsService } from 'src/tutors/tutors.service';

@@ -14,11 +14,11 @@ export class AnamnesisAiService {
         
         //json
         Responda utilizando JSON válido seguindo o exemplo: {"problem-improper":true/false, "problem-brand":true/false}
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema para resolver: {{user-problem}}.
-
+      `,
+      request: `
         //pedido
         Traga se parece ser algo ilegal?
         Se existe o nome de alguma marca na descrição do problema, responda Sim, se não existir responda Não.
@@ -62,11 +62,11 @@ export class AnamnesisAiService {
         //json
         Retorne em formato JSON válido usando o seguinte exemplo: {"tutor-explain": ""}
         Retorne o texto na variável “tutor-explain".
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user_problem}} e já respondeu isso {{user_answers}}
-
+      `,
+      request: `
         //pedido
         Traga uma frase curta onde explica que entendeu qual o problema dela e explique, aproveite e reforce também que entendeu melhor com as outras perguntas que ela já respondeu.
       `,
