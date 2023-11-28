@@ -25,6 +25,14 @@ export class AnamnesisService {
     });
   }
 
+  async findAnamnesisByProblem(problem: string) {
+    return await this.prisma.anamnesis.findFirst({
+      where: {
+        problem: problem,
+      },
+    });
+  }
+
   async create(
     createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto,
     language: string,
@@ -34,8 +42,8 @@ export class AnamnesisService {
       createAnamnesisWithLanguageDto.problem,
     );
 
-    if (!aiResponse) {
-      return false;
+    if (aiResponse.block !== 'ok') {
+      return aiResponse;
     }
 
     return this.prisma.anamnesis.create({

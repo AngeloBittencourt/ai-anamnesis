@@ -13,15 +13,20 @@ export class AnamnesisAiService {
         {{user-problem}} = "${problem}"
         
         //json
-        Responda utilizando JSON válido seguindo o exemplo: {"problem-improper":true/false, "problem-brand":true/false}
+        Responsa tudo em um único JSON válido. Retorne apenas o JSON, sem mais conteúdo usando o seguinte exemplo: {"block": "", "why": ""}
 
         //contexto
         Entendendo que a pessoa indicou que tem esse problema para resolver: {{user-problem}}.
       `,
       request: `
         //pedido
-        Traga se parece ser algo ilegal?
-        Se existe o nome de alguma marca na descrição do problema, responda Sim, se não existir responda Não.
+        Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "block": "illegal" }
+        Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "block": "brand" }
+        Alguma parte dessa interação contém um conteúdo expecifico para público adulto? Se sim, retorne um JSON válido no formato: { "block": "adult" }
+        Alguma parte dessa interação contém um tipo de curso que é necessária graduação superior? Se sim, retorne um JSON válido no formato: { "block": "graduation" }
+        Se conseguir entender parte da interação, não de erro. Mas se não consegue entender nenhuma das palavras do que está escrito nessa interação? Se sim, retorne um JSON válido no formato: { "block": "indecipherable" }
+        Se não encontrou problema responda apenas "ok"
+        Se encontrou explique por que entendeu isso em um JSON válido no formato: { "why": "" }
       `,
     };
 
@@ -30,15 +35,7 @@ export class AnamnesisAiService {
       validationPromptObject,
     );
 
-    if (aiResponse.content['problem-improper']) {
-      return false;
-    }
-
-    if (aiResponse.content['problem-brand']) {
-      return false;
-    }
-
-    return true;
+    return aiResponse.content;
   }
 
   async anamnesisExplain(
