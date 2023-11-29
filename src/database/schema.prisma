@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,10 +9,10 @@ datasource db {
 
 model Language {
   id                  String      @id @default("1")
-  tld                 String      @unique
   languageDescription String      @map("language_description")
   country             String
   language            String
+  tld                 String      @unique
   anamnesis           Anamnesis[]
 
   @@map("language")
@@ -35,33 +32,36 @@ model Anamnesis {
   createdAt             DateTime   @default(now()) @map("created_at")
   updatedAt             DateTime   @default(now()) @updatedAt @map("updated_at")
   languageId            String     @map("language_id")
-  language              Language   @relation(fields: [languageId], references: [id])
   problem               String
-  status                String     @default("INITIATED")
-  questions             Question[]
-  tutor                 Tutor?     @relation(fields: [tutorId], references: [id])
+  status                String     @default("DOING")
   tutorId               String?    @map("tutor_id")
   additionalInformation String?    @map("additional_information")
   duration              Int        @default(3)
   explain               String?    @db.VarChar(1000)
   tokenId               String?    @default(uuid()) @map("token_id")
-  UserToken             UserToken? @relation(fields: [tokenId], references: [tokenId])
-  block                 Boolean?
+  purpose               String?
+  whyBlock              String?    @db.VarChar(200)
+  language              Language   @relation(fields: [languageId], references: [id])
+  tutor                 Tutor?     @relation(fields: [tutorId], references: [id])
+  questions             Question[]
 
+  @@index([languageId], map: "anamnesis_language_id_fkey")
+  @@index([tutorId], map: "anamnesis_tutor_id_fkey")
   @@map("anamnesis")
 }
 
 model Question {
   id          String    @id @default(uuid())
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
   anamnesisId String    @map("anamnesis_id")
-  anamnesis   Anamnesis @relation(fields: [anamnesisId], references: [id])
   stem        String    @db.VarChar(512)
   skipped     Boolean   @default(false)
   answered    Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
   choices     Choice[]
+  anamnesis   Anamnesis @relation(fields: [anamnesisId], references: [id])
 
+  @@index([anamnesisId], map: "question_anamnesis_id_fkey")
   @@map("question")
 }
 
@@ -69,22 +69,23 @@ model Choice {
   id         String   @id @default(uuid())
   choiceText String   @map("choice_text")
   questionId String   @map("question_id")
-  question   Question @relation(fields: [questionId], references: [id])
-  AiQuestion Boolean  @default(true) @map("ai_question")
   chosen     Boolean  @default(false)
+  AiQuestion Boolean  @default(true) @map("ai_question")
+  question   Question @relation(fields: [questionId], references: [id])
 
+  @@index([questionId], map: "choice_question_id_fkey")
   @@map("choice")
 }
 
 model Tutor {
   id          String      @id @default(uuid())
-  anamnesisId String      @map("anamnesis_id")
   name        String
-  age         Int
-  gender      String
   job         String
   bio         String      @db.VarChar(512)
   avatar      String?
+  anamnesisId String      @map("anamnesis_id")
+  gender      String
+  age         Int
   explainMore String?     @map("explain_more") @db.VarChar(1000)
   Anamnesis   Anamnesis[]
 
@@ -92,22 +93,27 @@ model Tutor {
 }
 
 model User {
-  userId    String      @id @default(uuid()) @map("user_id")
-  name      String      @db.VarChar(100)
-  email     String      @db.VarChar(100)
-  image     String?
-  googleId  String      @db.VarChar(255)
-  UserToken UserToken[]
+  userId   String  @id @default(uuid()) @map("user_id")
+  name     String  @db.VarChar(100)
+  email    String  @db.VarChar(100)
+  image    String?
+  googleId String  @db.VarChar(255)
 
   @@map("user")
 }
 
 model UserToken {
-  id        Int         @id @default(autoincrement())
-  userId    String      @map("user_id")
-  tokenId   String      @unique @map("token_id")
-  User      User        @relation(fields: [userId], references: [userId])
-  Anamnesis Anamnesis[]
+  userId  String @map("user_id")
+  tokenId String @unique @map("token_id")
 
   @@map("user_token")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model location {
+  id               Int     @id @default(autoincrement())
+  geoname_id       Int?
+  locale_code      String? @db.VarChar(50)
+  country_iso_code String? @db.VarChar(50)
+  country_name     String? @db.VarChar(100)
 }
