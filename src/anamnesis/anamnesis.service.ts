@@ -30,6 +30,9 @@ export class AnamnesisService {
       where: {
         problem: problem,
       },
+      orderBy: {
+        createdAt: 'desc',
+      },
     });
   }
 
@@ -43,6 +46,13 @@ export class AnamnesisService {
     );
 
     if (aiResponse.block !== 'ok') {
+      await this.prisma.anamnesis.create({
+        data: {
+          ...createAnamnesisWithLanguageDto,
+          status: 'BLOCKED',
+          whyBlock: aiResponse.why,
+        },
+      });
       return aiResponse;
     }
 

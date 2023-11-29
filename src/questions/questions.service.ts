@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { Question } from '@prisma/client';
+import { Choice, Question } from '@prisma/client';
 import { PrismaService } from 'src/database/prisma.service';
 import { CreateQuestionDto } from './dto/create-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 
+interface CustomQuestions extends Question {
+  choices: Choice[];
+}
 @Injectable()
 export class QuestionsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -19,7 +22,7 @@ export class QuestionsService {
   getQuestionsByAnamnesisId(
     anamnesisId: string,
     size: number,
-  ): Promise<Question[]> {
+  ): Promise<CustomQuestions[]> {
     return this.prisma.question.findMany({
       orderBy: {
         createdAt: 'asc',

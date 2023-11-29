@@ -33,14 +33,14 @@ model Anamnesis {
   updatedAt             DateTime   @default(now()) @updatedAt @map("updated_at")
   languageId            String     @map("language_id")
   problem               String
-  status                String     @default("DOING")
+  status                String     @default("INITIATED")
   tutorId               String?    @map("tutor_id")
   additionalInformation String?    @map("additional_information")
   duration              Int        @default(3)
   explain               String?    @db.VarChar(1000)
   tokenId               String?    @default(uuid()) @map("token_id")
   purpose               String?
-  whyBlock              String?    @db.VarChar(200)
+  whyBlock              String?    @db.VarChar(800)
   language              Language   @relation(fields: [languageId], references: [id])
   tutor                 Tutor?     @relation(fields: [tutorId], references: [id])
   questions             Question[]

@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE `anamnesis` MODIFY `status` VARCHAR(191) NOT NULL DEFAULT 'INITIATED',
+    MODIFY `whyBlock` VARCHAR(800) NULL;
