@@ -11,12 +11,23 @@ datasource db {
 }
 
 model Language {
-  id                  String      @id @default(uuid())
-  languageShortCode   String      @unique @map("language_short_code")
+  id                  String      @id @default("1")
+  tld                 String      @unique
   languageDescription String      @map("language_description")
+  country             String
+  language            String
   anamnesis           Anamnesis[]
 
   @@map("language")
+}
+
+model LanguageFields {
+  id         String @id @default(uuid())
+  field      String @db.VarChar(100)
+  content    String @db.VarChar(500)
+  languageId String @map("language_id")
+
+  @@map("language_fields")
 }
 
 model Anamnesis {
@@ -33,6 +44,9 @@ model Anamnesis {
   additionalInformation String?    @map("additional_information")
   duration              Int        @default(3)
   explain               String?    @db.VarChar(1000)
+  tokenId               String?    @default(uuid()) @map("token_id")
+  UserToken             UserToken? @relation(fields: [tokenId], references: [tokenId])
+  block                 Boolean?
 
   @@map("anamnesis")
 }
@@ -56,6 +70,7 @@ model Choice {
   choiceText String   @map("choice_text")
   questionId String   @map("question_id")
   question   Question @relation(fields: [questionId], references: [id])
+  AiQuestion Boolean  @default(true) @map("ai_question")
   chosen     Boolean  @default(false)
 
   @@map("choice")
@@ -74,4 +89,25 @@ model Tutor {
   Anamnesis   Anamnesis[]
 
   @@map("tutor")
+}
+
+model User {
+  userId    String      @id @default(uuid()) @map("user_id")
+  name      String      @db.VarChar(100)
+  email     String      @db.VarChar(100)
+  image     String?
+  googleId  String      @db.VarChar(255)
+  UserToken UserToken[]
+
+  @@map("user")
+}
+
+model UserToken {
+  id        Int         @id @default(autoincrement())
+  userId    String      @map("user_id")
+  tokenId   String      @unique @map("token_id")
+  User      User        @relation(fields: [userId], references: [userId])
+  Anamnesis Anamnesis[]
+
+  @@map("user_token")
 }

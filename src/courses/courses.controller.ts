@@ -3,7 +3,7 @@ import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { TutorsService } from 'src/tutors/tutors.service';
-import { CoursesAiService } from './courses-ia.service';
+import { CoursesAiService } from './courses-ai.service';
 import { CoursesService } from './courses.service';
 
 @Controller('anamnesis/:anamnesisId/courses')
@@ -23,6 +23,7 @@ export class CoursesController {
     const language = await this.languageService.getLanguageId(
       anamnesis.languageId,
     );
+
     const tutor = await this.tutorsService.findOne(anamnesis.tutorId);
 
     const questions = await this.questionsService.getAnsweredQuestions(

@@ -32,6 +32,28 @@ export class AnamnesisController {
   async create(
     @Body() createAnamnesisDto: CreateAnamnesisDto,
   ): Promise<Anamnesis> {
+    if (createAnamnesisDto.tokenId) {
+      return await this.anamnesisService.findAnamnesisByTokenAndProblem(
+        createAnamnesisDto.tokenId,
+        createAnamnesisDto.problem,
+      );
+    }
+
+    const sameProblem = await this.anamnesisService.findAnamnesisByProblem(
+      createAnamnesisDto.problem,
+    );
+
+    let questionsId: string;
+
+    if (sameProblem) {
+      const countQuestions =
+        await this.questionsService.getQuestionsCountByAnamnesisId(
+          sameProblem.id,
+        );
+      if (countQuestions === 3) {
+        questionsId = sameProblem.id;
+      }
+    }
     const language = await this.languageService.getLanguageByShortCode(
       createAnamnesisDto.language || 'pt-BR',
     );
@@ -42,12 +64,12 @@ export class AnamnesisController {
       ),
       language.languageDescription,
     );
-
+    console.log(result);
     if (!result) {
       throw new HttpException('Could continue', HttpStatus.BAD_REQUEST);
     }
 
-    return result;
+    return { ...result, questionsId };
   }
 
   @Get(':anamnesisId/summary')

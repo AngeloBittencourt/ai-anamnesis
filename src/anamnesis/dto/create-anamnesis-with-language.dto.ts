@@ -10,5 +10,8 @@ export class CreateAnamnesisWithLanguageDto {
   problem: string;
 
   @ApiProperty()
+  tokenId: string;
+
+  @ApiProperty()
   languageId: string;
 }

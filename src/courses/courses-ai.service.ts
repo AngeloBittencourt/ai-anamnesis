@@ -3,8 +3,9 @@ import { Anamnesis, Choice, Question, Tutor } from '@prisma/client';
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
 import {
   ClassAditionalDto,
+  ClassQuizzDto,
+  CourseBonusDto,
   CourseCategoryDto,
-  CourseClasContetDto,
   CourseModuleDto,
   CourseOtherDataDto,
   CoursePrerequisiteDto,
@@ -44,12 +45,12 @@ export class CoursesAiService {
         
         //json
         Retorne em formato JSON válido seguindo o seguinte exemplo: { "course": {"course-title": "", "course-seo-title": "", "course-seo-description": "", "course-seo-keywords": [], "course-seo-url": ""}}.
-      `,
-      request: `
+        
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}} e {{course-details}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
-
+      `,
+      request: `
         //pedido
         Agora você vai criar um título para um curso livre. Nunca use o nome do tutor nesse título.
         Traga um título para um curso para resolver esse problema e com base nessas respostas. Esse título deve ser criativo e persuasivo para esse curso e deve estar ligado ao problema. A pessoa deve ficar interessada em ver o curso por esse título. No título não deve existir nenhuma referência a algo ilegal ou impróprio, também não deve usar o nome de uma marca ou ainda trazer alguma solução que dependa de uma gradução especifica. 
@@ -100,13 +101,13 @@ export class CoursesAiService {
         
         //json
         Retorne em formato JSON válido seguindo o exemplo: {"course": { "course-category": "" }}
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
         Entendendo que o nome do curso é esse: {{course-title}}.
-
+      `,
+      request: `
         //pedido
         Sabendo que temos essas categorias: 
         Conhecimento geral: cursos que cobrem assuntos variados, como história, geografia, artes, literatura, ciências, etc.
@@ -153,16 +154,16 @@ export class CoursesAiService {
         
         //json
         Retorne em formato JSON válido seguindo o seguinte exemplo: {"course": [{ "course-module-number": "", "course-module-title": "", "course-module-benefit": "", "course-class": [] }] }.
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
         Entendendo que o nome do curso é esse: {{course-title}}.
-
+      `,
+      request: `
         //pedido
         Preciso que você formule a ementa de um curso de {{course-time}} módulos. Para cada módulo explique qual o beneficio de aprender esse módulo e que dor ele resolve.
-        Para cada módulo, traga 5 aulas em um array simples. Retorne apenas o JSON, com o título de cada módulo e o array com os títulos das aulas.
+        Para cada módulo, traga 2 aulas em um array simples. Retorne apenas o JSON, com o título de cada módulo e o array com os títulos das aulas.
       `,
     };
     const aiResponse = await this.aiInterfaceService.requestToAi(
@@ -204,14 +205,14 @@ export class CoursesAiService {
         
         //json
         Retorne em formato JSON válido seguindo o exemplo: {"course" {"course-promise": "" }}
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
         Entendendo que o nome do curso é esse: {{course-title}}.
         Entendendo que é um curso de {{course-time}} módulos. 
-
+      `,
+      request: `
         //pedido
         Defina em uma promessa em uma frase que defina qual a principal transformação que seu conhecimento oferece de forma clara, objetiva e atrativa.
         Entendendo que essa promessa é o destino que os alunos precisam chegar quando consome o seu conteúdo. Onde a pessoa vai chegar se fizer esse curso. Deve ser um destino e precisa ser simples de entender e atrativa o suficiente pra que os alunos queiram fazer o curso. Deve ser uma promessa fácil de entender e memorizar facilmente. As pessoas têm que entender a promessa sem que você precise contextualizar o que ela significa, por isso tem que ser simples.
@@ -256,15 +257,15 @@ export class CoursesAiService {
         
         //json
         Retorne em formato JSON válido seguindo o seguinte exemplo: {"course": { "course-description": "", "course-learn": "", "course-puv": "", "course-is-for": "", "course-is-not": ""} }.
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
         Entendendo que o nome do curso é esse: {{course-title}}.
         Entendendo que é um curso de {{course-time}} módulos. 
         Entendendo que a promessa do curso é {{course-promise}}.
-
+      `,
+      request: `
         //pedido
         Traga essas respostas no JSON sem outras explicações.
         1. Escreva de forma reduzida uma descrição para o curso.
@@ -315,15 +316,15 @@ export class CoursesAiService {
         
         //json
         Retorne em formato JSON válido seguindo o exemplo: {"course": { "course-prerequisites": "" }}.
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
         Entendendo que o nome do curso é esse: {{course-title}}.
         Entendendo que é um curso de {{course-time}} módulos. 
         Entendendo que a promessa do curso é {{course-promise}}. 
-
+      `,
+      request: `
         //pedido
         Preciso que responda apenas se existem pre-requisitos para esse curso em uma frase curta.
         É um curso livre. Ao trazer esses pré-requisitos explique se acha que precisa de uma graduação especifica para isso.
@@ -353,7 +354,25 @@ export class CoursesAiService {
     title: string,
     promise: string,
     classe,
+    modules,
   ) {
+    interface Classes {
+      title: string;
+    }
+    interface Module {
+      title: string;
+      order: number;
+      classes: Classes[];
+    }
+
+    const onelinedModules = modules.map((module: Module) => {
+      return {
+        moduleOrder: module.order,
+        moduleTitle: module.title,
+        moduleClasses: module.classes.map((c) => c.title),
+      };
+    });
+
     const questionPrompt = {
       setup: `
         //variáveis
@@ -368,34 +387,42 @@ export class CoursesAiService {
         {{course-time}} = "${anamnesis.duration}"
         {{course-title}} = "${title}"
         {{course-promise}} = "${promise}"
-        {{course-module}} = "${classe.module.title}"
+        {{course-module}} = "${classe.module ? classe.module.title : title}"
         {{course-class}} = "${classe.title}"
         {{course-next-class}} = "${
-          classe.hasNextClass ? classe.nextClass.title : null
+          classe.hasNextClass ? classe.nextClass.title : title
         }"
         
         //json
         Retorne em formato JSON válido seguindo o exemplo: { "class-content": "" }
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
         Entendendo que o nome do curso é esse: {{course-title}}.
         Entendendo que é um curso de {{course-time}} módulos. 
         Entendendo que a promessa do curso é {{course-promise}}.
-
+        ${onelinedModules.map((module) => {
+          return `No módulo ${module.moduleOrder} que o título é ${module.moduleTitle}, temos as seguintes aulas ${module.moduleClasses} \n`;
+        })}
+      `,
+      request: `  
         //pedido
-        Crie um script de no mínimo 700 palavras que explique em detalhes com conteúdo do: {{course-module}} , {{course-class}}. Traga nesse script todo o conteúdo da aula explicando todos os conceitos. Lembre-se esta aula após gravada deve ter 15 minutos de duração e no mínimo 700 palavras.
-        Ao final faça menção sobre a próxima aula {{course-next-class}}.
-        Por fim, verifique se o texto está bem estruturado e fácil de ler, com frases curtas e parágrafos claros.
+        Crie um texto de no mínimo 500 palavras que explique em detalhes com conteúdo do: {{course-module}} , {{course-class}}. 
+        Traga nesse texto todo o conteúdo da aula explicando todos os conceitos. Lembre-se esta aula após gravada deve ter no mínimo 500 palavras.
+        ${
+          classe.hasNextClass
+            ? ` Ao final faça menção sobre a próxima aula {{course-next-class}}.`
+            : ''
+        }
+        Verifique se o texto está bem estruturado e fácil de ler, com frases curtas e parágrafos claros.
       `,
     };
     const aiResponse = await this.aiInterfaceService.requestToAi(
       language,
       questionPrompt,
     );
-
+    console.log(aiResponse);
     return aiResponse.content;
   }
 
@@ -424,21 +451,18 @@ export class CoursesAiService {
         {{course-promise}} = "${promise}"
         {{course-module}} = "${classe.module.title}"
         {{course-class}} = "${classe.title}"
-        {{course-next-class}} = "${
-          classe.hasNextClass ? classe.nextClass.title : null
-        }"
         
         //json
         Retorne em formato JSON válido seguindo o seguinte exemplo: { "class-example": "", "class-wrapup": "", "class-lifewide": ""}.
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
         Entendendo que o nome do curso é esse: {{course-title}}.
         Entendendo que é um curso de {{course-time}} módulos. 
         Entendendo que a promessa do curso é {{course-promise}}.
-
+      `,
+      request: `
         //pedido
         Para esse módulo {{course-module}} e essa aula {{course-class}}.
         Traga exemplo possível de mercado para essa aula.
@@ -458,6 +482,115 @@ export class CoursesAiService {
       classes['class-example'],
       classes['class-wrapup'],
       classes['class-lifewide'],
+    );
+  }
+
+  async createBonus(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string,
+  ) {
+    const questionPrompt = {
+      setup: `
+        //variáveis
+        {{user-problem}} = "${anamnesis.problem}"
+        {{user-answers}} = '${JSON.stringify(questions)}'
+        {{course-details}} = "${anamnesis.additionalInformation}"
+        {{tutor-name}} = "${tutor.name}"
+        {{tutor-gender}} = "${tutor.gender}"
+        {{tutor-age}} = "${tutor.age}"
+        {{tutor-profession}} =  "${tutor.job}"
+        {{tutor-description}} = "${tutor.bio}"
+        {{course-time}} = "${anamnesis.duration}"
+        {{course-title}} = "${title}"
+        
+        //json
+        Retorne em formato JSON válido seguindo o seguinte exemplo: {"course": { "course-bonus-objection": "", "course-bonus-future": ""}}.
+
+        //contexto
+        Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
+        Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
+        Entendendo que o nome do curso é esse: {{course-title}}.
+      `,
+      request: `
+        //pedido
+        Preciso que você formule o título de uma aula ou ferramenta bônus que mate uma objeção que poderia impedir uma pessoa de fazer o curso.
+        E preciso que formule o título de outra aula ou ferramenta bônus que ajude a pessoa a resolver um problema futuro que ela possa vir a ter assim que passe a ter resultados relevantes com o conhecimento que o curso lhe dará. 
+      `,
+    };
+    const aiResponse = await this.aiInterfaceService.requestToAi(
+      language,
+      questionPrompt,
+    );
+    console.log(aiResponse.content);
+
+    const { course } = aiResponse.content;
+
+    return new CourseBonusDto(
+      course['course-bonus-objection'],
+      course['course-bonus-future'],
+    );
+  }
+
+  async createQuizz(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string,
+    promise: string,
+    classe,
+  ) {
+    const questionPrompt = {
+      setup: `
+        //variáveis
+        {{user-problem}} = "${anamnesis.problem}"
+        {{user-answers}} = '${JSON.stringify(questions)}'
+        {{course-details}} = "${anamnesis.additionalInformation}"
+        {{tutor-name}} = "${tutor.name}"
+        {{tutor-gender}} = "${tutor.gender}"
+        {{tutor-age}} = "${tutor.age}"
+        {{tutor-profession}} =  "${tutor.job}"
+        {{tutor-description}} = "${tutor.bio}"
+        {{course-time}} = "${anamnesis.duration}"
+        {{course-title}} = "${title}"
+        {{course-promise}} = "${promise}"
+        {{course-module}} = "${classe.module.title || ' '}"
+        {{course-class}} = "${classe.title}"
+        
+        //json
+        Retorne em formato JSON válido seguindo o seguinte exemplo:  {"course": [{ "question-order-number": "", "question-title": "", "question-options": []}]}.
+
+        //contexto
+        Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
+        Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
+        Entendendo que o nome do curso é esse: {{course-title}}.
+        Entendendo que é um curso de {{course-time}} módulos. 
+        Entendendo que a promessa do curso é {{course-promise}}.
+      `,
+      request: `
+        //pedido
+        Faça 3 perguntas para esse módulo  {{course-module}} e essa aula {{course-class}}.
+        Para cada uma das 3 perguntas ofereça 4 opções de respostas de múltipla escolha em um array.
+        Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real.
+        Indique qual a resposta correta.
+      `,
+    };
+    const aiResponse = await this.aiInterfaceService.requestToAi(
+      language,
+      questionPrompt,
+    );
+
+    return aiResponse.content.course.map(
+      (quizz) =>
+        new ClassQuizzDto(
+          +quizz['question-order-number'],
+          quizz['question-title'],
+          quizz['question-options'],
+          quizz['correct-answer'],
+        ),
     );
   }
 }

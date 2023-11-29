@@ -35,6 +35,17 @@ export class QuestionsService {
     });
   }
 
+  getQuestionById(id: string) {
+    return this.prisma.question.findMany({
+      where: {
+        id: id,
+      },
+      include: {
+        choices: true,
+      },
+    });
+  }
+
   getNewestsQuestions(anamnesisId: string, size: number): Promise<Question[]> {
     return this.prisma.question.findMany({
       orderBy: {

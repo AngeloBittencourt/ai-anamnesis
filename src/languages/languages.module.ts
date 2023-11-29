@@ -1,9 +1,13 @@
 import { Module } from '@nestjs/common';
-import { LanguagesService } from './languages.service';
+import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
 import { PrismaModule } from 'src/database/prisma.module';
+import { LanguageAiService } from './language-ai.service';
+import { LanguagesController } from './languages.controller';
+import { LanguagesService } from './languages.service';
 
 @Module({
   imports: [PrismaModule],
-  providers: [LanguagesService],
+  providers: [LanguagesService, AiInterfaceService, LanguageAiService],
+  controllers: [LanguagesController],
 })
 export class LanguagesModule {}

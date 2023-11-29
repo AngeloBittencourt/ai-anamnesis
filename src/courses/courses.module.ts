@@ -9,7 +9,7 @@ import { LanguagesModule } from 'src/languages/languages.module';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { TutorsService } from 'src/tutors/tutors.service';
-import { CoursesAiService } from './courses-ia.service';
+import { CoursesAiService } from './courses-ai.service';
 import { CoursesController } from './courses.controller';
 import { CoursesService } from './courses.service';
 

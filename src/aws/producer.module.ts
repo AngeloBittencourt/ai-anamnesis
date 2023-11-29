@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { SqsModule } from '@ssut/nestjs-sqs';
-import { MessageProducer } from './producer.service';
-import { ProducerController } from './producer.controller';
 import * as AWS from 'aws-sdk';
+import { ProducerController } from './producer.controller';
+import { MessageProducer } from './producer.service';
 
 AWS.config.update({
   region: process.env.AWS_REGION,

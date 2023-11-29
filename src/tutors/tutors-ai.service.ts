@@ -27,11 +27,11 @@ export class TutorsAiService {
 
         //json
         Retorne em formato JSON válido seguindo o exemplo: {"tutors": [{"tutor-number": 1, "tutor-name": "", "tutor-gender":"", "tutor-age":30, "tutor-profession": "", "tutor-description": "", "tutor-keywords": []}]}
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user_problem}} e já respondeu isso {{user_answers}}.
-
+      `,
+      request: `
         //pedido
         Traga os 3 melhores tutores fictícios para resolver esse problema. Para cada tutor desta lista de um nome completo (com nome e sobrenome) fictício. Traga o sexo biológico destes tutores. Traga a idade deste tutor. Traga a profissão desta pessoa. Traga também uma descrição de 200 caracteres do que essa pessoa faz no dia a dia que justifica ela ser o melhor tutor para resolver esse problema com as respostas já fornecidas. Traga para cada tutor um array com as palavras-chave ligadas a cada especialidade.
       `,
@@ -81,12 +81,12 @@ export class TutorsAiService {
         
         //json
         Retorne em apenas uma frase curta em formato JSON válido usando o seguinte exemplo: {"tutor-explain-more": ""}
-      `,
-      request: `
+
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user_problem}} e já respondeu isso {{user_answers}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
-
+      `,
+      request: `
         //pedido
         Comece se apresentando de forma resumida, em uma frase curta, explicando que além da sua profissão, também é uma inteligência artificial.
         Fale também de forma resumida que a partir de agora você vai fazer o atendimento.

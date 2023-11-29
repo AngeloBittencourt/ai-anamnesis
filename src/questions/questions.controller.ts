@@ -31,18 +31,13 @@ export class QuestionsController {
 
   @Get()
   @ApiOperation({ summary: 'Get the 3 firsts questions' })
-  async findAll(
-    @Param('anamnesisId') anamnesisId: string,
-    @Query('size') size: number,
-  ) {
-    if (!size) size = 3;
-
+  async findAll(@Param('anamnesisId') anamnesisId: string) {
     const questionsCount =
       await this.questionsService.getQuestionsCountByAnamnesisId(anamnesisId);
-    if (questionsCount >= size) {
+    if (questionsCount >= 3) {
       return await this.questionsService.getQuestionsByAnamnesisId(
         anamnesisId,
-        size,
+        3,
       );
     }
 
@@ -51,30 +46,54 @@ export class QuestionsController {
       anamnesis.languageId,
     );
 
+    if (questionsCount === 0) {
+      const aiResponse = await this.questionsAiService.getFirstQuestion(
+        language.languageDescription,
+        anamnesis.problem,
+      );
+
+      const choices = [];
+
+      const question = await this.questionsService.create(
+        new CreateQuestionDto(anamnesisId, aiResponse.question),
+      );
+
+      for (const option of aiResponse.options) {
+        choices.push(new CreateChoiceDto(question.id, option));
+      }
+
+      await this.choicesService.createMany(choices);
+
+      return await this.questionsService.getQuestionsByAnamnesisId(
+        anamnesisId,
+        1,
+      );
+    }
+
+    const prevQuestions = await this.questionsService.getQuestionsByAnamnesisId(
+      anamnesisId,
+      2,
+    );
+
     const aiResponse = await this.questionsAiService.getQuestions(
       language.languageDescription,
       anamnesis.problem,
-      3,
+      prevQuestions,
     );
 
     const choices = [];
 
-    for (const questionAiDto of aiResponse) {
-      const question = await this.questionsService.create(
-        new CreateQuestionDto(anamnesisId, questionAiDto.question),
-      );
+    const question = await this.questionsService.create(
+      new CreateQuestionDto(anamnesisId, aiResponse.question),
+    );
 
-      for (const option of questionAiDto.options) {
-        choices.push(new CreateChoiceDto(question.id, option));
-      }
+    for (const option of aiResponse.options) {
+      choices.push(new CreateChoiceDto(question.id, option));
     }
 
     await this.choicesService.createMany(choices);
 
-    return await this.questionsService.getQuestionsByAnamnesisId(
-      anamnesisId,
-      size,
-    );
+    return await this.questionsService.getQuestionById(question.id);
   }
 
   @Patch(':questionId')
@@ -107,7 +126,6 @@ export class QuestionsController {
 
       const previousQuestions =
         await this.questionsService.getAnsweredQuestions(anamnesisId);
-      console.log(previousQuestions);
 
       const tutor = await this.tutorsService.findOne(anamnesis.tutorId);
 

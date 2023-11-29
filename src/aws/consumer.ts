@@ -5,7 +5,7 @@ import * as AWS from 'aws-sdk';
 import axios from 'axios';
 
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
-import { CoursesAiService } from 'src/courses/courses-ia.service';
+import { CoursesAiService } from 'src/courses/courses-ai.service';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { TutorsService } from 'src/tutors/tutors.service';
@@ -30,19 +30,21 @@ export class MessageHandler {
     };
     console.log(anamnesisId);
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
-    // sqs.deleteMessage(
-    //   {
-    //     QueueUrl: process.env.AWS_QUEUE_URL,
-    //     ReceiptHandle: message.ReceiptHandle,
-    //   },
-    //   (error, data) => {
-    //     if (error) {
-    //       console.log(error);
-    //     } else {
-    //       console.log(data);
-    //     }
-    //   },
-    // );
+
+    sqs.deleteMessage(
+      {
+        QueueUrl: process.env.AWS_QUEUE_URL,
+        ReceiptHandle: message.ReceiptHandle,
+      },
+      (error, data) => {
+        if (error) {
+          console.log(error);
+        } else {
+          console.log(data);
+        }
+      },
+    );
+
     const language = await this.languageService.getLanguageId(
       anamnesis.languageId,
     );
@@ -68,11 +70,11 @@ export class MessageHandler {
 
     console.log(course);
 
-    const [, modules, promise] = await Promise.all([
+    const [, bonus, modules, promise] = await Promise.all([
       this.coursesAiService
         .createCategory(
           anamnesis,
-          language,
+          language.languageDescription,
           tutor,
           onelinedQuestions,
           course.title,
@@ -87,10 +89,29 @@ export class MessageHandler {
             ),
         ),
 
+      //aula bonus
+      this.coursesAiService
+        .createBonus(
+          anamnesis,
+          language.languageDescription,
+          tutor,
+          onelinedQuestions,
+          course.title,
+        )
+        .then((data) =>
+          axios
+            .patch(`${process.env.COURSE_API_URL}/${course.id}`, {
+              objection_title: data.bonusObjection,
+              future_title: data.bonusFuture,
+            })
+            .then((res) => res.data.course),
+        ),
+
+      //modules
       (async () => {
         const data = await this.coursesAiService.createModule(
           anamnesis,
-          language,
+          language.languageDescription,
           tutor,
           onelinedQuestions,
           course.title,
@@ -124,10 +145,11 @@ export class MessageHandler {
         return Promise.all(modulesPromises);
       })(),
 
+      // course promise
       this.coursesAiService
         .createPromise(
           anamnesis,
-          language,
+          language.languageDescription,
           tutor,
           onelinedQuestions,
           course.title,
@@ -141,11 +163,12 @@ export class MessageHandler {
         ),
     ]);
 
+    //course update info
     await Promise.all([
       this.coursesAiService
         .createOtherData(
           anamnesis,
-          language,
+          language.languageDescription,
           tutor,
           onelinedQuestions,
           course.title,
@@ -164,7 +187,7 @@ export class MessageHandler {
       this.coursesAiService
         .createPreRequisites(
           anamnesis,
-          language,
+          language.languageDescription,
           tutor,
           onelinedQuestions,
           course.title,
@@ -177,60 +200,87 @@ export class MessageHandler {
         ),
     ]);
 
-    // modules.map(async (module) => {
-    //   await Promise.all(
-    //     module.map(async ({ class: classe }) => {
-    //       console.log(classe);
-    //       try {
-    //         const { data } = await axios.get(
-    //           `${process.env.BFF_URL}/classes/${classe.id}`,
-    //         );
+    const {
+      data: {
+        course: { modules: moduleInfo },
+      },
+    } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`);
 
-    //         const createdClassesData =
-    //           await this.coursesAiService.createClasses(
-    //             anamnesis,
-    //             language,
-    //             tutor,
-    //             onelinedQuestions,
-    //             course.title,
-    //             promise,
-    //             data,
-    //           );
-    //         await axios.patch(
-    //           `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
-    //           {
-    //             content: createdClassesData['class-content'],
-    //           },
-    //         );
-    //       } catch (error) {
-    //         console.log(error);
-    //       }
-    //     }),
-    //   );
-    // });
+    //bonus content
+    try {
+      await this.coursesAiService
+        .createClasses(
+          anamnesis,
+          language.languageDescription,
+          tutor,
+          onelinedQuestions,
+          course.title,
+          promise,
+          { title: bonus.objectionTitle, hasNextClass: false },
+          moduleInfo,
+        )
+        .then((data) =>
+          axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
+            objection_content: data['class-content'],
+          }),
+        );
+    } catch (error) {
+      console.log(error);
+    }
 
+    await this.coursesAiService
+      .createClasses(
+        anamnesis,
+        language.languageDescription,
+        tutor,
+        onelinedQuestions,
+        course.title,
+        promise,
+        { title: bonus.futureTitle, hasNextClass: false },
+        moduleInfo,
+      )
+      .then((data) =>
+        axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
+          future_content: data['class-content'],
+        }),
+      );
+
+    // class content
     for (const module of modules) {
       await Promise.all(
         module.map(async ({ class: classe }) => {
-          console.log(classe);
           try {
             const { data } = await axios.get(
               `${process.env.BFF_URL}/classes/${classe.id}`,
             );
 
+            const createdClassesData =
+              await this.coursesAiService.createClasses(
+                anamnesis,
+                language.languageDescription,
+                tutor,
+                onelinedQuestions,
+                course.title,
+                promise,
+                data,
+                moduleInfo,
+              );
+
             const updateClassesData =
               await this.coursesAiService.aditionalClasses(
                 anamnesis,
-                language,
+                language.languageDescription,
                 tutor,
                 onelinedQuestions,
                 course.title,
                 promise,
                 data,
               );
+
             await axios.patch(
               `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
               {
+                content: createdClassesData['class-content'],
                 example: updateClassesData.example,
                 wrapup: updateClassesData.wrapup,
                 lifewide: updateClassesData.lifewide,
@@ -241,8 +291,85 @@ export class MessageHandler {
           }
         }),
       );
+    }
 
-      await new Promise((resolve) => setTimeout(resolve, 60000)); // 60000 milissegundos = 60 segundos
+    // // class info
+    // for (const module of modules) {
+    //   await Promise.all(
+    //     module.map(async ({ class: classe }) => {
+    //       try {
+    //         const { data } = await axios.get(
+    //           `${process.env.BFF_URL}/classes/${classe.id}`,
+    //         );
+
+    //         const updateClassesData =
+    //           await this.coursesAiService.aditionalClasses(
+    //             anamnesis,
+    //             language.languageDescription,
+    //             tutor,
+    //             onelinedQuestions,
+    //             course.title,
+    //             promise,
+    //             data,
+    //           );
+    //         await axios.patch(
+    //           `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
+    //           {
+    //             example: updateClassesData.example,
+    //             wrapup: updateClassesData.wrapup,
+    //             lifewide: updateClassesData.lifewide,
+    //           },
+    //         );
+    //       } catch (error) {
+    //         console.log(error);
+    //       }
+    //     }),
+    //   );
+    // }
+
+    //quizz questions
+    for (const module of modules) {
+      await Promise.all(
+        module.map(async ({ class: classe }) => {
+          try {
+            const { data } = await axios.get(
+              `${process.env.BFF_URL}/classes/${classe.id}`,
+            );
+
+            const createdQuizz = await this.coursesAiService.createQuizz(
+              anamnesis,
+              language.languageDescription,
+              tutor,
+              onelinedQuestions,
+              course.title,
+              promise,
+              data,
+            );
+
+            createdQuizz.map(async (quizz) => {
+              console.log(quizz);
+              try {
+                await axios.post(
+                  `${process.env.COURSE_API_URL}/${classe.id}/quizz`,
+                  {
+                    order: quizz.order,
+                    question: quizz.question,
+                    option1: quizz.answers[0],
+                    option2: quizz.answers[1],
+                    option3: quizz.answers[2],
+                    option4: quizz.answers[3],
+                    answer: quizz.correct,
+                  },
+                );
+              } catch (error) {
+                console.log(error);
+              }
+            });
+          } catch (error) {
+            console.log(error);
+          }
+        }),
+      );
     }
 
     sqs.deleteMessage(
