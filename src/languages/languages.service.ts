@@ -57,4 +57,21 @@ export class LanguagesService {
       },
     });
   }
+
+  async getCountryInLanguage(code: string, tld: string) {
+    const country = await this.prisma.location.findFirst({
+      where: {
+        country_iso_code: code,
+        locale_code: tld,
+      },
+    });
+    if (country === null) {
+      return await this.prisma.location.findFirst({
+        where: {
+          country_iso_code: code,
+          locale_code: 'en',
+        },
+      });
+    } else return country;
+  }
 }
