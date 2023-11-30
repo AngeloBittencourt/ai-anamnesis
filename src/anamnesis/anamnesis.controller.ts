@@ -8,7 +8,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Anamnesis } from '@prisma/client';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
@@ -18,6 +18,7 @@ import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-lang
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto';
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
 
+@ApiTags('Anamnese')
 @Controller('anamnesis')
 export class AnamnesisController {
   constructor(

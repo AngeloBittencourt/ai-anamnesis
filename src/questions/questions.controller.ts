@@ -7,7 +7,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
 import { ChoicesService } from 'src/choices/choices.service';
 import { LanguagesService } from 'src/languages/languages.service';
@@ -22,6 +22,7 @@ import { Choice, Question } from '@prisma/client';
 interface CustomQuestions extends Question {
   choices: Choice[];
 }
+@ApiTags('Questions')
 @Controller('anamnesis/:anamnesisId/questions')
 export class QuestionsController {
   constructor(
