@@ -6,12 +6,13 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateChoiceDto } from 'src/choices/dto/create-choice.dto';
 import { QuestionsService } from 'src/questions/questions.service';
 import { ChoicesService } from './choices.service';
 import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto';
 
+@ApiTags('Choices')
 @Controller('anamnesis/:anamnesisId/questions/:questionId')
 export class ChoicesController {
   constructor(

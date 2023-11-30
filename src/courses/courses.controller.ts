@@ -5,7 +5,9 @@ import { QuestionsService } from 'src/questions/questions.service';
 import { TutorsService } from 'src/tutors/tutors.service';
 import { CoursesAiService } from './courses-ai.service';
 import { CoursesService } from './courses.service';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Courses')
 @Controller('anamnesis/:anamnesisId/courses')
 export class CoursesController {
   constructor(
@@ -17,6 +19,7 @@ export class CoursesController {
     private readonly questionsService: QuestionsService,
   ) {}
 
+  @ApiOperation({ summary: 'Return the course Title' })
   @Get('title')
   async createCurseTitle(@Param('anamnesisId') anamnesisId: string) {
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);

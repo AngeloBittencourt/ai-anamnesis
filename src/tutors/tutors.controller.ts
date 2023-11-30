@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Tutor } from '@prisma/client';
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
 import { LanguagesService } from 'src/languages/languages.service';
@@ -9,6 +9,7 @@ import { TutorAiDto } from './dto/tutor-ai.dto';
 import { TutorsAiService } from './tutors-ai.service';
 import { TutorsService } from './tutors.service';
 
+@ApiTags('Tutors')
 @Controller('anamnesis/:anamnesisId/tutors')
 export class TutorsController {
   constructor(
@@ -61,7 +62,7 @@ export class TutorsController {
   }
 
   @Get('introduction')
-  @ApiOperation({ summary: 'Introduce message for new questions' })
+  @ApiOperation({ summary: 'Tutor introduce message' })
   async introduceQuestion(@Param('anamnesisId') anamnesisId: string) {
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
     const language = await this.languageService.getLanguageId(
@@ -85,6 +86,7 @@ export class TutorsController {
     return explainMore;
   }
 
+  @ApiOperation({ summary: 'Find a tutor' })
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<Tutor> {
     return await this.tutorsService.findOne(id);

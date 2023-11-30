@@ -1,9 +1,10 @@
 import { Body, Controller, Get, Param, Post, Headers } from '@nestjs/common';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateFieldDto } from './dto/create-field.dto';
 import { LanguageAiService } from './language-ai.service';
 import { LanguagesService } from './languages.service';
 
+@ApiTags('Languages')
 @Controller('anamnesis/languages')
 export class LanguagesController {
   constructor(
