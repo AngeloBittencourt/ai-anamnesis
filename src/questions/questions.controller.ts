@@ -17,7 +17,11 @@ import { CreateQuestionDto } from './dto/create-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 import { QuestionsAiService } from './questions-ai.service';
 import { QuestionsService } from './questions.service';
+import { Choice, Question } from '@prisma/client';
 
+interface CustomQuestions extends Question {
+  choices: Choice[];
+}
 @Controller('anamnesis/:anamnesisId/questions')
 export class QuestionsController {
   constructor(
@@ -31,7 +35,9 @@ export class QuestionsController {
 
   @Get()
   @ApiOperation({ summary: 'Get the 3 firsts questions' })
-  async findAll(@Param('anamnesisId') anamnesisId: string) {
+  async findAll(
+    @Param('anamnesisId') anamnesisId: string,
+  ): Promise<CustomQuestions[]> {
     const questionsCount =
       await this.questionsService.getQuestionsCountByAnamnesisId(anamnesisId);
     if (questionsCount >= 3) {

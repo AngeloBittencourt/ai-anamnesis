@@ -8,6 +8,7 @@ import { QuestionsService } from 'src/questions/questions.service';
 import { AnamnesisAiService } from './anamnesis-ai.service';
 import { AnamnesisController } from './anamnesis.controller';
 import { AnamnesisService } from './anamnesis.service';
+import { ChoicesService } from 'src/choices/choices.service';
 
 @Module({
   imports: [PrismaModule, AiInterfaceModule, LanguagesModule],
@@ -17,6 +18,7 @@ import { AnamnesisService } from './anamnesis.service';
     AiInterfaceService,
     AnamnesisAiService,
     LanguagesService,
+    ChoicesService,
     QuestionsService,
   ],
 })

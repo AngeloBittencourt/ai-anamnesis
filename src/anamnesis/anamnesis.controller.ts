@@ -9,7 +9,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { Anamnesis } from '@prisma/client';
+import { Anamnesis, Choice, Question } from '@prisma/client';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { AnamnesisAiService } from './anamnesis-ai.service';
@@ -17,6 +17,12 @@ import { AnamnesisService } from './anamnesis.service';
 import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-language.dto';
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto';
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
+import { ChoicesService } from 'src/choices/choices.service';
+import { CreateChoiceDto } from 'src/choices/dto/create-choice.dto';
+
+interface CustomQuestions extends Question {
+  choices: Choice[];
+}
 
 @Controller('anamnesis')
 export class AnamnesisController {
@@ -25,6 +31,7 @@ export class AnamnesisController {
     private readonly languageService: LanguagesService,
     private readonly questionsService: QuestionsService,
     private readonly anamnesisAiService: AnamnesisAiService,
+    private readonly choicesService: ChoicesService,
   ) {}
 
   @Post()
@@ -44,14 +51,17 @@ export class AnamnesisController {
     );
 
     let questionsId: string;
-
+    let sameQuestions: CustomQuestions[];
     if (sameProblem) {
       const countQuestions =
         await this.questionsService.getQuestionsCountByAnamnesisId(
           sameProblem.id,
         );
       if (countQuestions === 3) {
-        questionsId = sameProblem.id;
+        sameQuestions = await this.questionsService.getQuestionsByAnamnesisId(
+          sameProblem.id,
+          3,
+        );
       }
     }
     const language = await this.languageService.getLanguageByShortCode(
@@ -64,7 +74,21 @@ export class AnamnesisController {
       ),
       language.languageDescription,
     );
-    console.log(result);
+
+    if (sameQuestions) {
+      for (const question of sameQuestions) {
+        const q = await this.questionsService.create({
+          stem: question.stem,
+          anamnesisId: result.id,
+        });
+        const choices = [];
+        for (const choice of question.choices) {
+          choices.push(new CreateChoiceDto(q.id, choice.choiceText));
+        }
+        await this.choicesService.createMany(choices);
+      }
+    }
+
     if (!result) {
       throw new HttpException('Could continue', HttpStatus.BAD_REQUEST);
     }
