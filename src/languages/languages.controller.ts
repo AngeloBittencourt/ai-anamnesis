@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Headers } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { CreateFieldDto } from './dto/create-field.dto';
 import { LanguageAiService } from './language-ai.service';
@@ -44,6 +44,9 @@ export class LanguagesController {
   }
 
   @Post('newField')
+  @ApiOperation({
+    summary: 'Create a new field to translate',
+  })
   async createNewField(@Body() body: CreateFieldDto) {
     const languages = await this.languageService.getAllLanguages();
 
@@ -61,12 +64,18 @@ export class LanguagesController {
   }
 
   @Get('list')
+  @ApiOperation({
+    summary: 'List all languages',
+  })
   async getAllLanguages() {
     const languages = await this.languageService.getAllLanguages();
     return languages;
   }
 
-  @Get(':shortCode/translations')
+  @Get('translation/:shortCode')
+  @ApiOperation({
+    summary: 'Return all the fields in the requested language',
+  })
   async getTranslation(@Param('shortCode') shortCode: string) {
     const language = await this.languageService.getLanguageByShortCode(
       shortCode,
@@ -81,5 +90,32 @@ export class LanguagesController {
     });
 
     return novoFormato;
+  }
+
+  @Get('locate/:countryCode')
+  @ApiOperation({
+    summary: 'Return the country translated to the location',
+  })
+  async locateCountry(
+    @Param('countryCode') countryCode: string,
+    @Headers() headers: string,
+  ) {
+    try {
+      const language = headers['accept-language']
+        ? headers['accept-language'].split(',')[0]
+        : 'en-US';
+      let tld: string;
+      if (language === 'pt-BR' || language === 'zh-CN') {
+        tld = language;
+        return await this.languageService.getCountryInLanguage(
+          countryCode,
+          tld,
+        );
+      }
+      tld = language.split('-')[0];
+      return await this.languageService.getCountryInLanguage(countryCode, tld);
+    } catch (error) {
+      console.error(error);
+    }
   }
 }

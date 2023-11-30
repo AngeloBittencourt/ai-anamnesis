@@ -12,4 +12,10 @@ export class UpdateAnamnesisDto {
 
   @ApiProperty()
   explain?: string;
+
+  @ApiProperty()
+  purpose?: string;
+
+  @ApiProperty()
+  country?: string;
 }
