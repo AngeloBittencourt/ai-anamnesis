@@ -25,14 +25,21 @@ export class AnamnesisService {
     });
   }
 
-  async findAnamnesisByProblem(problem: string) {
+  async findAnamnesisByProblem(
+    problem: string,
+    purpose: string,
+    country: string,
+  ): Promise<Anamnesis> {
     return await this.prisma.anamnesis.findFirst({
       where: {
-        problem: problem,
+        problem,
+        purpose,
+        country,
       },
       orderBy: {
         createdAt: 'desc',
       },
+      skip: 1,
     });
   }
 

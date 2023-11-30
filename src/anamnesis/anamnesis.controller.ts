@@ -39,49 +39,6 @@ export class AnamnesisController {
       );
     }
 
-    // const sameProblem = await this.anamnesisService.findAnamnesisByProblem(
-    //   createAnamnesisDto.problem,
-    // );
-
-    // let questionsId: string;
-    // let sameQuestions: CustomQuestions[];
-    // if (sameProblem) {
-    //   const countQuestions =
-    //     await this.questionsService.getQuestionsCountByAnamnesisId(
-    //       sameProblem.id,
-    //     );
-    //   if (countQuestions === 3) {
-    //     sameQuestions = await this.questionsService.getQuestionsByAnamnesisId(
-    //       sameProblem.id,
-    //       3,
-    //     );
-    //   }
-    // }
-    // const language = await this.languageService.getLanguageByShortCode(
-    //   createAnamnesisDto.language || 'pt-BR',
-    // );
-    // const result = await this.anamnesisService.create(
-    //   new CreateAnamnesisWithLanguageDto(
-    //     createAnamnesisDto.problem,
-    //     language.id,
-    //   ),
-    //   language.languageDescription,
-    // );
-
-    // if (sameQuestions) {
-    //   for (const question of sameQuestions) {
-    //     const q = await this.questionsService.create({
-    //       stem: question.stem,
-    //       anamnesisId: result.id,
-    //     });
-    //     const choices = [];
-    //     for (const choice of question.choices) {
-    //       choices.push(new CreateChoiceDto(q.id, choice.choiceText));
-    //     }
-    //     await this.choicesService.createMany(choices);
-    //   }
-    // }
-
     const language = await this.languageService.getLanguageByShortCode(
       createAnamnesisDto.language || 'pt-BR',
     );

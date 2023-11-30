@@ -34,72 +34,120 @@ export class QuestionsController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get the 3 firsts questions' })
+  @ApiOperation({ summary: 'Get the details questions' })
   async findAll(
     @Param('anamnesisId') anamnesisId: string,
   ): Promise<CustomQuestions[]> {
-    const questionsCount =
-      await this.questionsService.getQuestionsCountByAnamnesisId(anamnesisId);
-    if (questionsCount >= 3) {
-      return await this.questionsService.getQuestionsByAnamnesisId(
-        anamnesisId,
-        3,
-      );
-    }
-
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
-    const language = await this.languageService.getLanguageId(
-      anamnesis.languageId,
-    );
+    switch (anamnesis.purpose) {
+      case 'Como especialista, expert, autoridade ou profissional no tema, desejo compartilhar meu conhecimento através deste curso':
+        break;
 
-    if (questionsCount === 0) {
-      const aiResponse = await this.questionsAiService.getFirstQuestion(
-        language.languageDescription,
-        anamnesis.problem,
-      );
+      case 'Sou professor de educação básica e estou criando este curso para meus alunos':
+        break;
 
-      const choices = [];
+      default:
+        const questionsCount =
+          await this.questionsService.getQuestionsCountByAnamnesisId(
+            anamnesisId,
+          );
+        if (questionsCount >= 3) {
+          return await this.questionsService.getQuestionsByAnamnesisId(
+            anamnesisId,
+            3,
+          );
+        }
 
-      const question = await this.questionsService.create(
-        new CreateQuestionDto(anamnesisId, aiResponse.question),
-      );
+        const sameProblem = await this.anamnesisService.findAnamnesisByProblem(
+          anamnesis.problem,
+          anamnesis.purpose,
+          anamnesis.country,
+        );
 
-      for (const option of aiResponse.options) {
-        choices.push(new CreateChoiceDto(question.id, option));
-      }
+        console.log(sameProblem);
 
-      await this.choicesService.createMany(choices);
+        let sameQuestions: CustomQuestions[];
+        if (sameProblem) {
+          const countQuestions =
+            await this.questionsService.getQuestionsCountByAnamnesisId(
+              sameProblem.id,
+            );
+          console.log(countQuestions);
+          if (countQuestions === 3) {
+            sameQuestions =
+              await this.questionsService.getQuestionsByAnamnesisId(
+                sameProblem.id,
+                3,
+              );
+          }
+        }
+        console.log(sameQuestions);
+        if (sameQuestions) {
+          for (const question of sameQuestions) {
+            const q = await this.questionsService.create({
+              stem: question.stem,
+              anamnesisId: anamnesis.id,
+            });
+            const choices = [];
+            for (const choice of question.choices) {
+              choices.push(new CreateChoiceDto(q.id, choice.choiceText));
+            }
+            await this.choicesService.createMany(choices);
+          }
+          return await this.questionsService.getQuestionById(anamnesis.id);
+        }
 
-      return await this.questionsService.getQuestionsByAnamnesisId(
-        anamnesisId,
-        1,
-      );
+        const language = await this.languageService.getLanguageId(
+          anamnesis.languageId,
+        );
+
+        if (questionsCount === 0) {
+          const aiResponse = await this.questionsAiService.getFirstQuestion(
+            language.languageDescription,
+            anamnesis.problem,
+          );
+
+          const choices = [];
+
+          const question = await this.questionsService.create(
+            new CreateQuestionDto(anamnesisId, aiResponse.question),
+          );
+
+          for (const option of aiResponse.options) {
+            choices.push(new CreateChoiceDto(question.id, option));
+          }
+
+          await this.choicesService.createMany(choices);
+
+          return await this.questionsService.getQuestionsByAnamnesisId(
+            anamnesisId,
+            1,
+          );
+        }
+
+        const prevQuestions =
+          await this.questionsService.getQuestionsByAnamnesisId(anamnesisId, 2);
+
+        const aiResponse = await this.questionsAiService.getQuestions(
+          language.languageDescription,
+          anamnesis.problem,
+          prevQuestions,
+        );
+
+        const choices = [];
+
+        const question = await this.questionsService.create(
+          new CreateQuestionDto(anamnesisId, aiResponse.question),
+        );
+
+        for (const option of aiResponse.options) {
+          choices.push(new CreateChoiceDto(question.id, option));
+        }
+
+        await this.choicesService.createMany(choices);
+
+        return await this.questionsService.getQuestionById(question.id);
     }
-
-    const prevQuestions = await this.questionsService.getQuestionsByAnamnesisId(
-      anamnesisId,
-      2,
-    );
-
-    const aiResponse = await this.questionsAiService.getQuestions(
-      language.languageDescription,
-      anamnesis.problem,
-      prevQuestions,
-    );
-
-    const choices = [];
-
-    const question = await this.questionsService.create(
-      new CreateQuestionDto(anamnesisId, aiResponse.question),
-    );
-
-    for (const option of aiResponse.options) {
-      choices.push(new CreateChoiceDto(question.id, option));
-    }
-
-    await this.choicesService.createMany(choices);
-
-    return await this.questionsService.getQuestionById(question.id);
   }
 
   @Patch(':questionId')
