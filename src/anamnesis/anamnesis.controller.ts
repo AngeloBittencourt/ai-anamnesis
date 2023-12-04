@@ -33,29 +33,30 @@ export class AnamnesisController {
   async create(
     @Body() createAnamnesisDto: CreateAnamnesisDto,
   ): Promise<Anamnesis> {
-    if (createAnamnesisDto.tokenId) {
-      return await this.anamnesisService.findAnamnesisByTokenAndProblem(
-        createAnamnesisDto.tokenId,
-        createAnamnesisDto.problem,
+    try {
+      if (createAnamnesisDto.tokenId) {
+        return await this.anamnesisService.findAnamnesisByTokenAndProblem(
+          createAnamnesisDto.tokenId,
+          createAnamnesisDto.problem,
+        );
+      }
+
+      const language = await this.languageService.getLanguageByShortCode(
+        createAnamnesisDto.language || 'pt-BR',
       );
+      const result = await this.anamnesisService.create(
+        new CreateAnamnesisWithLanguageDto(
+          createAnamnesisDto.problem,
+          language.id,
+        ),
+        language.languageDescription,
+      );
+
+      return result;
+    } catch (error) {
+      console.error(error);
+      return error.message;
     }
-
-    const language = await this.languageService.getLanguageByShortCode(
-      createAnamnesisDto.language || 'pt-BR',
-    );
-    const result = await this.anamnesisService.create(
-      new CreateAnamnesisWithLanguageDto(
-        createAnamnesisDto.problem,
-        language.id,
-      ),
-      language.languageDescription,
-    );
-
-    if (!result) {
-      throw new HttpException('Could continue', HttpStatus.BAD_REQUEST);
-    }
-
-    return result;
   }
 
   @Get(':anamnesisId/summary')
