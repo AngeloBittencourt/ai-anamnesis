@@ -42,6 +42,163 @@ export class QuestionsController {
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
     switch (anamnesis.purpose) {
       case 'Como especialista, expert, autoridade ou profissional no tema, desejo compartilhar meu conhecimento através deste curso':
+        {
+          const questionsCount =
+            await this.questionsService.getQuestionsCountByAnamnesisId(
+              anamnesisId,
+            );
+          if (questionsCount >= 6) {
+            return await this.questionsService.getQuestionsByAnamnesisId(
+              anamnesisId,
+              6,
+            );
+          }
+
+          const sameProblem =
+            await this.anamnesisService.findAnamnesisByProblem(
+              anamnesis.problem,
+              anamnesis.purpose,
+              anamnesis.country,
+            );
+
+          console.log(sameProblem);
+
+          let sameQuestions: CustomQuestions[];
+          if (sameProblem) {
+            const countQuestions =
+              await this.questionsService.getQuestionsCountByAnamnesisId(
+                sameProblem.id,
+              );
+            console.log(countQuestions);
+            if (countQuestions === 6) {
+              sameQuestions =
+                await this.questionsService.getQuestionsByAnamnesisId(
+                  sameProblem.id,
+                  6,
+                );
+            }
+          }
+          console.log(sameQuestions);
+          if (sameQuestions) {
+            for await (const question of sameQuestions) {
+              const q = await this.questionsService.create({
+                stem: question.stem,
+                anamnesisId: anamnesis.id,
+              });
+              const choices = [];
+              for await (const choice of question.choices) {
+                choices.push(new CreateChoiceDto(q.id, choice.choiceText));
+              }
+              await this.choicesService.createMany(choices);
+            }
+            return await this.questionsService.getQuestionsByAnamnesisId(
+              anamnesis.id,
+              6,
+            );
+          }
+
+          const language = await this.languageService.getLanguageId(
+            anamnesis.languageId,
+          );
+
+          if (questionsCount === 0) {
+            const aiResponse = await this.questionsAiService.getExpertTopic(
+              language.languageDescription,
+              anamnesis.problem,
+              anamnesis.purpose,
+              anamnesis.country,
+            );
+
+            const choices = [];
+
+            const question = await this.questionsService.create(
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
+            );
+
+            for (const option of aiResponse.options) {
+              choices.push(new CreateChoiceDto(question.id, option));
+            }
+
+            await this.choicesService.createMany(choices);
+
+            return await this.questionsService.getQuestionById(question.id);
+          }
+          const prevQuestions =
+            await this.questionsService.getQuestionsByAnamnesisId(
+              anamnesisId,
+              6,
+            );
+          if (questionsCount === 1) {
+            const aiResponse = await this.questionsAiService.getExpertAudience(
+              language.languageDescription,
+              anamnesis.problem,
+              prevQuestions,
+              anamnesis.purpose,
+              anamnesis.country,
+            );
+
+            const choices = [];
+
+            const question = await this.questionsService.create(
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
+            );
+
+            for (const option of aiResponse.options) {
+              choices.push(new CreateChoiceDto(question.id, option));
+            }
+
+            await this.choicesService.createMany(choices);
+
+            return await this.questionsService.getQuestionById(question.id);
+          }
+
+          if (questionsCount === 2) {
+            const aiResponse = await this.questionsAiService.getExpertObjective(
+              language.languageDescription,
+              anamnesis.problem,
+              prevQuestions,
+              anamnesis.purpose,
+              anamnesis.country,
+            );
+
+            const choices = [];
+
+            const question = await this.questionsService.create(
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
+            );
+
+            for (const option of aiResponse.options) {
+              choices.push(new CreateChoiceDto(question.id, option));
+            }
+
+            await this.choicesService.createMany(choices);
+
+            return await this.questionsService.getQuestionById(question.id);
+          }
+
+          const aiResponse = await this.questionsAiService.getQuestions(
+            language.languageDescription,
+            anamnesis.problem,
+            prevQuestions,
+            anamnesis.purpose,
+            anamnesis.country,
+          );
+
+          const choices = [];
+
+          const question = await this.questionsService.create(
+            new CreateQuestionDto(anamnesisId, aiResponse.question),
+          );
+
+          for (const option of aiResponse.options) {
+            choices.push(new CreateChoiceDto(question.id, option));
+          }
+
+          await this.choicesService.createMany(choices);
+
+          return await this.questionsService.getQuestionById(question.id);
+          break;
+        }
         break;
 
       case 'Sou professor de educação básica e estou criando este curso para meus alunos':
