@@ -5,10 +5,10 @@ import axios from 'axios';
 export class AiInterfaceService {
   async requestToAi(language, prompt) {
     const config = {
-      url: 'https://api.openai.com/v1/chat/completions',
-      model: process.env.MODEL,
-      organization: 'org-LUlB4csXdc7WYxm5YySxQDri',
-      token: '***REMOVED_OPENAI_KEY***',
+      url: process.env.OPEN_AI_API_URL,
+      model: process.env.OPEN_AI_API_MODEL,
+      organization: process.env.OPEN_AI_ORG_ID,
+      token: process.env.OPEN_AI_API_TOKEN,
     };
 
     const basePromptConfiguration = `
@@ -32,7 +32,7 @@ export class AiInterfaceService {
       },
       data: {
         model: config.model,
-        max_tokens: +process.env.MAX_TOKENS,
+        max_tokens: +process.env.OPEN_AI_API_MAX_TOKENS,
         n: 1,
         messages: [
           {
