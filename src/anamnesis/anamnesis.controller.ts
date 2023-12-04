@@ -55,7 +55,7 @@ export class AnamnesisController {
       return result;
     } catch (error) {
       console.error(error);
-      return error.message;
+      return {...error, ...createAnamnesisDto};
     }
   }
 
