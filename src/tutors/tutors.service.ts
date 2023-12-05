@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { Tutor } from '@prisma/client';
 import { PrismaService } from 'src/database/prisma.service';
-import { CreateTutorDto, TutorExpertDto } from './dto/create-tutor.dto';
+import { CreateAiTutorDto, TutorExpertDto } from './dto/create-tutor.dto';
 import { UpdateTutorDto } from './dto/update-tutor.dto';
 
 @Injectable()
 export class TutorsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createMany(createTutorDtos: CreateTutorDto[]) {
+  async createMany(createTutorDtos: CreateAiTutorDto[]) {
     await this.prisma.tutor.createMany({
       data: createTutorDtos,
     });

@@ -87,7 +87,9 @@ export class QuestionsController {
               });
               const choices = [];
               for await (const choice of question.choices) {
-                choices.push(new CreateChoiceDto(q.id, choice.choiceText));
+                choices.push(
+                  new CreateChoiceDto(q.id, choice.choiceText, true),
+                );
               }
               await this.choicesService.createMany(choices);
             }
@@ -116,7 +118,7 @@ export class QuestionsController {
             );
 
             for (const option of aiResponse.options) {
-              choices.push(new CreateChoiceDto(question.id, option));
+              choices.push(new CreateChoiceDto(question.id, option, true));
             }
 
             await this.choicesService.createMany(choices);
@@ -144,7 +146,7 @@ export class QuestionsController {
             );
 
             for (const option of aiResponse.options) {
-              choices.push(new CreateChoiceDto(question.id, option));
+              choices.push(new CreateChoiceDto(question.id, option, true));
             }
 
             await this.choicesService.createMany(choices);
@@ -168,7 +170,7 @@ export class QuestionsController {
             );
 
             for (const option of aiResponse.options) {
-              choices.push(new CreateChoiceDto(question.id, option));
+              choices.push(new CreateChoiceDto(question.id, option, true));
             }
 
             await this.choicesService.createMany(choices);
@@ -191,7 +193,7 @@ export class QuestionsController {
           );
 
           for (const option of aiResponse.options) {
-            choices.push(new CreateChoiceDto(question.id, option));
+            choices.push(new CreateChoiceDto(question.id, option, true));
           }
 
           await this.choicesService.createMany(choices);
@@ -247,7 +249,9 @@ export class QuestionsController {
               });
               const choices = [];
               for await (const choice of question.choices) {
-                choices.push(new CreateChoiceDto(q.id, choice.choiceText));
+                choices.push(
+                  new CreateChoiceDto(q.id, choice.choiceText, true),
+                );
               }
               await this.choicesService.createMany(choices);
             }
@@ -276,7 +280,7 @@ export class QuestionsController {
             );
 
             for (const option of aiResponse.options) {
-              choices.push(new CreateChoiceDto(question.id, option));
+              choices.push(new CreateChoiceDto(question.id, option, true));
             }
 
             await this.choicesService.createMany(choices);
@@ -308,7 +312,7 @@ export class QuestionsController {
           );
 
           for (const option of aiResponse.options) {
-            choices.push(new CreateChoiceDto(question.id, option));
+            choices.push(new CreateChoiceDto(question.id, option, true));
           }
 
           await this.choicesService.createMany(choices);
@@ -364,7 +368,9 @@ export class QuestionsController {
               });
               const choices = [];
               for await (const choice of question.choices) {
-                choices.push(new CreateChoiceDto(q.id, choice.choiceText));
+                choices.push(
+                  new CreateChoiceDto(q.id, choice.choiceText, true),
+                );
               }
               await this.choicesService.createMany(choices);
             }
@@ -391,7 +397,7 @@ export class QuestionsController {
             );
 
             for (const option of aiResponse.options) {
-              choices.push(new CreateChoiceDto(question.id, option));
+              choices.push(new CreateChoiceDto(question.id, option, true));
             }
 
             await this.choicesService.createMany(choices);
@@ -423,7 +429,7 @@ export class QuestionsController {
           );
 
           for (const option of aiResponse.options) {
-            choices.push(new CreateChoiceDto(question.id, option));
+            choices.push(new CreateChoiceDto(question.id, option, true));
           }
 
           await this.choicesService.createMany(choices);
@@ -484,7 +490,7 @@ export class QuestionsController {
         );
 
         for (const option of questionAiDto.options) {
-          choices.push(new CreateChoiceDto(question.id, option));
+          choices.push(new CreateChoiceDto(question.id, option, true));
         }
       }
 

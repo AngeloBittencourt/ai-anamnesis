@@ -4,7 +4,7 @@ import { Tutor } from '@prisma/client';
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
-import { CreateTutorDto, TutorExpertDto } from './dto/create-tutor.dto';
+import { CreateAiTutorDto, TutorExpertDto } from './dto/create-tutor.dto';
 import { TutorAiDto } from './dto/tutor-ai.dto';
 import { TutorsAiService } from './tutors-ai.service';
 import { TutorsService } from './tutors.service';
@@ -45,13 +45,15 @@ export class TutorsController {
     console.log(aiTutors);
 
     const createTutorDtos = aiTutors.map((aiTutor: TutorAiDto) => {
-      const tutor = new CreateTutorDto(
+      const stringKeywords = aiTutor.keywords.join(', ');
+      const tutor = new CreateAiTutorDto(
         anamnesisId,
         aiTutor.name,
         aiTutor.gender,
         aiTutor.age,
         aiTutor.profession,
         aiTutor.description,
+        stringKeywords,
       );
       return tutor;
     });
@@ -92,10 +94,15 @@ export class TutorsController {
     @Param('anamnesisId') anamnesisId: string,
     @Body() createTutorDto: TutorExpertDto,
   ): Promise<TutorExpertDto> {
-    return await this.tutorsService.createUnique({
-      anamnesisId: anamnesisId,
-      ...createTutorDto,
-    });
+    try {
+      return await this.tutorsService.createUnique({
+        anamnesisId: anamnesisId,
+        ...createTutorDto,
+      });
+    } catch (error) {
+      console.error(error);
+      return error;
+    }
   }
 
   @ApiOperation({ summary: 'Find a tutor' })
