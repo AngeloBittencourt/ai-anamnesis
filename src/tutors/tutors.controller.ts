@@ -1,0 +1,106 @@
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Tutor } from '@prisma/client';
+import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
+import { LanguagesService } from 'src/languages/languages.service';
+import { QuestionsService } from 'src/questions/questions.service';
+import { CreateTutorDto, TutorExpertDto } from './dto/create-tutor.dto';
+import { TutorAiDto } from './dto/tutor-ai.dto';
+import { TutorsAiService } from './tutors-ai.service';
+import { TutorsService } from './tutors.service';
+
+@ApiTags('Tutors')
+@Controller('anamnesis/:anamnesisId/tutors')
+export class TutorsController {
+  constructor(
+    private readonly tutorsService: TutorsService,
+    private readonly anamnesisService: AnamnesisService,
+    private readonly languageService: LanguagesService,
+    private readonly questionsService: QuestionsService,
+    private readonly tutorsAiService: TutorsAiService,
+  ) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Get the tutors' })
+  async findAll(@Param('anamnesisId') anamnesisId: string): Promise<Tutor[]> {
+    const tutors = await this.tutorsService.findAll(anamnesisId);
+
+    if (tutors.length > 0) {
+      return tutors;
+    }
+
+    const anamnesis = await this.anamnesisService.findOne(anamnesisId);
+    const language = await this.languageService.getLanguageId(
+      anamnesis.languageId,
+    );
+    const questions = await this.questionsService.getAnsweredQuestions(
+      anamnesisId,
+    );
+    const aiTutors = await this.tutorsAiService.createTutors(
+      anamnesis,
+      language.languageDescription,
+      questions,
+    );
+
+    console.log(aiTutors);
+
+    const createTutorDtos = aiTutors.map((aiTutor: TutorAiDto) => {
+      const tutor = new CreateTutorDto(
+        anamnesisId,
+        aiTutor.name,
+        aiTutor.gender,
+        aiTutor.age,
+        aiTutor.profession,
+        aiTutor.description,
+      );
+      return tutor;
+    });
+
+    await this.tutorsService.createMany(createTutorDtos);
+
+    return this.tutorsService.findAll(anamnesisId);
+  }
+
+  @Get('introduction')
+  @ApiOperation({ summary: 'Tutor introduce message' })
+  async introduceQuestion(@Param('anamnesisId') anamnesisId: string) {
+    const anamnesis = await this.anamnesisService.findOne(anamnesisId);
+    const language = await this.languageService.getLanguageId(
+      anamnesis.languageId,
+    );
+    const tutor = await this.tutorsService.findOne(anamnesis.tutorId);
+    if (tutor.explainMore) {
+      return { explainMore: tutor.explainMore };
+    }
+    const questions = await this.questionsService.getAnsweredQuestions(
+      anamnesisId,
+    );
+
+    const explainMore = await this.tutorsAiService.explainMore(
+      language.languageDescription,
+      anamnesis.problem,
+      tutor,
+      questions,
+    );
+    await this.tutorsService.updateone(tutor.id, explainMore);
+    return explainMore;
+  }
+
+  @ApiOperation({ summary: 'Create a tutor' })
+  @Post('create')
+  async createTutor(
+    @Param('anamnesisId') anamnesisId: string,
+    @Body() createTutorDto: TutorExpertDto,
+  ): Promise<TutorExpertDto> {
+    return await this.tutorsService.createUnique({
+      anamnesisId: anamnesisId,
+      ...createTutorDto,
+    });
+  }
+
+  @ApiOperation({ summary: 'Find a tutor' })
+  @Get(':id')
+  async findOne(@Param('id') id: string): Promise<Tutor> {
+    return await this.tutorsService.findOne(id);
+  }
+}
