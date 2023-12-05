@@ -62,39 +62,44 @@ export class AiInterfaceService {
     };
   }
 
-  async requestToAiImage(prompt) {
-    const config = {
-      url: process.env.OPEN_AI_API_URL,
-      model: process.env.OPEN_AI_API_MODEL_IMAGE,
-      organization: process.env.OPEN_AI_ORG_ID,
-      token: process.env.OPEN_AI_API_TOKEN,
-    };
+  async requestToAiImage(prompt, size) {
+    try {
+      const config = {
+        url: process.env.OPEN_AI_API_URL_IMAGE,
+        model: process.env.OPEN_AI_API_MODEL_IMAGE,
+        organization: process.env.OPEN_AI_ORG_ID,
+        token: process.env.OPEN_AI_API_TOKEN,
+      };
 
-    const requestObj = {
-      method: 'POST',
-      url: config.url,
-      headers: {
-        Authorization: `Bearer ${config.token}`,
-        'Content-Type': 'application/json',
-        'OpenAI-Organization': config.organization,
-      },
-      data: {
-        model: config.model,
-        max_tokens: +process.env.OPEN_AI_API_MAX_TOKENS,
-        n: 1,
-        prompt: prompt.setup + prompt.request,
-      },
-    };
+      const requestObj = {
+        method: 'POST',
+        url: config.url,
+        headers: {
+          Authorization: `Bearer ${config.token}`,
+          'Content-Type': 'application/json',
+          'OpenAI-Organization': config.organization,
+        },
+        data: {
+          model: config.model,
+          n: 1,
+          prompt: prompt.setup + prompt.request,
+          size: size,
+        },
+      };
 
-    const response = await axios(requestObj);
+      const response = await axios(requestObj);
+      console.log(response.data);
 
-    console.log(response.data.choices);
+      return { content: this._validateImage(response.data) };
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
-    return {
-      content: this._validateResponse(
-        this._parsePromptResponse(this._extractPromptResponse(response)),
-      ),
-    };
+  _validateImage(imageData) {
+    const valid = imageData.data[0];
+
+    return valid.url;
   }
 
   _validateResponse(parsedResponse) {

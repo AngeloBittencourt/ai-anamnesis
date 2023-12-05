@@ -9,6 +9,7 @@ export class TutorsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async createMany(createTutorDtos: CreateAiTutorDto[]) {
+    console.log(createTutorDtos);
     await this.prisma.tutor.createMany({
       data: createTutorDtos,
     });

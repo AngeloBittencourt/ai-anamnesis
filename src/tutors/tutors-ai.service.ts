@@ -61,21 +61,28 @@ export class TutorsAiService {
     );
   }
 
-  async createImage(tutor: CreateAiTutorDto, size: string) {
+  async createImage(
+    tutor: TutorAiDto,
+    language: string,
+    size: string,
+    country: string,
+  ) {
     const tutorImagePrompt = {
       setup: `
         //variáveis
+        {{lang}} = "${language}"
+        {{country}} = "${country}"
         {{tutor-name}} = "${tutor.name}"
         {{tutor-gender}} = "${tutor.gender}"
         {{tutor-age}} = "${tutor.age}"
-        {{tutor-bio}} = "${tutor.bio}"
-        {{tutor-job}} = "${tutor.job}"
+        {{tutor-bio}} = "${tutor.description}"
+        {{tutor-job}} = "${tutor.profession}"
         {{tutor-keywords}} = "${tutor.keywords}"
         {{size}} = ${size}
       `,
       request: `
         //pedido
-        Crie uma única imagem quadrada, {{size}} pixels, retrato, portrait, somente do rosto, sem o corpo de um educador com as seguintes características:
+        Crie uma única imagem quadrada, {{size}} pixels, retrato, portrait, somente do rosto, realista, sem o corpo de um educador com as seguintes características:
         nome: {{tutor-name}}
         genero: {{tutor-gender}}
         idade: {{tutor-age}}
@@ -85,11 +92,10 @@ export class TutorsAiService {
         `,
     };
 
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      'Portugues',
+    const aiResponse = await this.aiInterfaceService.requestToAiImage(
       tutorImagePrompt,
+      size,
     );
-    console.log(aiResponse);
     return aiResponse.content;
   }
 

@@ -9,6 +9,7 @@ export class CreateAiTutorDto {
     job: string,
     bio: string,
     keywords: string,
+    avatar: string,
   ) {
     this.anamnesisId = anamnesisId;
     this.name = name;
@@ -17,6 +18,7 @@ export class CreateAiTutorDto {
     this.job = job;
     this.bio = bio;
     this.keywords = keywords;
+    this.avatar = avatar;
   }
 
   anamnesisId: string;
@@ -37,6 +39,8 @@ export class CreateAiTutorDto {
   bio: string;
 
   keywords: string;
+
+  avatar: string;
 }
 export class CreateTutorDto {
   constructor(

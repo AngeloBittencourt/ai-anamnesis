@@ -42,23 +42,31 @@ export class TutorsController {
       questions,
     );
 
-    console.log(aiTutors);
+    const createTutorDtos = await Promise.all(
+      aiTutors.map(async (aiTutor: TutorAiDto) => {
+        console.log(aiTutor);
+        const stringKeywords = aiTutor.keywords.join(', ');
+        const avatar = await this.tutorsAiService.createImage(
+          aiTutor,
+          language.languageDescription,
+          '1024x1024',
+          anamnesis.country,
+        );
 
-    const createTutorDtos = aiTutors.map((aiTutor: TutorAiDto) => {
-      const stringKeywords = aiTutor.keywords.join(', ');
-      const tutor = new CreateAiTutorDto(
-        anamnesisId,
-        aiTutor.name,
-        aiTutor.gender,
-        aiTutor.age,
-        aiTutor.profession,
-        aiTutor.description,
-        stringKeywords,
-      );
+        const tutor = new CreateAiTutorDto(
+          anamnesisId,
+          aiTutor.name,
+          aiTutor.gender,
+          aiTutor.age,
+          aiTutor.profession,
+          aiTutor.description,
+          stringKeywords,
+          avatar,
+        );
 
-      this.tutorsAiService.createImage(tutor, '1024x1024');
-      return tutor;
-    });
+        return tutor;
+      }),
+    );
 
     await this.tutorsService.createMany(createTutorDtos);
 
