@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Anamnesis, Choice, Question, Tutor } from '@prisma/client';
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
 import { TutorAiDto } from './dto/tutor-ai.dto';
+import { CreateAiTutorDto } from './dto/create-tutor.dto';
 
 @Injectable()
 export class TutorsAiService {
@@ -58,6 +59,38 @@ export class TutorsAiService {
           tutor['tutor-keywords'],
         ),
     );
+  }
+
+  async createImage(tutor: CreateAiTutorDto, size: string) {
+    const tutorImagePrompt = {
+      setup: `
+        //variáveis
+        {{tutor-name}} = "${tutor.name}"
+        {{tutor-gender}} = "${tutor.gender}"
+        {{tutor-age}} = "${tutor.age}"
+        {{tutor-bio}} = "${tutor.bio}"
+        {{tutor-job}} = "${tutor.job}"
+        {{tutor-keywords}} = "${tutor.keywords}"
+        {{size}} = ${size}
+      `,
+      request: `
+        //pedido
+        Crie uma única imagem quadrada, {{size}} pixels, retrato, portrait, somente do rosto, sem o corpo de um educador com as seguintes características:
+        nome: {{tutor-name}}
+        genero: {{tutor-gender}}
+        idade: {{tutor-age}}
+        profissão: {{tutor-job}}
+        descrição: {{tutor-bio}}
+        palavras-chave: {{tutor-keywords}}
+        `,
+    };
+
+    const aiResponse = await this.aiInterfaceService.requestToAi(
+      'Portugues',
+      tutorImagePrompt,
+    );
+    console.log(aiResponse);
+    return aiResponse.content;
   }
 
   async explainMore(

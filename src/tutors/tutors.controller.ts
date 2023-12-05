@@ -55,6 +55,8 @@ export class TutorsController {
         aiTutor.description,
         stringKeywords,
       );
+
+      this.tutorsAiService.createImage(tutor, '1024x1024');
       return tutor;
     });
 
