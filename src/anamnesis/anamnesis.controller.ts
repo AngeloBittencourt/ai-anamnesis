@@ -33,17 +33,31 @@ export class AnamnesisController {
   async create(
     @Body() createAnamnesisDto: CreateAnamnesisDto,
   ): Promise<Anamnesis> {
-    try {
-      if (createAnamnesisDto.tokenId) {
-        return await this.anamnesisService.findAnamnesisByTokenAndProblem(
-          createAnamnesisDto.tokenId,
-          createAnamnesisDto.problem,
-        );
-      }
-
       const language = await this.languageService.getLanguageByShortCode(
         createAnamnesisDto.language || 'pt-BR',
       );
+    try {
+      if (createAnamnesisDto.tokenId) {
+        const anamnesis = await this.anamnesisService.findAnamnesisByTokenAndProblem(
+          createAnamnesisDto.tokenId,
+          createAnamnesisDto.problem,
+        );
+        if (anamnesis) {
+          return anamnesis
+        } else {
+          const result = await this.anamnesisService.create(
+          new CreateAnamnesisWithTokenDto(
+          createAnamnesisDto.problem,
+          language.id,
+          createAnamnesisDto.tokenId
+        ),
+        language.languageDescription,
+      );
+
+      return result;
+        }
+      }
+
       const result = await this.anamnesisService.create(
         new CreateAnamnesisWithLanguageDto(
           createAnamnesisDto.problem,
