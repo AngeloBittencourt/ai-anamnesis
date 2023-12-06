@@ -53,14 +53,13 @@ export class AnamnesisService {
     );
 
     if (aiResponse.block !== 'ok') {
-      await this.prisma.anamnesis.create({
+      return await this.prisma.anamnesis.create({
         data: {
           ...createAnamnesisWithLanguageDto,
           status: 'BLOCKED',
           whyBlock: aiResponse.why,
         },
       });
-      return aiResponse;
     }
 
     return this.prisma.anamnesis.create({
