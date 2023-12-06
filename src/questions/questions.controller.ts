@@ -61,15 +61,12 @@ export class QuestionsController {
               anamnesis.country,
             );
 
-          console.log(sameProblem);
-
           let sameQuestions: CustomQuestions[];
           if (sameProblem) {
             const countQuestions =
               await this.questionsService.getQuestionsCountByAnamnesisId(
                 sameProblem.id,
               );
-            console.log(countQuestions);
             if (countQuestions === 6) {
               sameQuestions =
                 await this.questionsService.getQuestionsByAnamnesisId(
@@ -78,7 +75,6 @@ export class QuestionsController {
                 );
             }
           }
-          console.log(sameQuestions);
           if (sameQuestions) {
             for await (const question of sameQuestions) {
               const q = await this.questionsService.create({

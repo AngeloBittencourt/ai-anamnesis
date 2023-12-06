@@ -83,6 +83,7 @@ export class AiInterfaceService {
           model: config.model,
           n: 1,
           prompt: prompt.setup + prompt.request,
+          response_format: 'b64_json',
           size: size,
         },
       };

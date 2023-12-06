@@ -29,6 +29,19 @@ export class TutorsService {
     }
 
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
+
+    const sameProblem = await this.anamnesisService.findAnamnesisByProblem(
+      anamnesis.problem,
+      anamnesis.purpose,
+      anamnesis.country,
+    );
+    if (sameProblem) {
+      const sameTutors = await this.tutorsRepository.findAll(sameProblem.id);
+
+      await this.tutorsRepository.createMany(sameTutors);
+
+      return this.tutorsRepository.findAll(anamnesisId);
+    }
     const language = await this.languageService.getLanguageId(
       anamnesis.languageId,
     );
