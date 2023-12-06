@@ -14,7 +14,7 @@ import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { AnamnesisAiService } from './anamnesis-ai.service';
 import { AnamnesisService } from './anamnesis.service';
-import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-language.dto';
+import { CreateAnamnesisWithLanguageDto, CreateAnamnesisWithTokenDto } from './dto/create-anamnesis-with-language.dto';
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto';
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
 
