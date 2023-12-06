@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { Anamnesis, Choice, Question, Tutor } from '@prisma/client';
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
 import { TutorAiDto } from './dto/tutor-ai.dto';
-import { CreateAiTutorDto } from './dto/create-tutor.dto';
 
 @Injectable()
 export class TutorsAiService {

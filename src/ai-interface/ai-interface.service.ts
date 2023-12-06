@@ -99,8 +99,8 @@ export class AiInterfaceService {
 
   _validateImage(imageData) {
     const valid = imageData.data[0];
-
-    return valid.url;
+    // return valid.url;
+    return valid.b64_json;
   }
 
   _validateResponse(parsedResponse) {

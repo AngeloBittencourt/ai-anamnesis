@@ -5,10 +5,9 @@ import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { CreateAiTutorDto, TutorExpertDto } from './dto/create-tutor.dto';
-import { TutorsAiService } from './tutors-ai.service';
-import { TutorsRepository } from './tutors.repository';
-import { TutorsService } from './tutors.service';
 import { TutorAiDto } from './dto/tutor-ai.dto';
+import { TutorsAiService } from './tutors-ai.service';
+import { TutorsService } from './tutors.service';
 
 @ApiTags('Tutors')
 @Controller('anamnesis/:anamnesisId/tutors')
