@@ -15,3 +15,20 @@ export class CreateAnamnesisWithLanguageDto {
   @ApiProperty()
   languageId: string;
 }
+
+export class CreateAnamnesisWithTokenDto {
+  constructor(problem: string, languageId: string, tokenId: string) {
+    this.problem = problem;
+    this.languageId = languageId;
+    this.tokenId = tokenId
+  }
+
+  @ApiProperty()
+  problem: string;
+
+  @ApiProperty()
+  tokenId: string;
+
+  @ApiProperty()
+  languageId: string;
+}
