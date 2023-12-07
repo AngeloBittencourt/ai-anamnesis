@@ -15,7 +15,6 @@ export class QuestionsAiService {
       setup: `
         //variáveis
         {{user-problem}} = "${problem}"
-        {{questions-count}} = ${1}
         
         //json
         Retorne o código em formato JSON válido utilizando o seguinte exemplo: { "question": { "details-question": "", "details-options":[]}}
@@ -41,6 +40,8 @@ export class QuestionsAiService {
       language,
       questionPrompt,
     );
+
+    console.log(aiResponse);
 
     return new QuestionAiDto(
       aiResponse.content.question['details-question'],

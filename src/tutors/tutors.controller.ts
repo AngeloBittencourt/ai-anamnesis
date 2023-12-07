@@ -61,13 +61,6 @@ export class TutorsController {
       aiTutors.map(async (aiTutor: TutorAiDto) => {
         console.log(aiTutor);
         const stringKeywords = aiTutor.keywords.join(', ');
-        const avatar = await this.tutorsAiService.createImage(
-          aiTutor,
-          language.languageDescription,
-          '1024x1024',
-          anamnesis.country,
-        );
-
         const tutor = new CreateAiTutorDto(
           anamnesisId,
           aiTutor.name,
@@ -76,7 +69,7 @@ export class TutorsController {
           aiTutor.profession,
           aiTutor.description,
           stringKeywords,
-          avatar,
+          '',
         );
 
         return tutor;
