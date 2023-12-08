@@ -1,19 +1,14 @@
 ---
 name: Development Anamnesis - Build and Deploy
 
-# o pipeline só executado sempre que acontecer um push na branch, seja via PR, ou commit direto
-# o pipeline só executado após um pull request encerrado que foi realizado de uma branch qualquer para a branch dev
+# o pipeline executado após um pull request review encerrado de uma branch qualquer para a branch dev
 on:  
   pull_request_review:
-    types: [submitted, edited] 
-  push:
-    branches:
-      - development
-    types:
-      - closed
+    types: [submitted]
 
 jobs:  
   build:
+    if: github.event.review.state == 'approved' && github.event.pull_request.base.ref == 'development'
     runs-on: ubuntu-latest # versão do ubuntu
     strategy:
       matrix:
