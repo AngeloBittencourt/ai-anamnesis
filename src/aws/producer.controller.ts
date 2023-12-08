@@ -10,6 +10,6 @@ export class ProducerController {
   @ApiOperation({ summary: 'Start the creation of the course' })
   @Get('createCourse')
   async sendSqsMessage(@Param('anamnesisId') anamnesisId: string) {
-    this.messageProducer.sendMessage({ anamnesisId });
+    await this.messageProducer.sendMessage({ anamnesisId });
   }
 }

@@ -32,13 +32,6 @@ export class ChoicesController {
       choiceIds,
     );
 
-    // if (!choiceIds || choiceIds?.length === 0) {
-    //   throw new HttpException(
-    //     `Choices IDs must be sent.`,
-    //     HttpStatus.BAD_REQUEST,
-    //   );
-    // }
-
     if (choices.length != choiceIds.length) {
       const foundChoiceIds = choices.map((choice) => choice.id);
       const notFound = choiceIds.filter(
@@ -101,6 +94,7 @@ export class ChoicesController {
     const createChoiceDto: CreateChoiceDto = new CreateChoiceDto(
       questionId,
       createCustomChoiceDto.choiceText,
+      createCustomChoiceDto.aiQuestion,
     );
 
     return this.choicesService.create(createChoiceDto);

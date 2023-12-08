@@ -1,20 +1,14 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpException,
-  HttpStatus,
-  Param,
-  Patch,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Anamnesis } from '@prisma/client';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { AnamnesisAiService } from './anamnesis-ai.service';
 import { AnamnesisService } from './anamnesis.service';
-import { CreateAnamnesisWithLanguageDto, CreateAnamnesisWithTokenDto } from './dto/create-anamnesis-with-language.dto';
+import {
+  CreateAnamnesisWithLanguageDto,
+  CreateAnamnesisWithTokenDto,
+} from './dto/create-anamnesis-with-language.dto';
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto';
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto';
 
@@ -33,28 +27,29 @@ export class AnamnesisController {
   async create(
     @Body() createAnamnesisDto: CreateAnamnesisDto,
   ): Promise<Anamnesis> {
+    try {
       const language = await this.languageService.getLanguageByShortCode(
         createAnamnesisDto.language || 'pt-BR',
       );
-    try {
       if (createAnamnesisDto.tokenId) {
-        const anamnesis = await this.anamnesisService.findAnamnesisByTokenAndProblem(
-          createAnamnesisDto.tokenId,
-          createAnamnesisDto.problem,
-        );
+        const anamnesis =
+          await this.anamnesisService.findAnamnesisByTokenAndProblem(
+            createAnamnesisDto.tokenId,
+            createAnamnesisDto.problem,
+          );
         if (anamnesis) {
-          return anamnesis
+          return anamnesis;
         } else {
           const result = await this.anamnesisService.create(
-          new CreateAnamnesisWithTokenDto(
-          createAnamnesisDto.problem,
-          language.id,
-          createAnamnesisDto.tokenId
-        ),
-        language.languageDescription,
-      );
+            new CreateAnamnesisWithTokenDto(
+              createAnamnesisDto.problem,
+              language.id,
+              createAnamnesisDto.tokenId,
+            ),
+            language.languageDescription,
+          );
 
-      return result;
+          return result;
         }
       }
 
@@ -69,7 +64,7 @@ export class AnamnesisController {
       return result;
     } catch (error) {
       console.error(error);
-      return error;
+      return error.message;
     }
   }
 

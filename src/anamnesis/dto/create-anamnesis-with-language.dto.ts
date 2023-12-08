@@ -20,7 +20,7 @@ export class CreateAnamnesisWithTokenDto {
   constructor(problem: string, languageId: string, tokenId: string) {
     this.problem = problem;
     this.languageId = languageId;
-    this.tokenId = tokenId
+    this.tokenId = tokenId;
   }
 
   @ApiProperty()

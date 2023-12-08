@@ -1,10 +1,10 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Tutor } from '@prisma/client';
 import { AnamnesisService } from 'src/anamnesis/anamnesis.service';
 import { LanguagesService } from 'src/languages/languages.service';
 import { QuestionsService } from 'src/questions/questions.service';
-import { CreateTutorDto } from './dto/create-tutor.dto';
+import { CreateAiTutorDto, TutorExpertDto } from './dto/create-tutor.dto';
 import { TutorAiDto } from './dto/tutor-ai.dto';
 import { TutorsAiService } from './tutors-ai.service';
 import { TutorsService } from './tutors.service';
@@ -22,7 +22,9 @@ export class TutorsController {
 
   @Get()
   @ApiOperation({ summary: 'Get the tutors' })
-  async findAll(@Param('anamnesisId') anamnesisId: string): Promise<Tutor[]> {
+  async getAiTutors(
+    @Param('anamnesisId') anamnesisId: string,
+  ): Promise<Tutor[]> {
     const tutors = await this.tutorsService.findAll(anamnesisId);
 
     if (tutors.length > 0) {
@@ -30,6 +32,19 @@ export class TutorsController {
     }
 
     const anamnesis = await this.anamnesisService.findOne(anamnesisId);
+
+    const sameProblem = await this.anamnesisService.findAnamnesisByProblem(
+      anamnesis.problem,
+      anamnesis.purpose,
+      anamnesis.country,
+    );
+    if (sameProblem) {
+      const sameTutors = await this.tutorsService.findAll(sameProblem.id);
+
+      await this.tutorsService.createMany(sameTutors);
+
+      return this.tutorsService.findAll(anamnesisId);
+    }
     const language = await this.languageService.getLanguageId(
       anamnesis.languageId,
     );
@@ -42,19 +57,24 @@ export class TutorsController {
       questions,
     );
 
-    console.log(aiTutors);
+    const createTutorDtos = await Promise.all(
+      aiTutors.map(async (aiTutor: TutorAiDto) => {
+        console.log(aiTutor);
+        const stringKeywords = aiTutor.keywords.join(', ');
+        const tutor = new CreateAiTutorDto(
+          anamnesisId,
+          aiTutor.name,
+          aiTutor.gender,
+          aiTutor.age,
+          aiTutor.profession,
+          aiTutor.description,
+          stringKeywords,
+          '',
+        );
 
-    const createTutorDtos = aiTutors.map((aiTutor: TutorAiDto) => {
-      const tutor = new CreateTutorDto(
-        anamnesisId,
-        aiTutor.name,
-        aiTutor.gender,
-        aiTutor.age,
-        aiTutor.profession,
-        aiTutor.description,
-      );
-      return tutor;
-    });
+        return tutor;
+      }),
+    );
 
     await this.tutorsService.createMany(createTutorDtos);
 
@@ -84,6 +104,23 @@ export class TutorsController {
     );
     await this.tutorsService.updateone(tutor.id, explainMore);
     return explainMore;
+  }
+
+  @ApiOperation({ summary: 'Create a tutor' })
+  @Post('create')
+  async createTutor(
+    @Param('anamnesisId') anamnesisId: string,
+    @Body() createTutorDto: TutorExpertDto,
+  ): Promise<TutorExpertDto> {
+    try {
+      return await this.tutorsService.createUnique({
+        anamnesisId: anamnesisId,
+        ...createTutorDto,
+      });
+    } catch (error) {
+      console.error(error);
+      return error;
+    }
   }
 
   @ApiOperation({ summary: 'Find a tutor' })

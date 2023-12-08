@@ -33,8 +33,12 @@ export class TutorsAiService {
       `,
       request: `
         //pedido
-        Traga os 3 melhores tutores fictícios para resolver esse problema. Para cada tutor desta lista de um nome completo (com nome e sobrenome) fictício. Traga o sexo biológico destes tutores. Traga a idade deste tutor. Traga a profissão desta pessoa. Traga também uma descrição de 200 caracteres do que essa pessoa faz no dia a dia que justifica ela ser o melhor tutor para resolver esse problema com as respostas já fornecidas. Traga para cada tutor um array com as palavras-chave ligadas a cada especialidade.
-      `,
+        Traga os 3 melhores profissionais fictícios para resolver esse problema. 
+        Para cada profissional desta lista de um nome completo (com nome e sobrenome) fictício. 
+        Traga o sexo biológico destes profissional. Traga a idade deste profissional. 
+        Traga a profissão desta pessoa. 
+        Traga também uma descrição de 200 caracteres do que essa pessoa faz no dia a dia que justifica ela ser o melhor profissional para resolver esse problema com as respostas já fornecidas. 
+        Traga para cada profissional um array com as palavras-chave ligadas a cada especialidade.`,
     };
 
     const aiResponse = await this.aiInterfaceService.requestToAi(
@@ -54,6 +58,44 @@ export class TutorsAiService {
           tutor['tutor-keywords'],
         ),
     );
+  }
+
+  async createImage(
+    tutor: TutorAiDto,
+    language: string,
+    size: string,
+    country: string,
+  ) {
+    const tutorImagePrompt = {
+      setup: `
+        //variáveis
+        {{lang}} = "${language}"
+        {{country}} = "${country}"
+        {{tutor-name}} = "${tutor.name}"
+        {{tutor-gender}} = "${tutor.gender}"
+        {{tutor-age}} = "${tutor.age}"
+        {{tutor-bio}} = "${tutor.description}"
+        {{tutor-job}} = "${tutor.profession}"
+        {{tutor-keywords}} = "${tutor.keywords}"
+        {{size}} = ${size}
+      `,
+      request: `
+        //pedido
+        Crie uma única imagem quadrada, {{size}} pixels, retrato, portrait, somente do rosto, realista, sem o corpo de um educador com as seguintes características:
+        nome: {{tutor-name}}
+        genero: {{tutor-gender}}
+        idade: {{tutor-age}}
+        profissão: {{tutor-job}}
+        descrição: {{tutor-bio}}
+        palavras-chave: {{tutor-keywords}}
+        `,
+    };
+
+    const aiResponse = await this.aiInterfaceService.requestToAiImage(
+      tutorImagePrompt,
+      size,
+    );
+    return aiResponse.content;
   }
 
   async explainMore(

@@ -266,6 +266,28 @@ export class MessageHandler {
                 moduleInfo,
               );
 
+            await axios.patch(
+              `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
+              {
+                content: createdClassesData['class-content'],
+              },
+            );
+          } catch (error) {
+            console.log(error);
+          }
+        }),
+      );
+    }
+
+    // // class info
+    for (const module of modules) {
+      await Promise.all(
+        module.map(async ({ class: classe }) => {
+          try {
+            const { data } = await axios.get(
+              `${process.env.BFF_URL}/classes/${classe.id}`,
+            );
+
             const updateClassesData =
               await this.coursesAiService.aditionalClasses(
                 anamnesis,
@@ -276,11 +298,9 @@ export class MessageHandler {
                 promise,
                 data,
               );
-
             await axios.patch(
               `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
               {
-                content: createdClassesData['class-content'],
                 example: updateClassesData.example,
                 wrapup: updateClassesData.wrapup,
                 lifewide: updateClassesData.lifewide,
@@ -292,40 +312,6 @@ export class MessageHandler {
         }),
       );
     }
-
-    // // class info
-    // for (const module of modules) {
-    //   await Promise.all(
-    //     module.map(async ({ class: classe }) => {
-    //       try {
-    //         const { data } = await axios.get(
-    //           `${process.env.BFF_URL}/classes/${classe.id}`,
-    //         );
-
-    //         const updateClassesData =
-    //           await this.coursesAiService.aditionalClasses(
-    //             anamnesis,
-    //             language.languageDescription,
-    //             tutor,
-    //             onelinedQuestions,
-    //             course.title,
-    //             promise,
-    //             data,
-    //           );
-    //         await axios.patch(
-    //           `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
-    //           {
-    //             example: updateClassesData.example,
-    //             wrapup: updateClassesData.wrapup,
-    //             lifewide: updateClassesData.lifewide,
-    //           },
-    //         );
-    //       } catch (error) {
-    //         console.log(error);
-    //       }
-    //     }),
-    //   );
-    // }
 
     //quizz questions
     for (const module of modules) {

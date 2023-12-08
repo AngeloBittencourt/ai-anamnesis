@@ -65,8 +65,8 @@ export class AnamnesisAiService {
       `,
       request: `
         //pedido
-        Traga uma frase curta onde explica que entendeu qual o problema dela e explique, aproveite e reforce também que entendeu melhor com as outras perguntas que ela já respondeu.
-      `,
+        Traga uma frase curta onde explica que entendeu qual o problema dela e explique, aproveite e reforce também que entendeu melhor com as outras perguntas que ela já respondeu. 
+        Nessa frase avise vamos trazer três opções de Inteligencia artificial para ajudar ela a criar o curso. `,
     };
 
     const aiResponse = await this.aiInterfaceService.requestToAi(
