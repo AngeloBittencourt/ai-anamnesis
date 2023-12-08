@@ -1,0 +1,39 @@
+---
+name: Development Anamnesis - Build and Deploy
+
+# o pipeline só executado sempre que acontecer um push na branch, seja via PR, ou commit direto
+# o pipeline só executado após um pull request encerrado que foi realizado de uma branch qualquer para a branch dev
+on:  
+  pull_request_review:
+    types: [submitted, edited] 
+  pull_request:
+    branches:
+      - development
+    types:
+      - closed   
+      
+jobs:  
+  build:
+    runs-on: ubuntu-latest # versão do ubuntu
+    strategy:
+      matrix:
+        node-version: [ 18.x ] # versão do node
+    steps:
+      - uses: actions/checkout@v3
+      - name: Cache node modules
+        id: cache-nodemodules
+        uses: actions/cache@v2
+        env:
+          cache-name: cache-node-modules
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ env.cache-name }}-
+            ${{ runner.os }}-build-
+            ${{ runner.os }}-
+      - name: Install NPM dependencies
+        if: steps.cache-nodemodules.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Building Project
+        run: npm run build && ls -lh
