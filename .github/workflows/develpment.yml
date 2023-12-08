@@ -6,12 +6,12 @@ name: Development Anamnesis - Build and Deploy
 on:  
   pull_request_review:
     types: [submitted, edited] 
-  pull_request:
+  push:
     branches:
       - development
     types:
-      - closed   
-      
+      - closed
+
 jobs:  
   build:
     runs-on: ubuntu-latest # versão do ubuntu
@@ -34,6 +34,6 @@ jobs:
             ${{ runner.os }}-
       - name: Install NPM dependencies
         if: steps.cache-nodemodules.outputs.cache-hit != 'true'
-        run: npm ci
+        run: npm ci && ls -lh
       - name: Building Project
         run: npm run build && ls -lh
