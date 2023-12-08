@@ -60,7 +60,6 @@ export class AnamnesisService {
           whyBlock: aiResponse.why,
         },
       });
-      return aiResponse;
     }
 
     return this.prisma.anamnesis.create({
