@@ -2,12 +2,13 @@ import { LanguageAiService } from './language-ai.service'
 import { CreateFieldDto } from './dto/create-field.dto'
 import { LanguagesRepository } from './language.repository'
 import { Injectable } from '@nestjs/common'
+import { bucketDelete, bucketRead, bucketUpload } from 'src/aws/bucket'
 
 @Injectable()
 export class LanguagesService {
   constructor(
     private readonly languageAiService: LanguageAiService,
-    private readonly languagesRepository: LanguagesRepository
+    private readonly languagesRepository: LanguagesRepository,
   ) {}
 
   async createInitialFieldsService() {
@@ -21,18 +22,31 @@ export class LanguagesService {
           await this.languagesRepository.createLanguageFields(language, key, value)
         }
       }
-    })
-
-    languages.forEach(async (language) => {
-      const aiScript = await this.languageAiService.scriptLanguagePart2(
-        language.languageDescription
+      const aiScriptPt2 = await this.languageAiService.scriptLanguagePart2(
+        language.languageDescription,
       )
-      for (const key in aiScript) {
-        if (Object.hasOwnProperty.call(aiScript, key)) {
-          const value = aiScript[key]
+      for (const key in aiScriptPt2) {
+        if (Object.hasOwnProperty.call(aiScriptPt2, key)) {
+          const value = aiScriptPt2[key]
           await this.languagesRepository.createLanguageFields(language, key, value)
         }
       }
+      await this.languagesRepository.updateLanguage(language.id, 'v1')
+
+      const fileName = language.tld + '-v1'
+
+      const fieldsArray = await this.languagesRepository.getLanguageFields(language)
+
+      const translationJson = {}
+
+      fieldsArray.forEach((item) => {
+        translationJson[item.field] = item.content
+      })
+
+      const jsonString = JSON.stringify(translationJson)
+
+      console.log(jsonString)
+      await bucketUpload(fileName, jsonString, process.env.AWS_S3_BUCKET_TRANSLATIONS)
     })
   }
 
@@ -43,12 +57,36 @@ export class LanguagesService {
       const field = await this.languageAiService.newField(
         language.languageDescription,
         body.field,
-        body.content
+        body.content,
       )
+
+      let versionNumber = parseInt(language.version.slice(1))
+      versionNumber++
+      const newVersion = 'v' + versionNumber
+
+      await this.languagesRepository.updateLanguage(language.id, newVersion)
 
       for (const [key, value] of Object.entries(field)) {
         await this.languagesRepository.createLanguageFields(language, key, value)
       }
+
+      const fileName = `${language.tld}-${newVersion}`
+
+      const fieldsArray = await this.languagesRepository.getLanguageFields(language)
+
+      const translationJson = {}
+
+      fieldsArray.forEach((item) => {
+        translationJson[item.field] = item.content
+      })
+
+      const jsonString = JSON.stringify(translationJson)
+
+      bucketUpload(fileName, jsonString, process.env.AWS_S3_BUCKET_TRANSLATIONS)
+
+      const oldFileName = `${language.tld}-${language.version}`
+
+      bucketDelete(oldFileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
     })
   }
 
@@ -60,15 +98,11 @@ export class LanguagesService {
   async getTranslationService(shortCode: string) {
     const language = await this.languagesRepository.getLanguageByShortCode(shortCode)
 
-    const fieldsArray = await this.languagesRepository.getLanguageFields(language)
+    const fileName = `${language.tld}-${language.version}`
 
-    const novoFormato = {}
+    const file = await bucketRead(fileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
 
-    fieldsArray.forEach((item) => {
-      novoFormato[item.field] = item.content
-    })
-
-    return novoFormato
+    return JSON.parse(file)
   }
 
   async locateCountryService(countryCode: string, headers: string) {

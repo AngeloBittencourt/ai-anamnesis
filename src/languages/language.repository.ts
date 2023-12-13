@@ -10,14 +10,14 @@ export class LanguagesRepository {
     shortCode.toLowerCase()
     const lang = await this.prisma.language.findUnique({
       where: {
-        tld: shortCode
-      }
+        tld: shortCode,
+      },
     })
     if (!lang) {
       return await this.prisma.language.findUnique({
         where: {
-          tld: 'en-us'
-        }
+          tld: 'en-us',
+        },
       })
     }
     return lang
@@ -26,14 +26,14 @@ export class LanguagesRepository {
   async getLanguageId(id: string): Promise<Language> {
     return await this.prisma.language.findUnique({
       where: {
-        id: id
-      }
+        id: id,
+      },
     })
   }
 
   async getAllLanguages(): Promise<Language[]> {
     const languages = await this.prisma.language.findMany({
-      orderBy: { id: 'asc' }
+      orderBy: { id: 'asc' },
     })
     languages.sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10))
 
@@ -45,16 +45,16 @@ export class LanguagesRepository {
       data: {
         languageId: language.id,
         field: field,
-        content: content
-      }
+        content: content,
+      },
     })
   }
 
   async getLanguageFields(language) {
     return await this.prisma.languageFields.findMany({
       where: {
-        languageId: language.id
-      }
+        languageId: language.id,
+      },
     })
   }
 
@@ -62,16 +62,27 @@ export class LanguagesRepository {
     const country = await this.prisma.location.findFirst({
       where: {
         country_iso_code: code,
-        locale_code: tld
-      }
+        locale_code: tld,
+      },
     })
     if (country === null) {
       return await this.prisma.location.findFirst({
         where: {
           country_iso_code: code,
-          locale_code: 'en'
-        }
+          locale_code: 'en',
+        },
       })
     } else return country
+  }
+
+  async updateLanguage(id, version) {
+    await this.prisma.language.update({
+      where: {
+        id,
+      },
+      data: {
+        version,
+      },
+    })
   }
 }

@@ -15,6 +15,7 @@ model Language {
   language            String
   tld                 String      @unique
   anamnesis           Anamnesis[]
+  version             String
 
   @@map("language")
 }
@@ -37,7 +38,7 @@ model Anamnesis {
   status                String     @default("INITIATED")
   tutorId               String?    @map("tutor_id")
   additionalInformation String?    @map("additional_information")
-  duration              Int        @default(3)
+  duration              Int        @default(4)
   explain               String?    @db.VarChar(1000)
   tokenId               String?    @default(uuid()) @map("token_id")
   country               String?
