@@ -1,12 +1,12 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class CreateAnamnesisDto {
   @ApiProperty()
-  problem: string;
+  problem: string
 
   @ApiProperty()
-  tokenId: string;
+  tokenId: string
 
   @ApiProperty()
-  language: string;
+  language: string
 }

@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
-import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
+import { Injectable } from '@nestjs/common'
+import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
 
 @Injectable()
 export class LanguageAiService {
@@ -35,15 +35,12 @@ export class LanguageAiService {
         "tutors-head" = "Selecione um tutor de inteligência artificial que vai te ajudar a montar esse curso"
         "tutor-more-question" = "Responda mais perguntas e personalize mais o seu curso"
         "tutor-more-question-cta" = "Responder mais perguntas"
-      `,
-    };
+      `
+    }
 
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      validationPromptObject,
-    );
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, validationPromptObject)
 
-    return aiResponse.content;
+    return aiResponse.content
   }
 
   async scriptLanguagePart2(language) {
@@ -69,15 +66,12 @@ export class LanguageAiService {
         "tutor-course-higher" = "Sou um professor de educação superior"
         "tutor-course-expert" = "Sou um especialista, autoridade ou profissional no tema"
         "tutor-course-corporate" = "O curso é destinado a um time de profissionais de uma empresa"
-      `,
-    };
+      `
+    }
 
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      validationPromptObject,
-    );
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, validationPromptObject)
 
-    return aiResponse.content;
+    return aiResponse.content
   }
 
   async newField(language, field, content) {
@@ -95,14 +89,11 @@ export class LanguageAiService {
         Traga a tradução dos campos na linguagem especificada
         Não mude a mensagem, só melhore a gramática.
         {{field}}= {{content}}
-      `,
-    };
+      `
+    }
 
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      newFieldPrompt,
-    );
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, newFieldPrompt)
 
-    return aiResponse.content;
+    return aiResponse.content
   }
 }

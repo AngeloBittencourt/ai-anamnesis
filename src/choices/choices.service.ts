@@ -1,72 +1,68 @@
-import { Injectable } from '@nestjs/common';
-import { Choice } from '@prisma/client';
-import { CreateChoiceDto } from 'src/choices/dto/create-choice.dto';
-import { PrismaService } from 'src/database/prisma.service';
+import { QuestionsRepository } from './../questions/questions.repository'
+import { CreateChoiceDto } from './dto/create-choice.dto'
+import { QuestionsService } from './../questions/questions.service'
+import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto'
+import { ChoicesRepository } from './choices.repository'
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common'
 
 @Injectable()
 export class ChoicesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly choicesRepository: ChoicesRepository,
+    private readonly questionsService: QuestionsService,
+    private readonly questionsRepository: QuestionsRepository
+  ) {}
 
-  async create(createChoiceDto: CreateChoiceDto): Promise<Choice> {
-    return this.prisma.choice.create({
-      data: {
-        ...createChoiceDto,
-        chosen: true,
-      },
-    });
+  async answerManyService(anamnesisId: string, questionId: string, choiceIds: string[]) {
+    const choices = await this.choicesRepository.findManyByIds(questionId, choiceIds)
+
+    if (choices.length != choiceIds.length) {
+      const foundChoiceIds = choices.map((choice) => choice.id)
+      const notFound = choiceIds.filter((choiceId) => foundChoiceIds.indexOf(choiceId) === -1)
+
+      if (notFound.length > 0) {
+        throw new HttpException(
+          `Choice ID not found. ${JSON.stringify(notFound)}`,
+          HttpStatus.BAD_REQUEST
+        )
+      }
+    }
+
+    const selectedChoices = await this.choicesRepository.findManyByChosen(questionId)
+
+    if (selectedChoices.length !== choiceIds.length) {
+      const removeid = selectedChoices.filter((choice) => !choiceIds.includes(choice.id))
+      console.log(removeid)
+      removeid[0] !== undefined &&
+        (await this.choicesRepository.chooseMany(questionId, [removeid[0].id], false))
+    }
+
+    await this.choicesRepository.chooseMany(questionId, choiceIds, true)
+    await this.questionsRepository.markAsAnswered(questionId)
   }
 
-  async createMany(createChoiceDtos: CreateChoiceDto[]) {
-    return this.prisma.choice.createMany({
-      data: createChoiceDtos,
-    });
-  }
-
-  async findManyByIds(
+  async createCustomChoiceService(
+    anamnesisId: string,
     questionId: string,
-    choiceIds: string[],
-  ): Promise<Choice[]> {
-    return this.prisma.choice.findMany({
-      where: {
-        questionId,
-        id: {
-          in: choiceIds,
-        },
-      },
-    });
-  }
+    createCustomChoiceDto: CreateCustomChoiceDto
+  ) {
+    const repeatedChoiceTextCount = await this.choicesRepository.countChoicesByText(
+      questionId,
+      createCustomChoiceDto.choiceText
+    )
 
-  async findManyByChosen(questionId: string): Promise<Choice[]> {
-    return this.prisma.choice.findMany({
-      where: {
-        questionId,
-        chosen: {
-          equals: true,
-        },
-      },
-    });
-  }
+    if (repeatedChoiceTextCount > 0) {
+      throw new HttpException("There's already a choice with the same text", HttpStatus.BAD_REQUEST)
+    }
 
-  chooseMany(questionId: string, choiceIds: string[], selected: boolean) {
-    return this.prisma.choice.updateMany({
-      where: {
-        questionId,
-        id: {
-          in: choiceIds,
-        },
-      },
-      data: {
-        chosen: selected,
-      },
-    });
-  }
+    await this.questionsRepository.markAsAnswered(questionId)
 
-  countChoicesByText(questionId: string, choiceText: string) {
-    return this.prisma.choice.count({
-      where: {
-        questionId,
-        choiceText,
-      },
-    });
+    const createChoiceDto: CreateChoiceDto = new CreateChoiceDto(
+      questionId,
+      createCustomChoiceDto.choiceText,
+      createCustomChoiceDto.aiQuestion
+    )
+
+    return this.choicesRepository.create(createChoiceDto)
   }
 }

@@ -1,5 +1,5 @@
-import { Controller, Get, HttpException, HttpStatus } from '@nestjs/common';
-import { HealthcheckService } from './healthcheck.service';
+import { Controller, Get, HttpException, HttpStatus } from '@nestjs/common'
+import { HealthcheckService } from './healthcheck.service'
 
 @Controller('healthcheck')
 export class HealthcheckController {
@@ -7,16 +7,13 @@ export class HealthcheckController {
 
   @Get()
   async heatlthcheck() {
-    const dbStatus = await this.healthcheckService.checkDB();
+    const dbStatus = await this.healthcheckService.checkDB()
     if (!dbStatus) {
-      throw new HttpException(
-        'Database is not available',
-        HttpStatus.SERVICE_UNAVAILABLE,
-      );
+      throw new HttpException('Database is not available', HttpStatus.SERVICE_UNAVAILABLE)
     }
 
     return {
-      status: 'OK',
-    };
+      status: 'OK'
+    }
   }
 }

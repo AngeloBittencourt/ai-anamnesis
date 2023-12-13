@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class CreateAiTutorDto {
   constructor(
@@ -9,38 +9,38 @@ export class CreateAiTutorDto {
     job: string,
     bio: string,
     keywords: string,
-    avatar: string,
+    avatar: string
   ) {
-    this.anamnesisId = anamnesisId;
-    this.name = name;
-    this.gender = gender;
-    this.age = age;
-    this.job = job;
-    this.bio = bio;
-    this.keywords = keywords;
-    this.avatar = avatar;
+    this.anamnesisId = anamnesisId
+    this.name = name
+    this.gender = gender
+    this.age = age
+    this.job = job
+    this.bio = bio
+    this.keywords = keywords
+    this.avatar = avatar
   }
 
-  anamnesisId: string;
+  anamnesisId: string
 
   @ApiProperty()
-  name: string;
+  name: string
 
   @ApiProperty()
-  gender: string;
+  gender: string
 
   @ApiProperty()
-  age: number;
+  age: number
 
   @ApiProperty()
-  job: string;
+  job: string
 
   @ApiProperty()
-  bio: string;
+  bio: string
 
-  keywords: string;
+  keywords: string
 
-  avatar: string;
+  avatar: string
 }
 export class CreateTutorDto {
   constructor(
@@ -49,48 +49,48 @@ export class CreateTutorDto {
     gender: string,
     age: number,
     job: string,
-    bio: string,
+    bio: string
   ) {
-    this.anamnesisId = anamnesisId;
-    this.name = name;
-    this.gender = gender;
-    this.age = age;
-    this.job = job;
-    this.bio = bio;
+    this.anamnesisId = anamnesisId
+    this.name = name
+    this.gender = gender
+    this.age = age
+    this.job = job
+    this.bio = bio
   }
 
-  anamnesisId: string;
+  anamnesisId: string
 
   @ApiProperty()
-  name: string;
+  name: string
 
   @ApiProperty()
-  gender: string;
+  gender: string
 
   @ApiProperty()
-  age: number;
+  age: number
 
   @ApiProperty()
-  job: string;
+  job: string
 
   @ApiProperty()
-  bio: string;
+  bio: string
 }
 
 export class TutorExpertDto {
-  anamnesisId: string;
+  anamnesisId: string
   @ApiProperty()
-  name: string;
+  name: string
 
   @ApiProperty()
-  gender: string;
+  gender: string
 
   @ApiProperty()
-  age: number;
+  age: number
 
   @ApiProperty()
-  job: string;
+  job: string
 
   @ApiProperty()
-  bio: string;
+  bio: string
 }

@@ -1,23 +1,19 @@
-import { Injectable } from '@nestjs/common';
-import { Anamnesis, Choice, Question, Tutor } from '@prisma/client';
-import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
-import { TutorAiDto } from './dto/tutor-ai.dto';
+import { Injectable } from '@nestjs/common'
+import { Anamnesis, Choice, Question, Tutor } from '@prisma/client'
+import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
+import { TutorAiDto } from './dto/tutor-ai.dto'
 
 @Injectable()
 export class TutorsAiService {
   constructor(private readonly aiInterfaceService: AiInterfaceService) {}
 
-  async createTutors(
-    anamnesis: Anamnesis,
-    language,
-    questions: Question[],
-  ): Promise<TutorAiDto[]> {
+  async createTutors(anamnesis: Anamnesis, language, questions: Question[]): Promise<TutorAiDto[]> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
-        answers: question['choices'].map((choice: Choice) => choice.choiceText),
-      };
-    });
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
+      }
+    })
 
     const tutorPrompt = {
       setup: `
@@ -38,13 +34,10 @@ export class TutorsAiService {
         Traga o sexo biológico destes profissional. Traga a idade deste profissional. 
         Traga a profissão desta pessoa. 
         Traga também uma descrição de 200 caracteres do que essa pessoa faz no dia a dia que justifica ela ser o melhor profissional para resolver esse problema com as respostas já fornecidas. 
-        Traga para cada profissional um array com as palavras-chave ligadas a cada especialidade.`,
-    };
+        Traga para cada profissional um array com as palavras-chave ligadas a cada especialidade.`
+    }
 
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      tutorPrompt,
-    );
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, tutorPrompt)
 
     return aiResponse.content.tutors.map(
       (tutor) =>
@@ -55,17 +48,12 @@ export class TutorsAiService {
           tutor['tutor-age'],
           tutor['tutor-profession'],
           tutor['tutor-description'],
-          tutor['tutor-keywords'],
-        ),
-    );
+          tutor['tutor-keywords']
+        )
+    )
   }
 
-  async createImage(
-    tutor: TutorAiDto,
-    language: string,
-    size: string,
-    country: string,
-  ) {
+  async createImage(tutor: TutorAiDto, language: string, size: string, country: string) {
     const tutorImagePrompt = {
       setup: `
         //variáveis
@@ -88,28 +76,25 @@ export class TutorsAiService {
         profissão: {{tutor-job}}
         descrição: {{tutor-bio}}
         palavras-chave: {{tutor-keywords}}
-        `,
-    };
+        `
+    }
 
-    const aiResponse = await this.aiInterfaceService.requestToAiImage(
-      tutorImagePrompt,
-      size,
-    );
-    return aiResponse.content;
+    const aiResponse = await this.aiInterfaceService.requestToAiImage(tutorImagePrompt, size)
+    return aiResponse.content
   }
 
   async explainMore(
     language: string,
     problem: string,
     tutor: Tutor,
-    questions: Question[],
+    questions: Question[]
   ): Promise<{ explainMore: string }> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
-        answers: question['choices'].map((choice: Choice) => choice.choiceText),
-      };
-    });
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
+      }
+    })
     const questionPrompt = {
       setup: `
         //variáveis
@@ -137,15 +122,12 @@ export class TutorsAiService {
         Explique que por ter essas especialidades: {{tutor-description}} e também por ser uma inteligência artificial, vai poder ajudar.
         Deixe claro que é uma inteligência artificial.
         Não faça nenhuma pergunta.
-      `,
-    };
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      questionPrompt,
-    );
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
-    const explainMore = aiResponse.content['tutor-explain-more'];
+    const explainMore = aiResponse.content['tutor-explain-more']
 
-    return { explainMore };
+    return { explainMore }
   }
 }

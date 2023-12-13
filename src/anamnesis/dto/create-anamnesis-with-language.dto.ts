@@ -1,34 +1,34 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class CreateAnamnesisWithLanguageDto {
   constructor(problem: string, languageId: string) {
-    this.problem = problem;
-    this.languageId = languageId;
+    this.problem = problem
+    this.languageId = languageId
   }
 
   @ApiProperty()
-  problem: string;
+  problem: string
 
   @ApiProperty()
-  tokenId: string;
+  tokenId: string
 
   @ApiProperty()
-  languageId: string;
+  languageId: string
 }
 
 export class CreateAnamnesisWithTokenDto {
   constructor(problem: string, languageId: string, tokenId: string) {
-    this.problem = problem;
-    this.languageId = languageId;
-    this.tokenId = tokenId;
+    this.problem = problem
+    this.languageId = languageId
+    this.tokenId = tokenId
   }
 
   @ApiProperty()
-  problem: string;
+  problem: string
 
   @ApiProperty()
-  tokenId: string;
+  tokenId: string
 
   @ApiProperty()
-  languageId: string;
+  languageId: string
 }

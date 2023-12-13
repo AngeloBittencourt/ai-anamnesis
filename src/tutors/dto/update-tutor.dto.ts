@@ -1,9 +1,9 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class UpdateTutorDto {
   @ApiProperty()
-  avatar?: string;
+  avatar?: string
 
   @ApiProperty()
-  explainMore?: string;
+  explainMore?: string
 }
