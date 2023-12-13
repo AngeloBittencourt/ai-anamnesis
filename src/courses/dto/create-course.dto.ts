@@ -1,11 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class CreateCourseDto {}
 
 export class Course {
   @ApiProperty()
-  courseId: string;
+  courseId: string
 
   @ApiProperty()
-  title: string;
+  title: string
 }
