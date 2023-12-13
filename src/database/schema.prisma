@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
 model Language {
@@ -71,7 +72,7 @@ model Choice {
   choiceText String   @map("choice_text")
   questionId String   @map("question_id")
   chosen     Boolean  @default(false)
-  AiQuestion Boolean  @default(true) @map("ai_question")
+  aiQuestion Boolean  @default(true) @map("ai_question")
   question   Question @relation(fields: [questionId], references: [id])
 
   @@index([questionId], map: "choice_question_id_fkey")
@@ -87,6 +88,7 @@ model Tutor {
   anamnesisId String      @map("anamnesis_id")
   gender      String
   age         Int
+  keywords    String?     @db.VarChar(512)
   explainMore String?     @map("explain_more") @db.VarChar(1000)
   Anamnesis   Anamnesis[]
 

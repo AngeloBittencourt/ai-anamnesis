@@ -1,6 +1,9 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class CreateCustomChoiceDto {
   @ApiProperty()
-  choiceText: string;
+  choiceText: string
+
+  @ApiProperty()
+  aiQuestion: boolean
 }

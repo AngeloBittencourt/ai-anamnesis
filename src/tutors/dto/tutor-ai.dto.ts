@@ -6,22 +6,22 @@ export class TutorAiDto {
     age: number,
     profession: string,
     description: string,
-    keywords: string[],
+    keywords: string[]
   ) {
-    this.seq = seq;
-    this.name = name;
-    this.gender = gender;
-    this.age = age;
-    this.profession = profession;
-    this.description = description;
-    this.keywords = keywords;
+    this.seq = seq
+    this.name = name
+    this.gender = gender
+    this.age = age
+    this.profession = profession
+    this.description = description
+    this.keywords = keywords
   }
 
-  seq: number;
-  name: string;
-  gender: string;
-  age: number;
-  profession: string;
-  description: string;
-  keywords: string[];
+  seq: number
+  name: string
+  gender: string
+  age: number
+  profession: string
+  description: string
+  keywords: string[]
 }

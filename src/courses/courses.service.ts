@@ -1,65 +1,47 @@
-import { Injectable } from '@nestjs/common';
-import axios from 'axios';
-import { CourseTitleDto } from './dto/course-ai.dto';
-
-export interface Category {
-  name: string;
-  id: string;
-}
-
-export interface Courses {
-  id?: string;
-  anamnesis_id?: string | null;
-  title?: string | null;
-  seo_title?: string | null;
-  seo_url?: string | null;
-  seo_description?: string | null;
-  description?: string | null;
-  promise?: string | null;
-  learnings?: string | null;
-  puv?: string | null;
-  is_for?: string | null;
-  is_not?: string | null;
-  prerequisites?: string | null;
-  professional_id?: string | null;
-  category_id?: string | null;
-}
+import { TutorsRepository } from './../tutors/tutors.repository'
+import { LanguagesRepository } from './../languages/language.repository'
+import { CoursesAiService } from './courses-ai.service'
+import { QuestionsRepository } from './../questions/questions.repository'
+import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
+import { CoursesRepository } from './courses.repository'
+import { Injectable } from '@nestjs/common'
 
 @Injectable()
 export class CoursesService {
-  constructor() {
-    // initialize
-  }
+  constructor(
+    private readonly coursesRepository: CoursesRepository,
+    private readonly languagesRepository: LanguagesRepository,
+    private readonly coursesAiService: CoursesAiService,
+    private readonly tutorsRepository: TutorsRepository,
+    private readonly anamnesisRepository: AnamnesisRepository,
+    private readonly questionsRepository: QuestionsRepository
+  ) {}
 
-  async getCategoryData(courseCategory: string): Promise<Category> {
-    const cat = await axios.get(
-      `${process.env.COURSE_API_URL}/category/${courseCategory}`,
-    );
-    return cat.data;
-  }
+  async createCurseTitleService(anamnesisId: string) {
+    const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
+    const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
 
-  async courseUpdate(courseId: string, data: Courses): Promise<Courses> {
-    const course = await axios.patch(
-      `${process.env.COURSE_API_URL}/${courseId}`,
-      data,
-    );
-    return course.data;
-  }
+    const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
 
-  async createCourse(
-    anamnesisId: string,
-    courseInfo: CourseTitleDto,
-    tutorId: string,
-  ) {
-    const course = await axios.post(process.env.COURSE_API_URL, {
-      anamnesisId,
-      title: courseInfo.title,
-      seo_title: courseInfo.seo_title,
-      seo_description: courseInfo.seo_description,
-      seo_url: courseInfo.seo_url,
-      seo_keywords: courseInfo.seo_keywords,
-      professional_id: tutorId,
-    });
-    return course.data;
+    const questions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
+
+    try {
+      const aiCourse = await this.coursesAiService.createTitle(
+        anamnesis,
+        language.languageDescription,
+        tutor,
+        questions
+      )
+
+      const newCourse = await this.coursesRepository.createCourse(
+        anamnesisId,
+        aiCourse,
+        anamnesis.tutorId
+      )
+
+      return newCourse
+    } catch (error) {
+      console.error(error)
+    }
   }
 }

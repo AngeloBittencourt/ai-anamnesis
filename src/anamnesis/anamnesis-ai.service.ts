@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { Anamnesis, Choice, Question } from '@prisma/client';
-import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
+import { Injectable } from '@nestjs/common'
+import { Anamnesis, Choice, Question } from '@prisma/client'
+import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
 
 @Injectable()
 export class AnamnesisAiService {
@@ -27,28 +27,25 @@ export class AnamnesisAiService {
         Se conseguir entender parte da interação, não de erro. Mas se não consegue entender nenhuma das palavras do que está escrito nessa interação? Se sim, retorne um JSON válido no formato: { "block": "indecipherable" }
         Se não encontrou problema responda apenas "ok"
         Se encontrou explique por que entendeu isso em um JSON válido no formato: { "why": "" }
-      `,
-    };
+      `
+    }
 
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      validationPromptObject,
-    );
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, validationPromptObject)
 
-    return aiResponse.content;
+    return aiResponse.content
   }
 
   async anamnesisExplain(
     anamnesis: Anamnesis,
     language,
-    questions: Question[],
+    questions: Question[]
   ): Promise<{ explain: string }> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
-        answers: question['choices'].map((choice: Choice) => choice.choiceText),
-      };
-    });
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
+      }
+    })
 
     const welcomePrompt = {
       setup: `
@@ -65,18 +62,15 @@ export class AnamnesisAiService {
       `,
       request: `
         //pedido
-        Traga uma frase curta onde explica que entendeu qual o problema dela e explique, aproveite e reforce também que entendeu melhor com as outras perguntas que ela já respondeu.
-      `,
-    };
+        Traga uma frase curta onde explica que entendeu qual o problema dela e explique, aproveite e reforce também que entendeu melhor com as outras perguntas que ela já respondeu. 
+        Nessa frase avise vamos trazer três opções de Inteligencia artificial para ajudar ela a criar o curso. `
+    }
 
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      welcomePrompt,
-    );
-    console.log(aiResponse);
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, welcomePrompt)
+    console.log(aiResponse)
 
-    const explain = aiResponse.content['tutor-explain'];
+    const explain = aiResponse.content['tutor-explain']
 
-    return { explain };
+    return { explain }
   }
 }

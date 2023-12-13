@@ -1,0 +1,34 @@
+---
+name: Development Anamnesis - Build and Deploy
+
+# o pipeline executado após um pull request review encerrado de uma branch qualquer para a branch dev
+on:  
+  pull_request_review:
+    types: [submitted]
+
+jobs:  
+  build:
+    if: github.event.review.state == 'approved' && github.event.pull_request.base.ref == 'development'
+    runs-on: ubuntu-latest # versão do ubuntu
+    strategy:
+      matrix:
+        node-version: [ 18.x ] # versão do node
+    steps:
+      - uses: actions/checkout@v3
+      - name: Cache node modules
+        id: cache-nodemodules
+        uses: actions/cache@v2
+        env:
+          cache-name: cache-node-modules
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ env.cache-name }}-
+            ${{ runner.os }}-build-
+            ${{ runner.os }}-
+      - name: Install NPM dependencies
+        if: steps.cache-nodemodules.outputs.cache-hit != 'true'
+        run: npm ci && ls -lh
+      - name: Building Project
+        run: npm run build && ls -lh
