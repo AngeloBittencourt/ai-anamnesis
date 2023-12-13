@@ -9,6 +9,6 @@ import { LanguagesService } from './languages.service'
 @Module({
   imports: [PrismaModule],
   providers: [LanguagesService, AiInterfaceService, LanguageAiService, LanguagesRepository],
-  controllers: [LanguagesController]
+  controllers: [LanguagesController],
 })
 export class LanguagesModule {}

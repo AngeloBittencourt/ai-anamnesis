@@ -31,7 +31,7 @@ import { ChoicesService } from './choices.service'
     LanguagesRepository,
     LanguageAiService,
     TutorsRepository,
-    TutorsAiService
-  ]
+    TutorsAiService,
+  ],
 })
 export class ChoicesModule {}

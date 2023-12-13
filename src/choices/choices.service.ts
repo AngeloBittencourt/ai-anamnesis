@@ -10,7 +10,7 @@ export class ChoicesService {
   constructor(
     private readonly choicesRepository: ChoicesRepository,
     private readonly questionsService: QuestionsService,
-    private readonly questionsRepository: QuestionsRepository
+    private readonly questionsRepository: QuestionsRepository,
   ) {}
 
   async answerManyService(anamnesisId: string, questionId: string, choiceIds: string[]) {
@@ -23,7 +23,7 @@ export class ChoicesService {
       if (notFound.length > 0) {
         throw new HttpException(
           `Choice ID not found. ${JSON.stringify(notFound)}`,
-          HttpStatus.BAD_REQUEST
+          HttpStatus.BAD_REQUEST,
         )
       }
     }
@@ -44,11 +44,11 @@ export class ChoicesService {
   async createCustomChoiceService(
     anamnesisId: string,
     questionId: string,
-    createCustomChoiceDto: CreateCustomChoiceDto
+    createCustomChoiceDto: CreateCustomChoiceDto,
   ) {
     const repeatedChoiceTextCount = await this.choicesRepository.countChoicesByText(
       questionId,
-      createCustomChoiceDto.choiceText
+      createCustomChoiceDto.choiceText,
     )
 
     if (repeatedChoiceTextCount > 0) {
@@ -60,7 +60,7 @@ export class ChoicesService {
     const createChoiceDto: CreateChoiceDto = new CreateChoiceDto(
       questionId,
       createCustomChoiceDto.choiceText,
-      createCustomChoiceDto.aiQuestion
+      createCustomChoiceDto.aiQuestion,
     )
 
     return this.choicesRepository.create(createChoiceDto)

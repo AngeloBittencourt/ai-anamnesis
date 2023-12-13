@@ -14,7 +14,7 @@ export class CoursesService {
     private readonly coursesAiService: CoursesAiService,
     private readonly tutorsRepository: TutorsRepository,
     private readonly anamnesisRepository: AnamnesisRepository,
-    private readonly questionsRepository: QuestionsRepository
+    private readonly questionsRepository: QuestionsRepository,
   ) {}
 
   async createCurseTitleService(anamnesisId: string) {
@@ -30,13 +30,13 @@ export class CoursesService {
         anamnesis,
         language.languageDescription,
         tutor,
-        questions
+        questions,
       )
 
       const newCourse = await this.coursesRepository.createCourse(
         anamnesisId,
         aiCourse,
-        anamnesis.tutorId
+        anamnesis.tutorId,
       )
 
       return newCourse

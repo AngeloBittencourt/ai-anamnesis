@@ -14,8 +14,8 @@ model Language {
   country             String
   language            String
   tld                 String      @unique
+  version             String?
   anamnesis           Anamnesis[]
-  version             String
 
   @@map("language")
 }

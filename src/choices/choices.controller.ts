@@ -13,7 +13,7 @@ export class ChoicesController {
   async answerMany(
     @Param('anamnesisId') anamnesisId: string,
     @Param('questionId') questionId: string,
-    @Body('choices') choiceIds: string[]
+    @Body('choices') choiceIds: string[],
   ) {
     return await this.choicesService.answerManyService(anamnesisId, questionId, choiceIds)
   }
@@ -23,12 +23,12 @@ export class ChoicesController {
   async createCustomChoice(
     @Param('anamnesisId') anamnesisId: string,
     @Param('questionId') questionId: string,
-    @Body() createCustomChoiceDto: CreateCustomChoiceDto
+    @Body() createCustomChoiceDto: CreateCustomChoiceDto,
   ) {
     return await this.choicesService.createCustomChoiceService(
       anamnesisId,
       questionId,
-      createCustomChoiceDto
+      createCustomChoiceDto,
     )
   }
 }

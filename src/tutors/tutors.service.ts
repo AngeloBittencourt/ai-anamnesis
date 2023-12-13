@@ -15,7 +15,7 @@ export class TutorsService {
     private readonly tutorsAiService: TutorsAiService,
     private readonly anamnesisRepository: AnamnesisRepository,
     private readonly questionsRepository: QuestionsRepository,
-    private readonly tutorsRepository: TutorsRepository
+    private readonly tutorsRepository: TutorsRepository,
   ) {}
 
   async getAiTutorsService(anamnesisId: string): Promise<Tutor[]> {
@@ -30,7 +30,7 @@ export class TutorsService {
     const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
       anamnesis.problem,
       anamnesis.purpose,
-      anamnesis.country
+      anamnesis.country,
     )
     if (sameProblem) {
       const sameTutors = await this.tutorsRepository.findAll(sameProblem.id)
@@ -44,7 +44,7 @@ export class TutorsService {
     const aiTutors = await this.tutorsAiService.createTutors(
       anamnesis,
       language.languageDescription,
-      questions
+      questions,
     )
 
     const createTutorDtos = await Promise.all(
@@ -59,11 +59,11 @@ export class TutorsService {
           aiTutor.profession,
           aiTutor.description,
           stringKeywords,
-          ''
+          '',
         )
 
         return tutor
-      })
+      }),
     )
 
     await this.tutorsRepository.createMany(createTutorDtos)
@@ -84,7 +84,7 @@ export class TutorsService {
       language.languageDescription,
       anamnesis.problem,
       tutor,
-      questions
+      questions,
     )
     await this.tutorsRepository.updateone(tutor.id, explainMore)
     return explainMore
@@ -92,12 +92,12 @@ export class TutorsService {
 
   async createTutorService(
     anamnesisId: string,
-    createTutorDto: TutorExpertDto
+    createTutorDto: TutorExpertDto,
   ): Promise<TutorExpertDto> {
     try {
       return await this.tutorsRepository.createUnique({
         anamnesisId: anamnesisId,
-        ...createTutorDto
+        ...createTutorDto,
       })
     } catch (error) {
       console.error(error)

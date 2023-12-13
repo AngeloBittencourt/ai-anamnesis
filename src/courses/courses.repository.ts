@@ -49,7 +49,7 @@ export class CoursesRepository {
       seo_description: courseInfo.seo_description,
       seo_url: courseInfo.seo_url,
       seo_keywords: courseInfo.seo_keywords,
-      professional_id: tutorId
+      professional_id: tutorId,
     })
     return course.data
   }

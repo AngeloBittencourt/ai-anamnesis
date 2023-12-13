@@ -8,7 +8,7 @@ export class AiInterfaceService {
       url: process.env.OPEN_AI_API_URL,
       model: process.env.OPEN_AI_API_MODEL,
       organization: process.env.OPEN_AI_ORG_ID,
-      token: process.env.OPEN_AI_API_TOKEN
+      token: process.env.OPEN_AI_API_TOKEN,
     }
 
     const basePromptConfiguration = `
@@ -28,7 +28,7 @@ export class AiInterfaceService {
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json',
-        'OpenAI-Organization': config.organization
+        'OpenAI-Organization': config.organization,
       },
       data: {
         model: config.model,
@@ -37,15 +37,15 @@ export class AiInterfaceService {
         messages: [
           {
             role: 'user',
-            content: prompt.request
+            content: prompt.request,
           },
           {
             role: 'system',
-            content: basePromptConfiguration + (prompt.setup ? `\n${prompt.setup}` : '')
-          }
+            content: basePromptConfiguration + (prompt.setup ? `\n${prompt.setup}` : ''),
+          },
         ],
-        response_format: { type: 'json_object' }
-      }
+        response_format: { type: 'json_object' },
+      },
     }
 
     const response = await axios(requestObj)
@@ -55,8 +55,8 @@ export class AiInterfaceService {
 
     return {
       content: this._validateResponse(
-        this._parsePromptResponse(this._extractPromptResponse(response))
-      )
+        this._parsePromptResponse(this._extractPromptResponse(response)),
+      ),
     }
   }
 
@@ -66,7 +66,7 @@ export class AiInterfaceService {
         url: process.env.OPEN_AI_API_URL_IMAGE,
         model: process.env.OPEN_AI_API_MODEL_IMAGE,
         organization: process.env.OPEN_AI_ORG_ID,
-        token: process.env.OPEN_AI_API_TOKEN
+        token: process.env.OPEN_AI_API_TOKEN,
       }
 
       const requestObj = {
@@ -75,15 +75,15 @@ export class AiInterfaceService {
         headers: {
           Authorization: `Bearer ${config.token}`,
           'Content-Type': 'application/json',
-          'OpenAI-Organization': config.organization
+          'OpenAI-Organization': config.organization,
         },
         data: {
           model: config.model,
           n: 1,
           prompt: prompt.setup + prompt.request,
           response_format: 'b64_json',
-          size: size
-        }
+          size: size,
+        },
       }
 
       const response = await axios(requestObj)

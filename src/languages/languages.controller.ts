@@ -10,7 +10,7 @@ export class LanguagesController {
 
   @Post('fields')
   @ApiOperation({
-    summary: 'Populate the db with the script for initial fields'
+    summary: 'Populate the db with the script for initial fields',
   })
   async createInitialFields() {
     return await this.languagesService.createInitialFieldsService()
@@ -18,7 +18,7 @@ export class LanguagesController {
 
   @Post('newField')
   @ApiOperation({
-    summary: 'Create a new field to translate'
+    summary: 'Create a new field to translate',
   })
   async createNewField(@Body() body: CreateFieldDto) {
     return await this.languagesService.createNewFieldService(body)
@@ -26,7 +26,7 @@ export class LanguagesController {
 
   @Get('list')
   @ApiOperation({
-    summary: 'List all languages'
+    summary: 'List all languages',
   })
   async getAllLanguages() {
     return await this.languagesService.getAllLanguagesService()
@@ -34,7 +34,7 @@ export class LanguagesController {
 
   @Get('translation/:shortCode')
   @ApiOperation({
-    summary: 'Return all the fields in the requested language'
+    summary: 'Return all the fields in the requested language',
   })
   async getTranslation(@Param('shortCode') shortCode: string) {
     return await this.languagesService.getTranslationService(shortCode)
@@ -42,7 +42,7 @@ export class LanguagesController {
 
   @Get('locate/:countryCode')
   @ApiOperation({
-    summary: 'Return the country translated to the location'
+    summary: 'Return the country translated to the location',
   })
   async locateCountry(@Param('countryCode') countryCode: string, @Headers() headers: string) {
     return await this.languagesService.locateCountryService(countryCode, headers)

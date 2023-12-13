@@ -6,7 +6,7 @@ export class TutorAiDto {
     age: number,
     profession: string,
     description: string,
-    keywords: string[]
+    keywords: string[],
   ) {
     this.seq = seq
     this.name = name
