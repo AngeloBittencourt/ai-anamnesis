@@ -5,10 +5,12 @@ name: Development Anamnesis - Build and Deploy
 on:  
   pull_request_review:
     types: [submitted]
+    branches:
+      - development
 
 jobs:  
   build:
-    if: github.event.review.state == 'approved' && github.event.pull_request.base.ref == 'development'
+    if: github.event.review.state == 'approved'
     runs-on: ubuntu-latest # versão do ubuntu
     strategy:
       matrix:
