@@ -1,16 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import { Choice, Question, Tutor } from '@prisma/client';
-import { AiInterfaceService } from 'src/ai-interface/ai-interface.service';
-import { QuestionAiDto } from './dto/question-ai.dto';
+import { Injectable } from '@nestjs/common'
+import { Choice, Question, Tutor } from '@prisma/client'
+import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
+import { QuestionAiDto } from './dto/question-ai.dto'
 
 @Injectable()
 export class QuestionsAiService {
   constructor(private aiInterfaceService: AiInterfaceService) {}
 
-  async getFirstQuestion(
-    language: string,
-    problem: string,
-  ): Promise<QuestionAiDto> {
+  async getFirstQuestion(language: string, problem: string): Promise<QuestionAiDto> {
     const questionPrompt = {
       setup: `
         //variáveis
@@ -34,19 +31,18 @@ export class QuestionsAiService {
         Lembre-se que está fazendo um curso personalizado e as perguntas são direcionadas a pessoa que está respondendo. 
         Para cada a perguntas ofereça opções de respostas de múltipla escolha em um array. Sempre sugira opções de resposta, não de como opção de resposta coisas como "não sei", "nenhuma das anteriores" ou "outros".
         Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real.
-      `,
-    };
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      questionPrompt,
-    );
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
-    console.log(aiResponse);
+    console.log(aiResponse)
+
+    console.log(aiResponse)
 
     return new QuestionAiDto(
       aiResponse.content.question['details-question'],
-      aiResponse.content.question['details-options'],
-    );
+      aiResponse.content.question['details-options']
+    )
   }
 
   async getQuestions(
@@ -54,24 +50,23 @@ export class QuestionsAiService {
     problem: string,
     questions: Question[],
     purpose: string,
-    country: string,
+    country: string
   ): Promise<QuestionAiDto> {
     const baseQuestions = [
       {
-        question:
-          'Qual é a principal razão que o inspirou a desenvolver este curso?',
-        answer: purpose,
+        question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
+        answer: purpose
       },
       {
         question: 'Qual é o seu país?',
-        answer: country,
-      },
-    ];
+        answer: country
+      }
+    ]
     const onelinedQuestions = questions.map((question: Question) => {
       return {
-        question: question.stem,
-      };
-    });
+        question: question.stem
+      }
+    })
     const questionPrompt = {
       setup: `
         //variáveis
@@ -99,36 +94,32 @@ export class QuestionsAiService {
         Lembre-se que está fazendo um curso personalizado e as perguntas são direcionadas a pessoa que está respondendo. 
         Para cada a perguntas ofereça opções de respostas de múltipla escolha em um array. Sempre sugira opções de resposta, não de como opção de resposta coisas como "não sei", "nenhuma das anteriores" ou "outros".
         Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real.
-      `,
-    };
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      questionPrompt,
-    );
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
     return new QuestionAiDto(
       aiResponse.content.question['details-question'],
-      aiResponse.content.question['details-options'],
-    );
+      aiResponse.content.question['details-options']
+    )
   }
 
   async getExpertTopic(
     language: string,
     problem: string,
     purpose: string,
-    country: string,
+    country: string
   ): Promise<QuestionAiDto> {
     const onelinedQuestions = [
       {
-        question:
-          'Qual é a principal razão que o inspirou a desenvolver este curso?',
-        answer: purpose,
+        question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
+        answer: purpose
       },
       {
         question: 'Qual é o seu país?',
-        answer: country,
-      },
-    ];
+        answer: country
+      }
+    ]
 
     const questionPrompt = {
       setup: `
@@ -154,17 +145,14 @@ export class QuestionsAiService {
       Lembre-se que está fazendo um curso personalizado e as perguntas são direcionadas a pessoa que está respondendo. 
       Para cada a perguntas ofereça opções de respostas de múltipla escolha em um array. Sempre sugira opções de resposta, não de como opção de resposta coisas como "não sei", "nenhuma das anteriores" ou "outros".
       Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real.  
-      `,
-    };
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      questionPrompt,
-    );
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
     return new QuestionAiDto(
       aiResponse.content.question['details-question'],
-      aiResponse.content.question['details-options'],
-    );
+      aiResponse.content.question['details-options']
+    )
   }
 
   async getExpertAudience(
@@ -172,24 +160,23 @@ export class QuestionsAiService {
     problem: string,
     questions: Question[],
     purpose: string,
-    country: string,
+    country: string
   ): Promise<QuestionAiDto> {
     const baseQuestions = [
       {
-        question:
-          'Qual é a principal razão que o inspirou a desenvolver este curso?',
-        answer: purpose,
+        question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
+        answer: purpose
       },
       {
         question: 'Qual é o seu país?',
-        answer: country,
-      },
-    ];
+        answer: country
+      }
+    ]
     const onelinedQuestions = questions.map((question: Question) => {
       return {
-        question: question.stem,
-      };
-    });
+        question: question.stem
+      }
+    })
     const questionPrompt = {
       setup: `
         //variáveis
@@ -215,17 +202,14 @@ export class QuestionsAiService {
         Lembre-se que está fazendo um curso personalizado e as perguntas são direcionadas a pessoa que está respondendo. 
         Para cada a perguntas ofereça opções de respostas de múltipla escolha em um array. Sempre sugira opções de resposta, não de como opção de resposta coisas como "não sei", "nenhuma das anteriores" ou "outros".
         Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real.
-      `,
-    };
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      questionPrompt,
-    );
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
     return new QuestionAiDto(
       aiResponse.content.question['details-question'],
-      aiResponse.content.question['details-options'],
-    );
+      aiResponse.content.question['details-options']
+    )
   }
 
   async getExpertObjective(
@@ -233,25 +217,24 @@ export class QuestionsAiService {
     problem: string,
     questions: Question[],
     purpose: string,
-    country: string,
+    country: string
   ): Promise<QuestionAiDto> {
     const baseQuestions = [
       {
-        question:
-          'Qual é a principal razão que o inspirou a desenvolver este curso?',
-        answer: purpose,
+        question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
+        answer: purpose
       },
       {
         question: 'Qual é o seu país?',
-        answer: country,
-      },
-    ];
+        answer: country
+      }
+    ]
 
     const onelinedQuestions = questions.map((question: Question) => {
       return {
-        question: question.stem,
-      };
-    });
+        question: question.stem
+      }
+    })
     const questionPrompt = {
       setup: `
         //variáveis
@@ -278,36 +261,32 @@ export class QuestionsAiService {
         Lembre-se que está fazendo um curso personalizado e as perguntas são direcionadas a pessoa que está respondendo. 
         Para cada a perguntas ofereça opções de respostas de múltipla escolha em um array. Sempre sugira opções de resposta, não de como opção de resposta coisas como "não sei", "nenhuma das anteriores" ou "outros".
         Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real. 
-      `,
-    };
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      questionPrompt,
-    );
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
     return new QuestionAiDto(
       aiResponse.content.question['details-question'],
-      aiResponse.content.question['details-options'],
-    );
+      aiResponse.content.question['details-options']
+    )
   }
 
   async getStudentInfo(
     language: string,
     problem: string,
     purpose: string,
-    country: string,
+    country: string
   ): Promise<QuestionAiDto> {
     const onelinedQuestions = [
       {
-        question:
-          'Qual é a principal razão que o inspirou a desenvolver este curso?',
-        answer: purpose,
+        question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
+        answer: purpose
       },
       {
         question: 'Qual é o seu país?',
-        answer: country,
-      },
-    ];
+        answer: country
+      }
+    ]
 
     const questionPrompt = {
       setup: `
@@ -334,17 +313,14 @@ export class QuestionsAiService {
         Lembre-se que está fazendo um curso personalizado e as perguntas são direcionadas a pessoa que está respondendo. 
         Para cada a perguntas ofereça opções de respostas de múltipla escolha em um array. Sempre sugira opções de resposta, não de como opção de resposta coisas como "não sei", "nenhuma das anteriores" ou "outros".
         Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real.  
-      `,
-    };
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      questionPrompt,
-    );
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
     return new QuestionAiDto(
       aiResponse.content.question['details-question'],
-      aiResponse.content.question['details-options'],
-    );
+      aiResponse.content.question['details-options']
+    )
   }
 
   async investigationQuestion(
@@ -352,14 +328,14 @@ export class QuestionsAiService {
     problem: string,
     quantity: number,
     tutor: Tutor,
-    questions: Question[],
+    questions: Question[]
   ): Promise<QuestionAiDto[]> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
-        answers: question['choices'].map((choice: Choice) => choice.choiceText),
-      };
-    });
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
+      }
+    })
     const questionPrompt = {
       setup: `
         //variáveis
@@ -388,19 +364,12 @@ export class QuestionsAiService {
         Para cada uma das perguntas ofereça opções de respostas de múltipla escolha em um array.
         Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real. Só faça perguntas que devem mudar o conteúdo do curso.
         Nunca traga uma opção de resposta aberta como "Outros".
-      `,
-    };
-    const aiResponse = await this.aiInterfaceService.requestToAi(
-      language,
-      questionPrompt,
-    );
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
     return aiResponse.content.questions.map(
-      (question) =>
-        new QuestionAiDto(
-          question['details-question'],
-          question['details-options'],
-        ),
-    );
+      (question) => new QuestionAiDto(question['details-question'], question['details-options'])
+    )
   }
 }
