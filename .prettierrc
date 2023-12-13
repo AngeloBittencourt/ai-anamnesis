@@ -5,7 +5,7 @@
     "editor.formatOnSave": true,
     "endOfLine": "auto",
     "proseWrap": "always",
-    "trailingComma": "none",
+    "trailingComma": "all",
     "bracketSpacing": true,
     "jsxSingleQuote": true,
     "semi": false,
