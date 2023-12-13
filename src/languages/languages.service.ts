@@ -1,77 +1,90 @@
-import { Injectable } from '@nestjs/common';
-import { Language } from '@prisma/client';
-import { PrismaService } from 'src/database/prisma.service';
+import { LanguageAiService } from './language-ai.service'
+import { CreateFieldDto } from './dto/create-field.dto'
+import { LanguagesRepository } from './language.repository'
+import { Injectable } from '@nestjs/common'
 
 @Injectable()
 export class LanguagesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly languageAiService: LanguageAiService,
+    private readonly languagesRepository: LanguagesRepository
+  ) {}
 
-  async getLanguageByShortCode(shortCode: string): Promise<Language> {
-    shortCode.toLowerCase();
-    const lang = await this.prisma.language.findUnique({
-      where: {
-        tld: shortCode,
-      },
-    });
-    if (!lang) {
-      return await this.prisma.language.findUnique({
-        where: {
-          tld: 'en-us',
-        },
-      });
+  async createInitialFieldsService() {
+    const languages = await this.languagesRepository.getAllLanguages()
+
+    languages.forEach(async (language) => {
+      const aiScript = await this.languageAiService.scriptLanguage(language.languageDescription)
+      for (const key in aiScript) {
+        if (Object.hasOwnProperty.call(aiScript, key)) {
+          const value = aiScript[key]
+          await this.languagesRepository.createLanguageFields(language, key, value)
+        }
+      }
+    })
+
+    languages.forEach(async (language) => {
+      const aiScript = await this.languageAiService.scriptLanguagePart2(
+        language.languageDescription
+      )
+      for (const key in aiScript) {
+        if (Object.hasOwnProperty.call(aiScript, key)) {
+          const value = aiScript[key]
+          await this.languagesRepository.createLanguageFields(language, key, value)
+        }
+      }
+    })
+  }
+
+  async createNewFieldService(body: CreateFieldDto) {
+    const languages = await this.languagesRepository.getAllLanguages()
+
+    languages.forEach(async (language) => {
+      const field = await this.languageAiService.newField(
+        language.languageDescription,
+        body.field,
+        body.content
+      )
+
+      for (const [key, value] of Object.entries(field)) {
+        await this.languagesRepository.createLanguageFields(language, key, value)
+      }
+    })
+  }
+
+  async getAllLanguagesService() {
+    const languages = await this.languagesRepository.getAllLanguages()
+    return languages
+  }
+
+  async getTranslationService(shortCode: string) {
+    const language = await this.languagesRepository.getLanguageByShortCode(shortCode)
+
+    const fieldsArray = await this.languagesRepository.getLanguageFields(language)
+
+    const novoFormato = {}
+
+    fieldsArray.forEach((item) => {
+      novoFormato[item.field] = item.content
+    })
+
+    return novoFormato
+  }
+
+  async locateCountryService(countryCode: string, headers: string) {
+    try {
+      const language = headers['accept-language']
+        ? headers['accept-language'].split(',')[0]
+        : 'en-US'
+      let tld: string
+      if (language === 'pt-BR' || language === 'zh-CN') {
+        tld = language
+        return await this.languagesRepository.getCountryInLanguage(countryCode, tld)
+      }
+      tld = language.split('-')[0]
+      return await this.languagesRepository.getCountryInLanguage(countryCode, tld)
+    } catch (error) {
+      console.error(error)
     }
-    return lang;
-  }
-
-  async getLanguageId(id: string): Promise<Language> {
-    return await this.prisma.language.findUnique({
-      where: {
-        id: id,
-      },
-    });
-  }
-
-  async getAllLanguages(): Promise<Language[]> {
-    const languages = await this.prisma.language.findMany({
-      orderBy: { id: 'asc' },
-    });
-    languages.sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10));
-
-    return languages;
-  }
-
-  async createLanguageFields(language, field, content) {
-    await this.prisma.languageFields.create({
-      data: {
-        languageId: language.id,
-        field: field,
-        content: content,
-      },
-    });
-  }
-
-  async getLanguageFields(language) {
-    return await this.prisma.languageFields.findMany({
-      where: {
-        languageId: language.id,
-      },
-    });
-  }
-
-  async getCountryInLanguage(code: string, tld: string) {
-    const country = await this.prisma.location.findFirst({
-      where: {
-        country_iso_code: code,
-        locale_code: tld,
-      },
-    });
-    if (country === null) {
-      return await this.prisma.location.findFirst({
-        where: {
-          country_iso_code: code,
-          locale_code: 'en',
-        },
-      });
-    } else return country;
   }
 }
