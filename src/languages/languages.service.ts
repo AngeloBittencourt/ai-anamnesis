@@ -82,11 +82,11 @@ export class LanguagesService {
 
       const jsonString = JSON.stringify(translationJson)
 
-      bucketUpload(fileName, jsonString, process.env.AWS_S3_BUCKET_TRANSLATIONS)
+      await bucketUpload(fileName, jsonString, process.env.AWS_S3_BUCKET_TRANSLATIONS)
 
       const oldFileName = `${language.tld}-${language.version}`
 
-      bucketDelete(oldFileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
+      await bucketDelete(oldFileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
     })
   }
 
