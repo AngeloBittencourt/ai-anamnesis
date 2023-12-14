@@ -28,6 +28,7 @@ export class QuestionsService {
 
   async findAllService(anamnesisId: string): Promise<CustomQuestions[] | any> {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
+    console.log(anamnesis)
     switch (anamnesis.purpose) {
       case 'Expert':
         {

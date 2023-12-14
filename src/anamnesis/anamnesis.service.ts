@@ -16,7 +16,6 @@ import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
 export class AnamnesisService {
   constructor(
     private readonly languagesRepository: LanguagesRepository,
-    private readonly questionsService: QuestionsService,
     private readonly anamnesisAiService: AnamnesisAiService,
     private readonly anamnesisRepository: AnamnesisRepository,
     private readonly questionsRepository: QuestionsRepository,
@@ -32,43 +31,34 @@ export class AnamnesisService {
           createAnamnesisDto.tokenId,
           createAnamnesisDto.problem,
         )
-
         if (anamnesis) {
           return anamnesis
         } else {
-          const createAnamnesisWithToken = new CreateAnamnesisWithTokenDto(
-            createAnamnesisDto.problem,
-            language.id,
-            createAnamnesisDto.tokenId,
-          )
-          const aiResponseToken = await this.anamnesisAiService.validateProblem(
-            language,
-            createAnamnesisWithToken,
-          )
-
-          const result = await this.anamnesisRepository.create(
-            createAnamnesisWithToken,
+          const aiResponse = await this.anamnesisAiService.validateProblem(
             language.languageDescription,
-            aiResponseToken,
+            createAnamnesisDto.problem,
+          )
+          const result = await this.anamnesisRepository.create(
+            new CreateAnamnesisWithTokenDto(
+              createAnamnesisDto.problem,
+              language.id,
+              createAnamnesisDto.tokenId,
+            ),
+            aiResponse,
           )
 
           return result
         }
       }
 
-      const createAnamnesisWithLanguage = new CreateAnamnesisWithLanguageDto(
+      const aiResponse = await this.anamnesisAiService.validateProblem(
+        language.languageDescription,
         createAnamnesisDto.problem,
-        language.id,
-      )
-      const aiResponseLanguage = await this.anamnesisAiService.validateProblem(
-        language,
-        createAnamnesisWithLanguage,
       )
 
       const result = await this.anamnesisRepository.create(
-        createAnamnesisWithLanguage,
-        language.languageDescription,
-        aiResponseLanguage,
+        new CreateAnamnesisWithLanguageDto(createAnamnesisDto.problem, language.id),
+        aiResponse,
       )
 
       return result

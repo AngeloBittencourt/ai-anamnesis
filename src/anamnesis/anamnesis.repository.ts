@@ -41,11 +41,7 @@ export class AnamnesisRepository {
     })
   }
 
-  async create(
-    createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto,
-    language: string,
-    aiResponse,
-  ) {
+  async create(createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto, aiResponse) {
     if (aiResponse.block !== 'ok') {
       return await this.prisma.anamnesis.create({
         data: {

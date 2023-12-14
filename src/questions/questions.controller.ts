@@ -29,7 +29,7 @@ export class QuestionsController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Create 3 new questions based on the previous' })
+  @ApiOperation({ summary: 'Get the investigation questions' })
   async moreQuestions(@Param('anamnesisId') anamnesisId: string) {
     return await this.questionsService.moreQuestionsService(anamnesisId)
   }
