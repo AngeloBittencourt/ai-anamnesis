@@ -1,15 +1,14 @@
+import { Injectable } from '@nestjs/common'
+import { Anamnesis } from '@prisma/client'
 import { LanguagesRepository } from './../languages/language.repository'
 import { QuestionsRepository } from './../questions/questions.repository'
-import { Injectable } from '@nestjs/common'
 import { AnamnesisAiService } from './anamnesis-ai.service'
+import { AnamnesisRepository } from './anamnesis.repository'
 import {
   CreateAnamnesisWithLanguageDto,
   CreateAnamnesisWithTokenDto,
 } from './dto/create-anamnesis-with-language.dto'
-import { AnamnesisRepository } from './anamnesis.repository'
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto'
-import { QuestionsService } from '../questions/questions.service'
-import { Anamnesis } from '@prisma/client'
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
 
 @Injectable()
