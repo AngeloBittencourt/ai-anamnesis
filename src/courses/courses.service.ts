@@ -14,7 +14,7 @@ export class CoursesService {
     private readonly coursesAiService: CoursesAiService,
     private readonly tutorsRepository: TutorsRepository,
     private readonly anamnesisRepository: AnamnesisRepository,
-    private readonly questionsRepository: QuestionsRepository,
+    private readonly questionsRepository: QuestionsRepository
   ) {}
 
   async createCurseTitleService(anamnesisId: string) {
@@ -26,20 +26,42 @@ export class CoursesService {
     const questions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
 
     try {
-      const aiCourse = await this.coursesAiService.createTitle(
-        anamnesis,
-        language.languageDescription,
-        tutor,
-        questions,
-      )
+      if (anamnesis.title) {
+        const questionTitle = await this.questionsRepository.getQuestionById(anamnesis.title)
+        const choiceAnswer = questionTitle.choices.find((question) => question.chosen === true)
+        if (questionTitle.skipped === false && choiceAnswer) {
+          const aiCourse = await this.coursesAiService.createExpertTitle(
+            anamnesis,
+            language.languageDescription,
+            tutor,
+            questions,
+            choiceAnswer.choiceText
+          )
 
-      const newCourse = await this.coursesRepository.createCourse(
-        anamnesisId,
-        aiCourse,
-        anamnesis.tutorId,
-      )
+          const newCourse = await this.coursesRepository.createCourse(
+            anamnesisId,
+            aiCourse,
+            anamnesis.tutorId
+          )
 
-      return newCourse
+          return newCourse
+        }
+      } else {
+        const aiCourse = await this.coursesAiService.createTitle(
+          anamnesis,
+          language.languageDescription,
+          tutor,
+          questions
+        )
+
+        const newCourse = await this.coursesRepository.createCourse(
+          anamnesisId,
+          aiCourse,
+          anamnesis.tutorId
+        )
+
+        return newCourse
+      }
     } catch (error) {
       console.error(error)
     }

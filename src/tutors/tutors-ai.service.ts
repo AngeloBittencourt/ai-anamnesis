@@ -11,7 +11,7 @@ export class TutorsAiService {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
-        answers: question['choices'].map((choice: Choice) => choice.choiceText),
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
       }
     })
 
@@ -22,7 +22,7 @@ export class TutorsAiService {
         {{user-answers}} = '${JSON.stringify(onelinedQuestions)}'
 
         //json
-        Retorne em formato JSON válido seguindo o exemplo: {"tutors": [{"tutor-number": 1, "tutor-name": "", "tutor-gender":"", "tutor-age":30, "tutor-profession": "", "tutor-description": "", "tutor-keywords": []}]}
+        Retorne em formato JSON válido seguindo o exemplo: {"tutors": [{"tutor-number": 1, "tutor-name": "", "tutor-gender":"", "tutor-gender-abbreviation="", "tutor-age":30, "tutor-profession": "", "tutor-description": "", "tutor-keywords": []}]}
 
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user_problem}} e já respondeu isso {{user_answers}}.
@@ -31,10 +31,12 @@ export class TutorsAiService {
         //pedido
         Traga os 3 melhores profissionais fictícios para resolver esse problema. 
         Para cada profissional desta lista de um nome completo (com nome e sobrenome) fictício. 
-        Traga o sexo biológico destes profissional. Traga a idade deste profissional. 
+        Traga o sexo biológico destes profissional.
+        Traga a abreviação do sexo biológico destes profissional F para mulher e M para homem.
+        Traga a idade deste profissional. 
         Traga a profissão desta pessoa. 
         Traga também uma descrição de 200 caracteres do que essa pessoa faz no dia a dia que justifica ela ser o melhor profissional para resolver esse problema com as respostas já fornecidas. 
-        Traga para cada profissional um array com as palavras-chave ligadas a cada especialidade.`,
+        Traga para cada profissional um array com as palavras-chave ligadas a cada especialidade.`
     }
 
     const aiResponse = await this.aiInterfaceService.requestToAi(language, tutorPrompt)
@@ -45,11 +47,12 @@ export class TutorsAiService {
           tutor['tutor-number'],
           tutor['tutor-name'],
           tutor['tutor-gender'],
+          tutor['tutor-gender-abbreviation'],
           tutor['tutor-age'],
           tutor['tutor-profession'],
           tutor['tutor-description'],
-          tutor['tutor-keywords'],
-        ),
+          tutor['tutor-keywords']
+        )
     )
   }
 
@@ -76,7 +79,7 @@ export class TutorsAiService {
         profissão: {{tutor-job}}
         descrição: {{tutor-bio}}
         palavras-chave: {{tutor-keywords}}
-        `,
+        `
     }
 
     const aiResponse = await this.aiInterfaceService.requestToAiImage(tutorImagePrompt, size)
@@ -87,12 +90,12 @@ export class TutorsAiService {
     language: string,
     problem: string,
     tutor: Tutor,
-    questions: Question[],
+    questions: Question[]
   ): Promise<{ explainMore: string }> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
-        answers: question['choices'].map((choice: Choice) => choice.choiceText),
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
       }
     })
     const questionPrompt = {
@@ -122,7 +125,7 @@ export class TutorsAiService {
         Explique que por ter essas especialidades: {{tutor-description}} e também por ser uma inteligência artificial, vai poder ajudar.
         Deixe claro que é uma inteligência artificial.
         Não faça nenhuma pergunta.
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
