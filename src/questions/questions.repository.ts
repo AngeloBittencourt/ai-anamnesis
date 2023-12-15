@@ -15,50 +15,50 @@ export class QuestionsRepository {
   getQuestionsCountByAnamnesisId(anamnesisId: string) {
     return this.prisma.question.count({
       where: {
-        anamnesisId,
-      },
+        anamnesisId
+      }
     })
   }
 
   getQuestionsByAnamnesisId(anamnesisId: string, size: number): Promise<CustomQuestions[]> {
     return this.prisma.question.findMany({
       orderBy: {
-        createdAt: 'asc',
+        createdAt: 'asc'
       },
       take: size,
       skip: 0,
       where: {
-        anamnesisId,
+        anamnesisId
       },
       include: {
-        choices: true,
-      },
+        choices: true
+      }
     })
   }
 
   getQuestionById(id: string) {
-    return this.prisma.question.findMany({
+    return this.prisma.question.findUnique({
       where: {
-        id: id,
+        id: id
       },
       include: {
-        choices: true,
-      },
+        choices: true
+      }
     })
   }
 
   getNewestsQuestions(anamnesisId: string, size: number): Promise<Question[]> {
     return this.prisma.question.findMany({
       orderBy: {
-        createdAt: 'asc',
+        createdAt: 'asc'
       },
       skip: size,
       where: {
-        anamnesisId,
+        anamnesisId
       },
       include: {
-        choices: true,
-      },
+        choices: true
+      }
     })
   }
 
@@ -67,45 +67,45 @@ export class QuestionsRepository {
       where: {
         anamnesisId,
         answered: true,
-        skipped: false,
+        skipped: false
       },
       include: {
         choices: {
           where: {
-            chosen: true,
-          },
-        },
-      },
+            chosen: true
+          }
+        }
+      }
     })
   }
 
   create(createQuestionDto: CreateQuestionDto) {
     return this.prisma.question.create({
       data: {
-        ...createQuestionDto,
-      },
+        ...createQuestionDto
+      }
     })
   }
 
   update(id: string, updateQuestionDto: UpdateQuestionDto) {
     return this.prisma.question.update({
       where: {
-        id,
+        id
       },
       data: {
-        ...updateQuestionDto,
-      },
+        ...updateQuestionDto
+      }
     })
   }
 
   markAsAnswered(id: string) {
     return this.prisma.question.update({
       where: {
-        id,
+        id
       },
       data: {
-        answered: true,
-      },
+        answered: true
+      }
     })
   }
 }
