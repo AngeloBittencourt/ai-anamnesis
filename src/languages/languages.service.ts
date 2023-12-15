@@ -9,14 +9,12 @@ import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 
-
 @Injectable()
 export class LanguagesService {
   constructor(
     private readonly languageAiService: LanguageAiService,
     private aiInterfaceService: AiInterfaceService,
     private readonly languagesRepository: LanguagesRepository
-
   ) {}
 
   /**
@@ -72,7 +70,7 @@ export class LanguagesService {
     const languages = await this.languagesRepository.getAllLanguages()
     for (const language of languages) {
       await this.scriptLanguage(language)
-      
+
       await this.languagesRepository.updateLanguage(language.id, 'v1')
 
       const fileName = language.tld + '-v1'
@@ -90,7 +88,6 @@ export class LanguagesService {
       console.log(jsonString)
       await bucketUpload(fileName, jsonString, process.env.AWS_S3_BUCKET_TRANSLATIONS)
     }
-
   }
 
   async createNewFieldService(body: CreateFieldDto) {
@@ -100,7 +97,7 @@ export class LanguagesService {
       const field = await this.languageAiService.newField(
         language.languageDescription,
         body.field,
-        body.content,
+        body.content
       )
 
       let versionNumber = parseInt(language.version.slice(1))
@@ -130,7 +127,7 @@ export class LanguagesService {
       const oldFileName = `${language.tld}-${language.version}`
 
       await bucketDelete(oldFileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
-    })
+    }
   }
 
   async getAllLanguagesService() {
