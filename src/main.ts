@@ -7,8 +7,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule)
   app.useGlobalPipes(
     new ValidationPipe({
-      transform: true
-    })
+      transform: true,
+    }),
   )
 
   // eslint-disable-next-line @typescript-eslint/no-var-requires

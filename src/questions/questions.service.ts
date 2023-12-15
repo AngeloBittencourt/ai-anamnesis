@@ -23,16 +23,17 @@ export class QuestionsService {
     private readonly questionsAiService: QuestionsAiService,
     private readonly choicesRepository: ChoicesRepository,
     private readonly languagesRepository: LanguagesRepository,
-    private readonly tutorsRepository: TutorsRepository
+    private readonly tutorsRepository: TutorsRepository,
   ) {}
 
   async findAllService(anamnesisId: string): Promise<CustomQuestions[] | any> {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
+    console.log(anamnesis)
     switch (anamnesis.purpose) {
-      case 'Como especialista, expert, autoridade ou profissional no tema, desejo compartilhar meu conhecimento através deste curso':
+      case 'Expert':
         {
           const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-            anamnesisId
+            anamnesisId,
           )
           if (questionsCount >= 6) {
             return await this.questionsRepository.getQuestionsByAnamnesisId(anamnesisId, 6)
@@ -41,18 +42,18 @@ export class QuestionsService {
           const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
             anamnesis.problem,
             anamnesis.purpose,
-            anamnesis.country
+            anamnesis.country,
           )
 
           let sameQuestions: CustomQuestions[]
           if (sameProblem) {
             const countQuestions = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-              sameProblem.id
+              sameProblem.id,
             )
             if (countQuestions === 6) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
-                6
+                6,
               )
             }
           }
@@ -60,7 +61,7 @@ export class QuestionsService {
             for await (const question of sameQuestions) {
               const q = await this.questionsRepository.create({
                 stem: question.stem,
-                anamnesisId: anamnesis.id
+                anamnesisId: anamnesis.id,
               })
               const choices = []
               for await (const choice of question.choices) {
@@ -78,13 +79,13 @@ export class QuestionsService {
               language.languageDescription,
               anamnesis.problem,
               anamnesis.purpose,
-              anamnesis.country
+              anamnesis.country,
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question)
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
             )
 
             for (const option of aiResponse.options) {
@@ -97,7 +98,7 @@ export class QuestionsService {
           }
           const prevQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
             anamnesisId,
-            6
+            6,
           )
           if (questionsCount === 1) {
             const aiResponse = await this.questionsAiService.getExpertAudience(
@@ -105,13 +106,13 @@ export class QuestionsService {
               anamnesis.problem,
               prevQuestions,
               anamnesis.purpose,
-              anamnesis.country
+              anamnesis.country,
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question)
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
             )
 
             for (const option of aiResponse.options) {
@@ -129,13 +130,35 @@ export class QuestionsService {
               anamnesis.problem,
               prevQuestions,
               anamnesis.purpose,
-              anamnesis.country
+              anamnesis.country,
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question)
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
+            )
+
+            for (const option of aiResponse.options) {
+              choices.push(new CreateChoiceDto(question.id, option, true))
+            }
+
+            await this.choicesRepository.createMany(choices)
+
+            return await this.questionsRepository.getQuestionById(question.id)
+          } else {
+            const aiResponse = await this.questionsAiService.getQuestions(
+              language.languageDescription,
+              anamnesis.problem,
+              prevQuestions,
+              anamnesis.purpose,
+              anamnesis.country,
+            )
+
+            const choices = []
+
+            const question = await this.questionsRepository.create(
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
             )
 
             for (const option of aiResponse.options) {
@@ -146,36 +169,13 @@ export class QuestionsService {
 
             return await this.questionsRepository.getQuestionById(question.id)
           }
-
-          const aiResponse = await this.questionsAiService.getQuestions(
-            language.languageDescription,
-            anamnesis.problem,
-            prevQuestions,
-            anamnesis.purpose,
-            anamnesis.country
-          )
-
-          const choices = []
-
-          const question = await this.questionsRepository.create(
-            new CreateQuestionDto(anamnesisId, aiResponse.question)
-          )
-
-          for (const option of aiResponse.options) {
-            choices.push(new CreateChoiceDto(question.id, option, true))
-          }
-
-          await this.choicesRepository.createMany(choices)
-
-          return await this.questionsRepository.getQuestionById(question.id)
-          break
         }
         break
 
-      case 'Sou professor de educação básica e estou criando este curso para meus alunos':
+      case 'Básica':
         {
           const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-            anamnesisId
+            anamnesisId,
           )
           if (questionsCount >= 4) {
             return await this.questionsRepository.getQuestionsByAnamnesisId(anamnesisId, 4)
@@ -184,7 +184,7 @@ export class QuestionsService {
           const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
             anamnesis.problem,
             anamnesis.purpose,
-            anamnesis.country
+            anamnesis.country,
           )
 
           console.log(sameProblem)
@@ -192,13 +192,13 @@ export class QuestionsService {
           let sameQuestions: CustomQuestions[]
           if (sameProblem) {
             const countQuestions = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-              sameProblem.id
+              sameProblem.id,
             )
             console.log(countQuestions)
             if (countQuestions === 4) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
-                4
+                4,
               )
             }
           }
@@ -207,7 +207,7 @@ export class QuestionsService {
             for await (const question of sameQuestions) {
               const q = await this.questionsRepository.create({
                 stem: question.stem,
-                anamnesisId: anamnesis.id
+                anamnesisId: anamnesis.id,
               })
               const choices = []
               for await (const choice of question.choices) {
@@ -225,13 +225,13 @@ export class QuestionsService {
               language.languageDescription,
               anamnesis.problem,
               anamnesis.purpose,
-              anamnesis.country
+              anamnesis.country,
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question)
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
             )
 
             for (const option of aiResponse.options) {
@@ -245,7 +245,7 @@ export class QuestionsService {
 
           const prevQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
             anamnesisId,
-            3
+            3,
           )
 
           const aiResponse = await this.questionsAiService.getQuestions(
@@ -253,13 +253,13 @@ export class QuestionsService {
             anamnesis.problem,
             prevQuestions,
             anamnesis.purpose,
-            anamnesis.country
+            anamnesis.country,
           )
 
           const choices = []
 
           const question = await this.questionsRepository.create(
-            new CreateQuestionDto(anamnesisId, aiResponse.question)
+            new CreateQuestionDto(anamnesisId, aiResponse.question),
           )
 
           for (const option of aiResponse.options) {
@@ -276,7 +276,7 @@ export class QuestionsService {
       default:
         {
           const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-            anamnesisId
+            anamnesisId,
           )
           if (questionsCount >= 3) {
             return await this.questionsRepository.getQuestionsByAnamnesisId(anamnesisId, 3)
@@ -285,7 +285,7 @@ export class QuestionsService {
           const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
             anamnesis.problem,
             anamnesis.purpose,
-            anamnesis.country
+            anamnesis.country,
           )
 
           console.log(sameProblem)
@@ -293,13 +293,13 @@ export class QuestionsService {
           let sameQuestions: CustomQuestions[]
           if (sameProblem) {
             const countQuestions = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-              sameProblem.id
+              sameProblem.id,
             )
             console.log(countQuestions)
             if (countQuestions === 3) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
-                3
+                3,
               )
             }
           }
@@ -308,7 +308,7 @@ export class QuestionsService {
             for await (const question of sameQuestions) {
               const q = await this.questionsRepository.create({
                 stem: question.stem,
-                anamnesisId: anamnesis.id
+                anamnesisId: anamnesis.id,
               })
               const choices = []
               for await (const choice of question.choices) {
@@ -324,13 +324,13 @@ export class QuestionsService {
           if (questionsCount === 0) {
             const aiResponse = await this.questionsAiService.getFirstQuestion(
               language.languageDescription,
-              anamnesis.problem
+              anamnesis.problem,
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question)
+              new CreateQuestionDto(anamnesisId, aiResponse.question),
             )
 
             for (const option of aiResponse.options) {
@@ -344,7 +344,7 @@ export class QuestionsService {
 
           const prevQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
             anamnesisId,
-            2
+            2,
           )
 
           const aiResponse = await this.questionsAiService.getQuestions(
@@ -352,13 +352,13 @@ export class QuestionsService {
             anamnesis.problem,
             prevQuestions,
             anamnesis.purpose,
-            anamnesis.country
+            anamnesis.country,
           )
 
           const choices = []
 
           const question = await this.questionsRepository.create(
-            new CreateQuestionDto(anamnesisId, aiResponse.question)
+            new CreateQuestionDto(anamnesisId, aiResponse.question),
           )
 
           for (const option of aiResponse.options) {
@@ -376,57 +376,192 @@ export class QuestionsService {
   async updateService(
     anamnesisId: string,
     questionId: string,
-    updateQuestionDto: UpdateQuestionDto
+    updateQuestionDto: UpdateQuestionDto,
   ) {
     await this.questionsRepository.update(questionId, updateQuestionDto)
   }
 
-  async moreQuestionsService(anamnesisId: string, size: number) {
-    if (!size) size = 3
-    if (size > 3) size = 3
-
+  async moreQuestionsService(anamnesisId: string) {
+    const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
+    const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
     const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-      anamnesisId
+      anamnesisId,
     )
 
-    if (questionsCount <= 11) {
-      const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
-      const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
+    const previousQuestions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
 
-      const previousQuestions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
+    const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
 
-      const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
-
-      const investigationResponse = await this.questionsAiService.investigationQuestion(
-        language.languageDescription,
-        anamnesis.problem,
-        size,
-        tutor,
-        previousQuestions
-      )
-
-      const choices = []
-
-      for (const questionAiDto of investigationResponse) {
-        const question = await this.questionsRepository.create(
-          new CreateQuestionDto(anamnesisId, questionAiDto.question)
+    if (anamnesis.purpose === 'Expert') {
+      if (questionsCount === 6) {
+        const investigationResponse = await this.questionsAiService.getExpertInvestigation(
+          language.languageDescription,
+          anamnesis.problem,
+          tutor,
+          previousQuestions,
         )
 
-        for (const option of questionAiDto.options) {
+        const choices = []
+
+        const question = await this.questionsRepository.create(
+          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+        )
+
+        for (const option of investigationResponse.options) {
           choices.push(new CreateChoiceDto(question.id, option, true))
         }
+        await this.choicesRepository.createMany(choices)
+        const questions = await this.questionsRepository.getQuestionById(question.id)
+        return questions
+      } else if (questionsCount === 7) {
+        const investigationResponse = await this.questionsAiService.getExpertInvestigationWishes(
+          language.languageDescription,
+          anamnesis.problem,
+          tutor,
+          previousQuestions,
+        )
+
+        const choices = []
+
+        const question = await this.questionsRepository.create(
+          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+        )
+
+        for (const option of investigationResponse.options) {
+          choices.push(new CreateChoiceDto(question.id, option, true))
+        }
+        await this.choicesRepository.createMany(choices)
+        const questions = await this.questionsRepository.getQuestionById(question.id)
+        return questions
+      } else if (questionsCount === 8) {
+        const investigationResponse = await this.questionsAiService.getExpertInvestigationObjection(
+          language.languageDescription,
+          anamnesis.problem,
+          tutor,
+          previousQuestions,
+        )
+
+        const choices = []
+
+        const question = await this.questionsRepository.create(
+          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+        )
+
+        for (const option of investigationResponse.options) {
+          choices.push(new CreateChoiceDto(question.id, option, true))
+        }
+        await this.choicesRepository.createMany(choices)
+        const questions = await this.questionsRepository.getQuestionById(question.id)
+        return questions
+      } else if (questionsCount === 9) {
+        const investigationResponse = await this.questionsAiService.getExpertInvestigationAvatar(
+          language.languageDescription,
+          anamnesis.problem,
+          tutor,
+          previousQuestions,
+        )
+
+        const choices = []
+
+        const question = await this.questionsRepository.create(
+          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+        )
+
+        for (const option of investigationResponse.options) {
+          choices.push(new CreateChoiceDto(question.id, option, true))
+        }
+        await this.choicesRepository.createMany(choices)
+        const questions = await this.questionsRepository.getQuestionById(question.id)
+        return questions
+      } else if (questionsCount === 10) {
+        const investigationResponse = await this.questionsAiService.getExpertInvestigationTitle(
+          language.languageDescription,
+          anamnesis.problem,
+          tutor,
+          previousQuestions,
+        )
+
+        const choices = []
+
+        const question = await this.questionsRepository.create(
+          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+        )
+
+        for (const option of investigationResponse.options) {
+          choices.push(new CreateChoiceDto(question.id, option, true))
+        }
+        await this.choicesRepository.createMany(choices)
+        const questions = await this.questionsRepository.getQuestionById(question.id)
+        return questions
+      } else if (questionsCount === 11) {
+        const investigationResponse = await this.questionsAiService.getExpertInvestigationPromise(
+          language.languageDescription,
+          anamnesis.problem,
+          tutor,
+          previousQuestions,
+        )
+
+        const choices = []
+
+        const question = await this.questionsRepository.create(
+          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+        )
+
+        for (const option of investigationResponse.options) {
+          choices.push(new CreateChoiceDto(question.id, option, true))
+        }
+        await this.choicesRepository.createMany(choices)
+        const questions = await this.questionsRepository.getQuestionById(question.id)
+        return questions
+      } else if (questionsCount > 11) {
+        const investigationResponse = await this.questionsRepository.getNewestsQuestions(
+          anamnesis.id,
+          6,
+        )
+
+        return investigationResponse
       }
+    } else {
+      if (questionsCount <= 11) {
+        const investigationResponse = await this.questionsAiService.investigationQuestion(
+          language.languageDescription,
+          anamnesis.problem,
+          tutor,
+          previousQuestions,
+        )
 
-      await this.choicesRepository.createMany(choices)
+        const choices = []
 
-      const questions = await this.questionsRepository.getNewestsQuestions(anamnesisId, size)
+        const question = await this.questionsRepository.create(
+          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+        )
 
-      console.log(questions)
+        for (const option of investigationResponse.options) {
+          choices.push(new CreateChoiceDto(question.id, option, true))
+        }
 
-      console.log({ questions, questionsCount })
+        await this.choicesRepository.createMany(choices)
 
-      return { questions, questionsCount }
+        const questions = await this.questionsRepository.getQuestionById(question.id)
+
+        return questions
+      } else {
+        if (anamnesis.purpose === 'Básica') {
+          const investigationResponse = await this.questionsRepository.getNewestsQuestions(
+            anamnesis.id,
+            8,
+          )
+
+          return investigationResponse
+        } else {
+          const investigationResponse = await this.questionsRepository.getNewestsQuestions(
+            anamnesis.id,
+            9,
+          )
+
+          return investigationResponse
+        }
+      }
     }
-    return { questionsCount }
   }
 }

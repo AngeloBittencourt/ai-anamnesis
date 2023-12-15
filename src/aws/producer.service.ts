@@ -9,7 +9,7 @@ export class MessageProducer {
     try {
       await this.sqsService.send(process.env.AWS_QUEUE_NAME, {
         id: body.anamnesisId,
-        body: message
+        body: message,
       })
     } catch (error) {
       console.log('error in producing queue!', error)

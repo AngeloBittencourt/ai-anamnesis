@@ -4,7 +4,7 @@ import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
 @Injectable()
 export class LanguageAiService {
   constructor(private aiInterfaceService: AiInterfaceService) {}
-
+  
   async newField(language, field, content) {
     const newFieldPrompt = {
       setup: `
@@ -20,7 +20,7 @@ export class LanguageAiService {
         Traga a tradução dos campos na linguagem especificada
         Não mude a mensagem, só melhore a gramática.
         {{field}}= {{content}}
-      `
+      `,
     }
 
     const aiResponse = await this.aiInterfaceService.requestToAi(language, newFieldPrompt)

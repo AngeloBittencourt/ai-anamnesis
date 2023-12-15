@@ -11,14 +11,14 @@ export class ChoicesRepository {
     return this.prisma.choice.create({
       data: {
         ...createChoiceDto,
-        chosen: true
-      }
+        chosen: true,
+      },
     })
   }
 
   async createMany(createChoiceDtos: CreateChoiceDto[]) {
     return this.prisma.choice.createMany({
-      data: createChoiceDtos
+      data: createChoiceDtos,
     })
   }
 
@@ -27,9 +27,9 @@ export class ChoicesRepository {
       where: {
         questionId,
         id: {
-          in: choiceIds
-        }
-      }
+          in: choiceIds,
+        },
+      },
     })
   }
 
@@ -38,9 +38,9 @@ export class ChoicesRepository {
       where: {
         questionId,
         chosen: {
-          equals: true
-        }
-      }
+          equals: true,
+        },
+      },
     })
   }
 
@@ -49,12 +49,12 @@ export class ChoicesRepository {
       where: {
         questionId,
         id: {
-          in: choiceIds
-        }
+          in: choiceIds,
+        },
       },
       data: {
-        chosen: selected
-      }
+        chosen: selected,
+      },
     })
   }
 
@@ -62,8 +62,8 @@ export class ChoicesRepository {
     return this.prisma.choice.count({
       where: {
         questionId,
-        choiceText
-      }
+        choiceText,
+      },
     })
   }
 }

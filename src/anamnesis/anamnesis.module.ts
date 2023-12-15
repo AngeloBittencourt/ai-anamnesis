@@ -37,7 +37,7 @@ import { AnamnesisRepository } from './anamnesis.repository'
     LanguagesRepository,
     LanguageAiService,
     TutorsRepository,
-    TutorsAiService
-  ]
+    TutorsAiService,
+  ],
 })
 export class AnamnesisModule {}

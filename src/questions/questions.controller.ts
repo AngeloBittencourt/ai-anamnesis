@@ -23,14 +23,14 @@ export class QuestionsController {
   async update(
     @Param('anamnesisId') anamnesisId: string,
     @Param('questionId') questionId: string,
-    @Body() updateQuestionDto: UpdateQuestionDto
+    @Body() updateQuestionDto: UpdateQuestionDto,
   ) {
     return await this.questionsService.updateService(anamnesisId, questionId, updateQuestionDto)
   }
 
   @Post()
-  @ApiOperation({ summary: 'Create 3 new questions based on the previous' })
-  async moreQuestions(@Param('anamnesisId') anamnesisId: string, @Query('size') size: number) {
-    return await this.questionsService.moreQuestionsService(anamnesisId, size)
+  @ApiOperation({ summary: 'Get the investigation questions' })
+  async moreQuestions(@Param('anamnesisId') anamnesisId: string) {
+    return await this.questionsService.moreQuestionsService(anamnesisId)
   }
 }

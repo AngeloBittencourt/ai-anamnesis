@@ -13,7 +13,7 @@ export class HealthcheckController {
     }
 
     return {
-      status: 'OK'
+      status: 'OK',
     }
   }
 }

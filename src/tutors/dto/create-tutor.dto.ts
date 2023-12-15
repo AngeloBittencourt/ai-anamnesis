@@ -9,7 +9,7 @@ export class CreateAiTutorDto {
     job: string,
     bio: string,
     keywords: string,
-    avatar: string
+    avatar: string,
   ) {
     this.anamnesisId = anamnesisId
     this.name = name
@@ -49,7 +49,7 @@ export class CreateTutorDto {
     gender: string,
     age: number,
     job: string,
-    bio: string
+    bio: string,
   ) {
     this.anamnesisId = anamnesisId
     this.name = name

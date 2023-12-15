@@ -17,7 +17,7 @@ import { ConsumerModule } from './aws/consumer.module'
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true
+      isGlobal: true,
     }),
     HealthcheckModule,
     AnamnesisModule,
@@ -29,9 +29,9 @@ import { ConsumerModule } from './aws/consumer.module'
     TutorsModule,
     CoursesModule,
     ProducerModule,
-    ConsumerModule
+    ConsumerModule,
   ],
   controllers: [AppController],
-  providers: [AppService]
+  providers: [AppService],
 })
 export class AppModule {}

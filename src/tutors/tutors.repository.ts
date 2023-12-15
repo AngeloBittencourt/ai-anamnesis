@@ -10,21 +10,21 @@ export class TutorsRepository {
 
   async createMany(createTutorDtos: CreateAiTutorDto[]) {
     await this.prisma.tutor.createMany({
-      data: createTutorDtos
+      data: createTutorDtos,
     })
   }
 
   async createUnique(createTutorDto: TutorExpertDto): Promise<TutorExpertDto> {
     return await this.prisma.tutor.create({
-      data: createTutorDto
+      data: createTutorDto,
     })
   }
 
   findAll(anamnesisId: string): Promise<Tutor[]> {
     return this.prisma.tutor.findMany({
       where: {
-        anamnesisId
-      }
+        anamnesisId,
+      },
     })
   }
 

@@ -25,7 +25,7 @@ export class TutorsController {
   @Post('create')
   async createTutor(
     @Param('anamnesisId') anamnesisId: string,
-    @Body() createTutorDto: TutorExpertDto
+    @Body() createTutorDto: TutorExpertDto,
   ): Promise<TutorExpertDto> {
     return await this.tutorsService.createTutorService(anamnesisId, createTutorDto)
   }
