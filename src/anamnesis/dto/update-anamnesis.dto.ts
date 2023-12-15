@@ -18,4 +18,7 @@ export class UpdateAnamnesisDto {
 
   @ApiProperty()
   country?: string
+
+  @ApiProperty()
+  title?: string
 }

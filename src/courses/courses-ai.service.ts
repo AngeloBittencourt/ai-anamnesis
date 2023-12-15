@@ -10,7 +10,7 @@ import {
   CourseOtherDataDto,
   CoursePrerequisiteDto,
   CoursePromiseDto,
-  CourseTitleDto,
+  CourseTitleDto
 } from './dto/course-ai.dto'
 
 @Injectable()
@@ -21,7 +21,7 @@ export class CoursesAiService {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
-        answers: question['choices'].map((choice: Choice) => choice.choiceText),
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
       }
     })
 
@@ -42,9 +42,9 @@ export class CoursesAiService {
         Retorne em formato JSON válido seguindo o seguinte exemplo: { "course": {"course-title": "", "course-seo-title": "", "course-seo-description": "", "course-seo-keywords": [], "course-seo-url": ""}}.
         
         //contexto
-        Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}} e {{course-details}}.
+        Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}} {{course-details}}.
         Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
-      `,
+        `,
       request: `
         //pedido
         Agora você vai criar um título para um curso livre. Nunca use o nome do tutor nesse título.
@@ -52,8 +52,8 @@ export class CoursesAiService {
         Traga também esse mesmo título com limite de até 60 caracteres para meta title.
         Traga também uma descrição com foco em SEO com até 160 caracteres para meta description.
         Traga também 5 palavras-chave sobre o conteúdo do curso com foco em SEO para esse curso. Seja especifico nessas palavras-chave trazendo conteúdos do curso. Traga 3 palavras simples e outras 2 compostas. Não traga palavras ligadas o nível ou formato do curso.
-        Traga também uma URL do curso, que seja boa para seo utilizando somente os substantivos, não insira '/' na url.
-      `,
+        Traga também uma URL do curso, que seja boa para seo, utilizando somente os substantivos. Se o idioma do curso não for do alfabeto latino ou romano, deixar a url em inglês.
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
@@ -66,7 +66,66 @@ export class CoursesAiService {
       course['course-seo-title'],
       course['course-seo-description'],
       course['course-seo-keywords'],
-      course['course-seo-url'],
+      course['course-seo-url']
+    )
+  }
+
+  async createExpertTitle(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions: Question[],
+    title: string
+  ) {
+    const onelinedQuestions = questions.map((question: Question) => {
+      return {
+        question: question.stem,
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
+      }
+    })
+
+    const questionPrompt = {
+      setup: `
+        //variáveis
+        {{user-problem}} = "${anamnesis.problem}"
+        {{user-answers}} = '${JSON.stringify(onelinedQuestions)}'
+        {{tutor-name}} = "${tutor.name}"
+        {{tutor-gender}} = "${tutor.gender}"
+        {{tutor-age}} = "${tutor.age}"
+        {{tutor-profession}} =  "${tutor.job}"
+        {{tutor-description}} = "${tutor.bio}"
+        {{course-time}} = "${anamnesis.duration}"
+        {{course-details}} = "${anamnesis.additionalInformation}"
+        {{course-title}} = "${title}"
+        
+        //json
+        Retorne em formato JSON válido seguindo o seguinte exemplo: { "course": {"course-title": "", "course-seo-title": "", "course-seo-description": "", "course-seo-keywords": [], "course-seo-url": ""}}.
+        
+        //contexto
+        Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}} {{course-details}}.
+        Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
+        `,
+      request: `
+        //pedido
+        Sabendo que ele escolheu já esse título: {{course-title}}
+        Traga também esse mesmo título, sem alterar, com limite de até 60 caracteres para meta title.
+        Traga também uma descrição com foco em SEO com até 160 caracteres para meta description.
+        Traga também 5 palavras-chave sobre o conteúdo do curso com foco em SEO para esse curso. Seja especifico nessas palavras-chave trazendo conteúdos do curso. Traga 3 palavras simples e outras 2 compostas. Não traga palavras ligadas o nível ou formato do curso.
+        Traga também uma URL do curso, que seja boa para seo, utilizando somente os substantivos do título. Se o idioma do curso não for do alfabeto latino ou romano, deixar a url em inglês.
+      `
+    }
+    const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
+
+    console.log(aiResponse)
+
+    const { course } = aiResponse.content
+
+    return new CourseTitleDto(
+      course['course-title'],
+      course['course-seo-title'],
+      course['course-seo-description'],
+      course['course-seo-keywords'],
+      course['course-seo-url']
     )
   }
 
@@ -104,7 +163,7 @@ export class CoursesAiService {
         Tecnologia: cursos sobre tecnologia, como informática, análise de dados, programação, inteligência artificial, internet das coisas, segurança cibernética, etc. 
         Qual destas categorias esse curso se encaixa?
         Na resposta traga somente a categoria.
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
@@ -141,7 +200,7 @@ export class CoursesAiService {
         //pedido
         Preciso que você formule a ementa de um curso de {{course-time}} módulos. Para cada módulo explique qual o beneficio de aprender esse módulo e que dor ele resolve.
         Para cada módulo, traga 2 aulas em um array simples. Retorne apenas o JSON, com o título de cada módulo e o array com os títulos das aulas.
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
     console.log(aiResponse.content)
@@ -151,8 +210,8 @@ export class CoursesAiService {
           +module['course-module-number'],
           module['course-module-title'],
           module['course-module-benefit'],
-          module['course-class'],
-        ),
+          module['course-class']
+        )
     )
   }
 
@@ -187,7 +246,7 @@ export class CoursesAiService {
         Essa promessa deve ser persuasiva e atrativa. Na promessa não traga nada referente ao tutor.
         Pra finalizar, é válido que sua promessa possa ser medida ou mensurada, uma promessa que não estabelece formar de saber se foi cumprida acaba perdendo força.
         Agora defina em uma promessa em uma frase que defina qual a principal transformação que seu conhecimento oferece de forma clara, objetiva e atrativa.
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
@@ -203,7 +262,7 @@ export class CoursesAiService {
     tutor: Tutor,
     questions,
     title: string,
-    promise: string,
+    promise: string
   ) {
     const questionPrompt = {
       setup: `
@@ -238,7 +297,7 @@ export class CoursesAiService {
         3. Defina a proposição única de vendas deste curso, sem citar quem da aula, por que o curso é diferente de tudo o que existe no mercado. Explique por que alguém deveria comprar esse curso e não um similar.
         4. Como descreve o perfil das pessoas que precisam dos seus conhecimentos? 
         5. Descreva para quem não é esse curso de forma satírica. 
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
     console.log(aiResponse.content)
@@ -249,7 +308,7 @@ export class CoursesAiService {
       course['course-learn'],
       course['course-puv'],
       course['course-is-for'],
-      course['course-is-not'],
+      course['course-is-not']
     )
   }
 
@@ -259,7 +318,7 @@ export class CoursesAiService {
     tutor: Tutor,
     questions,
     title: string,
-    promise: string,
+    promise: string
   ) {
     const questionPrompt = {
       setup: `
@@ -297,7 +356,7 @@ export class CoursesAiService {
         Por fim, ainda na mesma frase, termine lembrando para pessoa que esse curso está sendo desenvolvido por uma inteligência artificial.
         E para finalizar, somente se parecer que é um curso para pessoas que tem mais de 13 anos, termine a frase com essa indicação.
         Traga apenas essa resposta sem mais explicações.
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
@@ -313,7 +372,7 @@ export class CoursesAiService {
     title: string,
     promise: string,
     classe,
-    modules,
+    modules
   ) {
     interface Classes {
       title: string
@@ -328,7 +387,7 @@ export class CoursesAiService {
       return {
         moduleOrder: module.order,
         moduleTitle: module.title,
-        moduleClasses: module.classes.map((c) => c.title),
+        moduleClasses: module.classes.map((c) => c.title)
       }
     })
 
@@ -373,7 +432,7 @@ export class CoursesAiService {
             : ''
         }
         Verifique se o texto está bem estruturado e fácil de ler, com frases curtas e parágrafos claros.
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
     console.log(aiResponse)
@@ -387,7 +446,7 @@ export class CoursesAiService {
     questions,
     title: string,
     promise: string,
-    classe,
+    classe
   ) {
     const questionPrompt = {
       setup: `
@@ -424,7 +483,7 @@ export class CoursesAiService {
         Traga uma proposta de prática imaginando a metodologia lifewide learning. Já traga como uma tarefa como se fosse o aluno já lendo o que deve fazer. 
         Lembrando que não precisa entregar, executar a tarefa só ajuda o aluno a melhorar o que aprendeu.
         Não crie novas chaves no objeto apenas retorne conforme o exmplo.
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
@@ -432,7 +491,7 @@ export class CoursesAiService {
     return new ClassAditionalDto(
       classes['class-example'],
       classes['class-wrapup'],
-      classes['class-lifewide'],
+      classes['class-lifewide']
     )
   }
 
@@ -463,7 +522,7 @@ export class CoursesAiService {
         //pedido
         Preciso que você formule o título de uma aula ou ferramenta bônus que mate uma objeção que poderia impedir uma pessoa de fazer o curso.
         E preciso que formule o título de outra aula ou ferramenta bônus que ajude a pessoa a resolver um problema futuro que ela possa vir a ter assim que passe a ter resultados relevantes com o conhecimento que o curso lhe dará. 
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
     console.log(aiResponse.content)
@@ -480,7 +539,7 @@ export class CoursesAiService {
     questions,
     title: string,
     promise: string,
-    classe,
+    classe
   ) {
     const questionPrompt = {
       setup: `
@@ -515,7 +574,7 @@ export class CoursesAiService {
         Para cada uma das 3 perguntas ofereça 4 opções de respostas de múltipla escolha em um array.
         Essas opções de respostas devem ser claras e especificas e definitivas para entendermos o problema real.
         Indique qual a resposta correta.
-      `,
+      `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
@@ -525,8 +584,8 @@ export class CoursesAiService {
           +quizz['question-order-number'],
           quizz['question-title'],
           quizz['question-options'],
-          quizz['correct-answer'],
-        ),
+          quizz['correct-answer']
+        )
     )
   }
 }

@@ -23,7 +23,7 @@ export class QuestionsService {
     private readonly questionsAiService: QuestionsAiService,
     private readonly choicesRepository: ChoicesRepository,
     private readonly languagesRepository: LanguagesRepository,
-    private readonly tutorsRepository: TutorsRepository,
+    private readonly tutorsRepository: TutorsRepository
   ) {}
 
   async findAllService(anamnesisId: string): Promise<CustomQuestions[] | any> {
@@ -33,7 +33,7 @@ export class QuestionsService {
       case 'Expert':
         {
           const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-            anamnesisId,
+            anamnesisId
           )
           if (questionsCount >= 6) {
             return await this.questionsRepository.getQuestionsByAnamnesisId(anamnesisId, 6)
@@ -42,18 +42,18 @@ export class QuestionsService {
           const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
             anamnesis.problem,
             anamnesis.purpose,
-            anamnesis.country,
+            anamnesis.country
           )
 
           let sameQuestions: CustomQuestions[]
           if (sameProblem) {
             const countQuestions = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-              sameProblem.id,
+              sameProblem.id
             )
             if (countQuestions === 6) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
-                6,
+                6
               )
             }
           }
@@ -61,7 +61,7 @@ export class QuestionsService {
             for await (const question of sameQuestions) {
               const q = await this.questionsRepository.create({
                 stem: question.stem,
-                anamnesisId: anamnesis.id,
+                anamnesisId: anamnesis.id
               })
               const choices = []
               for await (const choice of question.choices) {
@@ -79,13 +79,13 @@ export class QuestionsService {
               language.languageDescription,
               anamnesis.problem,
               anamnesis.purpose,
-              anamnesis.country,
+              anamnesis.country
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question),
+              new CreateQuestionDto(anamnesisId, aiResponse.question)
             )
 
             for (const option of aiResponse.options) {
@@ -98,7 +98,7 @@ export class QuestionsService {
           }
           const prevQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
             anamnesisId,
-            6,
+            6
           )
           if (questionsCount === 1) {
             const aiResponse = await this.questionsAiService.getExpertAudience(
@@ -106,13 +106,13 @@ export class QuestionsService {
               anamnesis.problem,
               prevQuestions,
               anamnesis.purpose,
-              anamnesis.country,
+              anamnesis.country
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question),
+              new CreateQuestionDto(anamnesisId, aiResponse.question)
             )
 
             for (const option of aiResponse.options) {
@@ -130,13 +130,13 @@ export class QuestionsService {
               anamnesis.problem,
               prevQuestions,
               anamnesis.purpose,
-              anamnesis.country,
+              anamnesis.country
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question),
+              new CreateQuestionDto(anamnesisId, aiResponse.question)
             )
 
             for (const option of aiResponse.options) {
@@ -152,13 +152,13 @@ export class QuestionsService {
               anamnesis.problem,
               prevQuestions,
               anamnesis.purpose,
-              anamnesis.country,
+              anamnesis.country
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question),
+              new CreateQuestionDto(anamnesisId, aiResponse.question)
             )
 
             for (const option of aiResponse.options) {
@@ -175,7 +175,7 @@ export class QuestionsService {
       case 'Básica':
         {
           const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-            anamnesisId,
+            anamnesisId
           )
           if (questionsCount >= 4) {
             return await this.questionsRepository.getQuestionsByAnamnesisId(anamnesisId, 4)
@@ -184,7 +184,7 @@ export class QuestionsService {
           const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
             anamnesis.problem,
             anamnesis.purpose,
-            anamnesis.country,
+            anamnesis.country
           )
 
           console.log(sameProblem)
@@ -192,13 +192,13 @@ export class QuestionsService {
           let sameQuestions: CustomQuestions[]
           if (sameProblem) {
             const countQuestions = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-              sameProblem.id,
+              sameProblem.id
             )
             console.log(countQuestions)
             if (countQuestions === 4) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
-                4,
+                4
               )
             }
           }
@@ -207,7 +207,7 @@ export class QuestionsService {
             for await (const question of sameQuestions) {
               const q = await this.questionsRepository.create({
                 stem: question.stem,
-                anamnesisId: anamnesis.id,
+                anamnesisId: anamnesis.id
               })
               const choices = []
               for await (const choice of question.choices) {
@@ -225,13 +225,13 @@ export class QuestionsService {
               language.languageDescription,
               anamnesis.problem,
               anamnesis.purpose,
-              anamnesis.country,
+              anamnesis.country
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question),
+              new CreateQuestionDto(anamnesisId, aiResponse.question)
             )
 
             for (const option of aiResponse.options) {
@@ -245,7 +245,7 @@ export class QuestionsService {
 
           const prevQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
             anamnesisId,
-            3,
+            3
           )
 
           const aiResponse = await this.questionsAiService.getQuestions(
@@ -253,13 +253,13 @@ export class QuestionsService {
             anamnesis.problem,
             prevQuestions,
             anamnesis.purpose,
-            anamnesis.country,
+            anamnesis.country
           )
 
           const choices = []
 
           const question = await this.questionsRepository.create(
-            new CreateQuestionDto(anamnesisId, aiResponse.question),
+            new CreateQuestionDto(anamnesisId, aiResponse.question)
           )
 
           for (const option of aiResponse.options) {
@@ -276,7 +276,7 @@ export class QuestionsService {
       default:
         {
           const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-            anamnesisId,
+            anamnesisId
           )
           if (questionsCount >= 3) {
             return await this.questionsRepository.getQuestionsByAnamnesisId(anamnesisId, 3)
@@ -285,7 +285,7 @@ export class QuestionsService {
           const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
             anamnesis.problem,
             anamnesis.purpose,
-            anamnesis.country,
+            anamnesis.country
           )
 
           console.log(sameProblem)
@@ -293,13 +293,13 @@ export class QuestionsService {
           let sameQuestions: CustomQuestions[]
           if (sameProblem) {
             const countQuestions = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-              sameProblem.id,
+              sameProblem.id
             )
             console.log(countQuestions)
             if (countQuestions === 3) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
-                3,
+                3
               )
             }
           }
@@ -308,7 +308,7 @@ export class QuestionsService {
             for await (const question of sameQuestions) {
               const q = await this.questionsRepository.create({
                 stem: question.stem,
-                anamnesisId: anamnesis.id,
+                anamnesisId: anamnesis.id
               })
               const choices = []
               for await (const choice of question.choices) {
@@ -324,13 +324,13 @@ export class QuestionsService {
           if (questionsCount === 0) {
             const aiResponse = await this.questionsAiService.getFirstQuestion(
               language.languageDescription,
-              anamnesis.problem,
+              anamnesis.problem
             )
 
             const choices = []
 
             const question = await this.questionsRepository.create(
-              new CreateQuestionDto(anamnesisId, aiResponse.question),
+              new CreateQuestionDto(anamnesisId, aiResponse.question)
             )
 
             for (const option of aiResponse.options) {
@@ -344,7 +344,7 @@ export class QuestionsService {
 
           const prevQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
             anamnesisId,
-            2,
+            2
           )
 
           const aiResponse = await this.questionsAiService.getQuestions(
@@ -352,13 +352,13 @@ export class QuestionsService {
             anamnesis.problem,
             prevQuestions,
             anamnesis.purpose,
-            anamnesis.country,
+            anamnesis.country
           )
 
           const choices = []
 
           const question = await this.questionsRepository.create(
-            new CreateQuestionDto(anamnesisId, aiResponse.question),
+            new CreateQuestionDto(anamnesisId, aiResponse.question)
           )
 
           for (const option of aiResponse.options) {
@@ -376,7 +376,7 @@ export class QuestionsService {
   async updateService(
     anamnesisId: string,
     questionId: string,
-    updateQuestionDto: UpdateQuestionDto,
+    updateQuestionDto: UpdateQuestionDto
   ) {
     await this.questionsRepository.update(questionId, updateQuestionDto)
   }
@@ -385,7 +385,7 @@ export class QuestionsService {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
     const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(
-      anamnesisId,
+      anamnesisId
     )
 
     const previousQuestions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
@@ -398,13 +398,13 @@ export class QuestionsService {
           language.languageDescription,
           anamnesis.problem,
           tutor,
-          previousQuestions,
+          previousQuestions
         )
 
         const choices = []
 
         const question = await this.questionsRepository.create(
-          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+          new CreateQuestionDto(anamnesisId, investigationResponse.question)
         )
 
         for (const option of investigationResponse.options) {
@@ -418,13 +418,13 @@ export class QuestionsService {
           language.languageDescription,
           anamnesis.problem,
           tutor,
-          previousQuestions,
+          previousQuestions
         )
 
         const choices = []
 
         const question = await this.questionsRepository.create(
-          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+          new CreateQuestionDto(anamnesisId, investigationResponse.question)
         )
 
         for (const option of investigationResponse.options) {
@@ -438,13 +438,13 @@ export class QuestionsService {
           language.languageDescription,
           anamnesis.problem,
           tutor,
-          previousQuestions,
+          previousQuestions
         )
 
         const choices = []
 
         const question = await this.questionsRepository.create(
-          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+          new CreateQuestionDto(anamnesisId, investigationResponse.question)
         )
 
         for (const option of investigationResponse.options) {
@@ -458,13 +458,13 @@ export class QuestionsService {
           language.languageDescription,
           anamnesis.problem,
           tutor,
-          previousQuestions,
+          previousQuestions
         )
 
         const choices = []
 
         const question = await this.questionsRepository.create(
-          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+          new CreateQuestionDto(anamnesisId, investigationResponse.question)
         )
 
         for (const option of investigationResponse.options) {
@@ -478,18 +478,20 @@ export class QuestionsService {
           language.languageDescription,
           anamnesis.problem,
           tutor,
-          previousQuestions,
+          previousQuestions
         )
 
         const choices = []
 
         const question = await this.questionsRepository.create(
-          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+          new CreateQuestionDto(anamnesisId, investigationResponse.question)
         )
 
         for (const option of investigationResponse.options) {
           choices.push(new CreateChoiceDto(question.id, option, true))
         }
+
+        await this.anamnesisRepository.update(anamnesisId, { title: question.id })
         await this.choicesRepository.createMany(choices)
         const questions = await this.questionsRepository.getQuestionById(question.id)
         return questions
@@ -498,13 +500,13 @@ export class QuestionsService {
           language.languageDescription,
           anamnesis.problem,
           tutor,
-          previousQuestions,
+          previousQuestions
         )
 
         const choices = []
 
         const question = await this.questionsRepository.create(
-          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+          new CreateQuestionDto(anamnesisId, investigationResponse.question)
         )
 
         for (const option of investigationResponse.options) {
@@ -516,7 +518,7 @@ export class QuestionsService {
       } else if (questionsCount > 11) {
         const investigationResponse = await this.questionsRepository.getNewestsQuestions(
           anamnesis.id,
-          6,
+          6
         )
 
         return investigationResponse
@@ -527,13 +529,13 @@ export class QuestionsService {
           language.languageDescription,
           anamnesis.problem,
           tutor,
-          previousQuestions,
+          previousQuestions
         )
 
         const choices = []
 
         const question = await this.questionsRepository.create(
-          new CreateQuestionDto(anamnesisId, investigationResponse.question),
+          new CreateQuestionDto(anamnesisId, investigationResponse.question)
         )
 
         for (const option of investigationResponse.options) {
@@ -549,14 +551,14 @@ export class QuestionsService {
         if (anamnesis.purpose === 'Básica') {
           const investigationResponse = await this.questionsRepository.getNewestsQuestions(
             anamnesis.id,
-            8,
+            8
           )
 
           return investigationResponse
         } else {
           const investigationResponse = await this.questionsRepository.getNewestsQuestions(
             anamnesis.id,
-            9,
+            9
           )
 
           return investigationResponse
