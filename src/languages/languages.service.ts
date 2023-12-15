@@ -130,7 +130,7 @@ export class LanguagesService {
       const oldFileName = `${language.tld}-${language.version}`
 
       await bucketDelete(oldFileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
-    })
+    }
   }
 
   async getAllLanguagesService() {
