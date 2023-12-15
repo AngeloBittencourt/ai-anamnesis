@@ -6,7 +6,8 @@ import { QuestionsRepository } from './../questions/questions.repository'
 import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
 import { TutorsAiService } from './tutors-ai.service'
 import { LanguagesRepository } from './../languages/language.repository'
-import { Injectable } from '@nestjs/common'
+import { Inject, Injectable } from '@nestjs/common'
+import { env } from 'process'
 
 @Injectable()
 export class TutorsService {
@@ -15,7 +16,7 @@ export class TutorsService {
     private readonly tutorsAiService: TutorsAiService,
     private readonly anamnesisRepository: AnamnesisRepository,
     private readonly questionsRepository: QuestionsRepository,
-    private readonly tutorsRepository: TutorsRepository,
+    private readonly tutorsRepository: TutorsRepository
   ) {}
 
   async getAiTutorsService(anamnesisId: string): Promise<Tutor[]> {
@@ -30,7 +31,7 @@ export class TutorsService {
     const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
       anamnesis.problem,
       anamnesis.purpose,
-      anamnesis.country,
+      anamnesis.country
     )
     if (sameProblem) {
       const sameTutors = await this.tutorsRepository.findAll(sameProblem.id)
@@ -44,12 +45,38 @@ export class TutorsService {
     const aiTutors = await this.tutorsAiService.createTutors(
       anamnesis,
       language.languageDescription,
-      questions,
+      questions
     )
 
     const createTutorDtos = await Promise.all(
       aiTutors.map(async (aiTutor: TutorAiDto) => {
         console.log(aiTutor)
+        let imageUrl: string
+        if (aiTutor.genderAbbreviation === 'F') {
+          if (aiTutor.age < 30) {
+            imageUrl = `w-${aiTutor.seq}-20.jpg`
+          } else if (aiTutor.age >= 30 && aiTutor.age < 40) {
+            imageUrl = `w-${aiTutor.seq}-30.jpg`
+          } else if (aiTutor.age >= 40 && aiTutor.age < 50) {
+            imageUrl = `w-${aiTutor.seq}-40.jpg`
+          } else if (aiTutor.age >= 50 && aiTutor.age < 60) {
+            imageUrl = `w-${aiTutor.seq}-50.jpg`
+          } else if (aiTutor.age >= 60) {
+            imageUrl = `w-${aiTutor.seq}-60.jpg`
+          }
+        } else if (aiTutor.genderAbbreviation === 'M') {
+          if (aiTutor.age < 30) {
+            imageUrl = `m-${aiTutor.seq}-20.jpg`
+          } else if (aiTutor.age >= 30 && aiTutor.age < 40) {
+            imageUrl = `m-${aiTutor.seq}-30.jpg`
+          } else if (aiTutor.age >= 40 && aiTutor.age < 50) {
+            imageUrl = `m-${aiTutor.seq}-40.jpg`
+          } else if (aiTutor.age >= 50 && aiTutor.age < 60) {
+            imageUrl = `m-${aiTutor.seq}-50.jpg`
+          } else if (aiTutor.age >= 60) {
+            imageUrl = `m-${aiTutor.seq}-60.jpg`
+          }
+        }
         const stringKeywords = aiTutor.keywords.join(', ')
         const tutor = new CreateAiTutorDto(
           anamnesisId,
@@ -59,11 +86,11 @@ export class TutorsService {
           aiTutor.profession,
           aiTutor.description,
           stringKeywords,
-          '',
+          `${process.env.AWS_IMAGE_URL}${imageUrl}`
         )
 
         return tutor
-      }),
+      })
     )
 
     await this.tutorsRepository.createMany(createTutorDtos)
@@ -84,7 +111,7 @@ export class TutorsService {
       language.languageDescription,
       anamnesis.problem,
       tutor,
-      questions,
+      questions
     )
     await this.tutorsRepository.updateone(tutor.id, explainMore)
     return explainMore
@@ -92,12 +119,12 @@ export class TutorsService {
 
   async createTutorService(
     anamnesisId: string,
-    createTutorDto: TutorExpertDto,
+    createTutorDto: TutorExpertDto
   ): Promise<TutorExpertDto> {
     try {
       return await this.tutorsRepository.createUnique({
         anamnesisId: anamnesisId,
-        ...createTutorDto,
+        ...createTutorDto
       })
     } catch (error) {
       console.error(error)
