@@ -1,14 +1,14 @@
 {
-    "singleQuote": true,
-    "tabWidth": 2,
-    "bracketSameLine": true,
-    "editor.formatOnSave": true,
-    "endOfLine": "auto",
-    "proseWrap": "always",
-    "trailingComma": "all",
-    "bracketSpacing": true,
-    "jsxSingleQuote": true,
-    "semi": false,
-    "spaces": true,
-    "printWidth": 100
+  "singleQuote": true,
+  "tabWidth": 2,
+  "bracketSameLine": true,
+  "editor.formatOnSave": true,
+  "endOfLine": "auto",
+  "proseWrap": "always",
+  "trailingComma": "none",
+  "bracketSpacing": true,
+  "jsxSingleQuote": true,
+  "semi": false,
+  "spaces": true,
+  "printWidth": 100
 }
