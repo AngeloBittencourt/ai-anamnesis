@@ -14,7 +14,7 @@ async function bootstrap() {
     transport: Transport.TCP,
     options: {
       host: '127.0.0.1',
-      port: Number(process.env.PORT)
+      port: Number(process.env.NODE_PORT)
     }
   })
 
@@ -33,8 +33,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config)
   SwaggerModule.setup('api', app, document)
 
-  await app.listen(process.env.PORT || 3000, () => {
-    console.log('Microservice anamnesis start on port', process.env.PORT || 3000)
+  await app.listen(process.env.NODE_PORT || 3000, () => {
+    console.log('Microservice anamnesis start on port', process.env.NODE_PORT || 3000)
   })
 }
 bootstrap()
