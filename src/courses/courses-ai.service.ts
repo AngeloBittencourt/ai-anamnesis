@@ -411,6 +411,7 @@ export class CoursesAiService {
         
         //json
         Retorne em formato JSON válido seguindo o exemplo: { "class-content": "" }
+        O conteúdo de "class-content" tem que ser apenas texto
 
         //contexto
         Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
@@ -432,6 +433,7 @@ export class CoursesAiService {
             : ''
         }
         Verifique se o texto está bem estruturado e fácil de ler, com frases curtas e parágrafos claros.
+        Responda apenas em texto, não crie topicos.
       `
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
