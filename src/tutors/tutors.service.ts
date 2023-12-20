@@ -6,7 +6,8 @@ import { QuestionsRepository } from './../questions/questions.repository'
 import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
 import { TutorsAiService } from './tutors-ai.service'
 import { LanguagesRepository } from './../languages/language.repository'
-import { Injectable } from '@nestjs/common'
+import { Inject, Injectable } from '@nestjs/common'
+import { env } from 'process'
 
 @Injectable()
 export class TutorsService {
@@ -34,10 +35,11 @@ export class TutorsService {
     )
     if (sameProblem) {
       const sameTutors = await this.tutorsRepository.findAll(sameProblem.id)
+      if (sameTutors.length > 0) {
+        await this.tutorsRepository.createMany(sameTutors)
 
-      await this.tutorsRepository.createMany(sameTutors)
-
-      return this.tutorsRepository.findAll(anamnesisId)
+        return this.tutorsRepository.findAll(anamnesisId)
+      }
     }
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
     const questions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
@@ -85,7 +87,7 @@ export class TutorsService {
           aiTutor.profession,
           aiTutor.description,
           stringKeywords,
-          `${process.env.AWS_IMAGE_URL}${imageUrl}`
+          `${process.env.AWS_IMAGE_URL}/${imageUrl}`
         )
 
         return tutor
