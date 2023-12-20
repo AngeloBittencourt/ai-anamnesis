@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common'
-import axios from 'axios'
+import { BadRequestException, Injectable } from '@nestjs/common'
+import axios, { AxiosError } from 'axios'
+import { catchError, firstValueFrom, map } from 'rxjs'
 import { CourseTitleDto } from './dto/course-ai.dto'
+import { HttpService } from '@nestjs/axios'
 
 export interface Category {
   name: string
@@ -23,34 +25,83 @@ export interface Courses {
   prerequisites?: string | null
   professional_id?: string | null
   category_id?: string | null
+  public?: boolean | null
+  language?: string | null
 }
 
 @Injectable()
 export class CoursesRepository {
-  constructor() {
+  constructor(private readonly httpService: HttpService) {
     // initialize
   }
 
   async getCategoryData(courseCategory: string): Promise<Category> {
-    const cat = await axios.get(`${process.env.COURSE_API_URL}/category/${courseCategory}`)
-    return cat.data
+    return await firstValueFrom(
+      this.httpService
+        .get(`${process.env.COURSE_API_URL}/category/${courseCategory}`)
+        .pipe(
+          map(async (response) => {
+            return await response.data
+          })
+        )
+        .pipe(
+          catchError((error: AxiosError) => {
+            console.error(error)
+            throw new BadRequestException(error.message)
+          })
+        )
+    )
   }
 
   async courseUpdate(courseId: string, data: Courses): Promise<Courses> {
-    const course = await axios.patch(`${process.env.COURSE_API_URL}/${courseId}`, data)
-    return course.data
+    return await firstValueFrom(
+      this.httpService
+        .patch(`${process.env.COURSE_API_URL}/${courseId}`, data)
+        .pipe(
+          map(async (response) => {
+            return await response.data
+          })
+        )
+        .pipe(
+          catchError((error: AxiosError) => {
+            console.error(error)
+            throw new BadRequestException(error.message)
+          })
+        )
+    )
   }
 
-  async createCourse(anamnesisId: string, courseInfo: CourseTitleDto, tutorId: string) {
-    const course = await axios.post(process.env.COURSE_API_URL, {
-      anamnesisId,
-      title: courseInfo.title,
-      seo_title: courseInfo.seo_title,
-      seo_description: courseInfo.seo_description,
-      seo_url: courseInfo.seo_url,
-      seo_keywords: courseInfo.seo_keywords,
-      professional_id: tutorId,
-    })
-    return course.data
+  async createCourse(
+    anamnesisId: string,
+    courseInfo: CourseTitleDto,
+    tutorId: string,
+    language: string,
+    isPublic: boolean
+  ) {
+    return await firstValueFrom(
+      this.httpService
+        .post(process.env.COURSE_API_URL, {
+          anamnesis_id: anamnesisId,
+          title: courseInfo.title,
+          seo_title: courseInfo.seo_title,
+          seo_description: courseInfo.seo_description,
+          seo_url: courseInfo.seo_url,
+          seo_keywords: courseInfo.seo_keywords,
+          professional_id: tutorId,
+          language: language,
+          public: isPublic
+        })
+        .pipe(
+          map(async (response) => {
+            return await response.data
+          })
+        )
+        .pipe(
+          catchError((error: AxiosError) => {
+            console.error(error)
+            throw new BadRequestException(error.message)
+          })
+        )
+    )
   }
 }
