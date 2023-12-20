@@ -94,7 +94,7 @@ export class QuestionsService {
 
             await this.choicesRepository.createMany(choices)
 
-            return await this.questionsRepository.getQuestionById(question.id)
+            return [await this.questionsRepository.getQuestionById(question.id)]
           }
           const prevQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
             anamnesisId,
@@ -121,7 +121,7 @@ export class QuestionsService {
 
             await this.choicesRepository.createMany(choices)
 
-            return await this.questionsRepository.getQuestionById(question.id)
+            return [await this.questionsRepository.getQuestionById(question.id)]
           }
 
           if (questionsCount === 2) {
@@ -145,7 +145,7 @@ export class QuestionsService {
 
             await this.choicesRepository.createMany(choices)
 
-            return await this.questionsRepository.getQuestionById(question.id)
+            return [await this.questionsRepository.getQuestionById(question.id)]
           } else {
             const aiResponse = await this.questionsAiService.getQuestions(
               language.languageDescription,
@@ -167,7 +167,7 @@ export class QuestionsService {
 
             await this.choicesRepository.createMany(choices)
 
-            return await this.questionsRepository.getQuestionById(question.id)
+            return [await this.questionsRepository.getQuestionById(question.id)]
           }
         }
         break
@@ -268,7 +268,7 @@ export class QuestionsService {
 
           await this.choicesRepository.createMany(choices)
 
-          return await this.questionsRepository.getQuestionById(question.id)
+          return [await this.questionsRepository.getQuestionById(question.id)]
           break
         }
         break
@@ -367,7 +367,7 @@ export class QuestionsService {
 
           await this.choicesRepository.createMany(choices)
 
-          return await this.questionsRepository.getQuestionById(question.id)
+          return [await this.questionsRepository.getQuestionById(question.id)]
         }
         break
     }
@@ -411,7 +411,7 @@ export class QuestionsService {
           choices.push(new CreateChoiceDto(question.id, option, true))
         }
         await this.choicesRepository.createMany(choices)
-        const questions = await this.questionsRepository.getQuestionById(question.id)
+        const questions = [await this.questionsRepository.getQuestionById(question.id)]
         return questions
       } else if (questionsCount === 7) {
         const investigationResponse = await this.questionsAiService.getExpertInvestigationWishes(
@@ -431,7 +431,7 @@ export class QuestionsService {
           choices.push(new CreateChoiceDto(question.id, option, true))
         }
         await this.choicesRepository.createMany(choices)
-        const questions = await this.questionsRepository.getQuestionById(question.id)
+        const questions = [await this.questionsRepository.getQuestionById(question.id)]
         return questions
       } else if (questionsCount === 8) {
         const investigationResponse = await this.questionsAiService.getExpertInvestigationObjection(
@@ -451,7 +451,7 @@ export class QuestionsService {
           choices.push(new CreateChoiceDto(question.id, option, true))
         }
         await this.choicesRepository.createMany(choices)
-        const questions = await this.questionsRepository.getQuestionById(question.id)
+        const questions = [await this.questionsRepository.getQuestionById(question.id)]
         return questions
       } else if (questionsCount === 9) {
         const investigationResponse = await this.questionsAiService.getExpertInvestigationAvatar(
@@ -471,7 +471,7 @@ export class QuestionsService {
           choices.push(new CreateChoiceDto(question.id, option, true))
         }
         await this.choicesRepository.createMany(choices)
-        const questions = await this.questionsRepository.getQuestionById(question.id)
+        const questions = [await this.questionsRepository.getQuestionById(question.id)]
         return questions
       } else if (questionsCount === 10) {
         const investigationResponse = await this.questionsAiService.getExpertInvestigationTitle(
@@ -493,7 +493,7 @@ export class QuestionsService {
 
         await this.anamnesisRepository.update(anamnesisId, { title: question.id })
         await this.choicesRepository.createMany(choices)
-        const questions = await this.questionsRepository.getQuestionById(question.id)
+        const questions = [await this.questionsRepository.getQuestionById(question.id)]
         return questions
       } else if (questionsCount === 11) {
         const investigationResponse = await this.questionsAiService.getExpertInvestigationPromise(
@@ -513,7 +513,7 @@ export class QuestionsService {
           choices.push(new CreateChoiceDto(question.id, option, true))
         }
         await this.choicesRepository.createMany(choices)
-        const questions = await this.questionsRepository.getQuestionById(question.id)
+        const questions = [await this.questionsRepository.getQuestionById(question.id)]
         return questions
       } else if (questionsCount > 11) {
         const investigationResponse = await this.questionsRepository.getNewestsQuestions(
@@ -544,7 +544,7 @@ export class QuestionsService {
 
         await this.choicesRepository.createMany(choices)
 
-        const questions = await this.questionsRepository.getQuestionById(question.id)
+        const questions = [await this.questionsRepository.getQuestionById(question.id)]
 
         return questions
       } else {
