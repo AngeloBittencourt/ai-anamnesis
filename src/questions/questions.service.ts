@@ -50,7 +50,7 @@ export class QuestionsService {
             const countQuestions = await this.questionsRepository.getQuestionsCountByAnamnesisId(
               sameProblem.id
             )
-            if (countQuestions === 6) {
+            if (countQuestions >= 6) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
                 6
@@ -195,7 +195,7 @@ export class QuestionsService {
               sameProblem.id
             )
             console.log(countQuestions)
-            if (countQuestions === 4) {
+            if (countQuestions >= 4) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
                 4
@@ -296,7 +296,7 @@ export class QuestionsService {
               sameProblem.id
             )
             console.log(countQuestions)
-            if (countQuestions === 3) {
+            if (countQuestions >= 3) {
               sameQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
                 sameProblem.id,
                 3
@@ -545,7 +545,6 @@ export class QuestionsService {
         await this.choicesRepository.createMany(choices)
 
         const questions = [await this.questionsRepository.getQuestionById(question.id)]
-
         return questions
       } else {
         if (anamnesis.purpose === 'Básica') {
