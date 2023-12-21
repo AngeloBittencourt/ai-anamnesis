@@ -30,19 +30,21 @@ export class ConsumerService {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
 
     const sqs = new AWS.SQS()
-    sqs.deleteMessage(
-      {
-        QueueUrl: process.env.AWS_QUEUE_URL,
-        ReceiptHandle: message.ReceiptHandle
-      },
-      (error, data) => {
-        if (error) {
-          console.log(error)
-        } else {
-          console.log(data)
+    await sqs
+      .deleteMessage(
+        {
+          QueueUrl: process.env.AWS_QUEUE_URL,
+          ReceiptHandle: message.ReceiptHandle
+        },
+        (error, data) => {
+          if (error) {
+            console.log(error)
+          } else {
+            console.log(data)
+          }
         }
-      }
-    )
+      )
+      .promise()
 
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
 
@@ -338,19 +340,5 @@ export class ConsumerService {
         })
       )
     }
-
-    sqs.deleteMessage(
-      {
-        QueueUrl: process.env.AWS_QUEUE_URL,
-        ReceiptHandle: message.ReceiptHandle
-      },
-      (error, data) => {
-        if (error) {
-          console.log(error)
-        } else {
-          console.log(data)
-        }
-      }
-    )
   }
 }
