@@ -56,9 +56,7 @@ export class ConsumerService {
         answers: question['choices'].map((choice: Choice) => choice.choiceText)
       }
     })
-
-    let moduleInfo
-
+    
     const {
       data: { course }
     } = await axios.get(`${process.env.COURSE_API_URL}/anamnesis/${anamnesisId}`)
@@ -190,16 +188,11 @@ export class ConsumerService {
         )
     ])
 
-    try {
-      const {
+    const {
         data: {
-          course: { modules: fetchedModules }
+          course: { modules: moduleInfo }
         }
       } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
-      moduleInfo = fetchedModules
-    } catch (error) {
-      console.error(error)
-    }
 
     await Promise.all([
       //bonus content
