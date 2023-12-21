@@ -158,6 +158,17 @@ export class ConsumerService {
     // } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
 
     // console.log(moduleInfo)
+
+    const moduleInfo = await axios.get(`${process.env.COURSE_API_URL}/courses/${course.id}/modules`)
+
+    const embeddedModule = await moduleInfo.data.modules.map(async (module) => {
+      await axios
+        .get(`${process.env.COURSE_API_URL}/modules/${module.id}/classes`)
+        .then((res) => (module.classes = res.data.classes))
+    })
+    await Promise.all(embeddedModule)
+
+    console.log(embeddedModule)
     
     //course update info
     await Promise.all([
@@ -207,7 +218,7 @@ export class ConsumerService {
           course.title,
           promise,
           { title: bonus.objectionTitle, hasNextClass: false },
-          modules,
+          embeddedModule,
         )
         .then((data) =>
           axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
@@ -227,7 +238,7 @@ export class ConsumerService {
         course.title,
         promise,
         { title: bonus.futureTitle, hasNextClass: false },
-        modules,
+        embeddedModule,
       )
       .then((data) =>
         axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
@@ -250,7 +261,7 @@ export class ConsumerService {
               course.title,
               promise,
               data,
-              modules,
+              embeddedModule,
             )
 
             await axios.patch(
