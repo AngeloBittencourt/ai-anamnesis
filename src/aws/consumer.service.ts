@@ -151,6 +151,12 @@ export class ConsumerService {
         ),
     ])
 
+    const {
+      data: {
+        course: { modules: moduleInfo },
+      },
+    } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
+    
     //course update info
     await Promise.all([
       this.coursesAiService
@@ -186,13 +192,7 @@ export class ConsumerService {
             prerequisites: data.prerequisites,
           }),
         ),
-    ])
-
-    const {
-      data: {
-        course: { modules: moduleInfo },
-      },
-    } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
+    ]) 
 
     //bonus content
     try {
