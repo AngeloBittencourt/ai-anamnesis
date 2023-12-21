@@ -18,7 +18,7 @@ export class ConsumerService {
     private readonly questionsService: QuestionsService,
     private readonly coursesAiService: CoursesAiService,
     private readonly anamnesisRepository: AnamnesisRepository,
-    private readonly questionsRepository: QuestionsRepository,
+    private readonly questionsRepository: QuestionsRepository
   ) {}
   @SqsMessageHandler(process.env.AWS_QUEUE_NAME, false)
   async handleMessage(message: AWS.SQS.Message) {
@@ -33,7 +33,7 @@ export class ConsumerService {
     sqs.deleteMessage(
       {
         QueueUrl: process.env.AWS_QUEUE_URL,
-        ReceiptHandle: message.ReceiptHandle,
+        ReceiptHandle: message.ReceiptHandle
       },
       (error, data) => {
         if (error) {
@@ -41,7 +41,7 @@ export class ConsumerService {
         } else {
           console.log(data)
         }
-      },
+      }
     )
 
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
@@ -53,12 +53,14 @@ export class ConsumerService {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
-        answers: question['choices'].map((choice: Choice) => choice.choiceText),
+        answers: question['choices'].map((choice: Choice) => choice.choiceText)
       }
     })
 
+    let moduleInfo
+
     const {
-      data: { course },
+      data: { course }
     } = await axios.get(`${process.env.COURSE_API_URL}/anamnesis/${anamnesisId}`)
 
     console.log(course)
@@ -70,14 +72,14 @@ export class ConsumerService {
           language.languageDescription,
           tutor,
           onelinedQuestions,
-          course.title,
+          course.title
         )
         .then((data) =>
           axios.get(`${process.env.COURSE_API_URL}/category/${data.category}`).then(({ data }) =>
             axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
-              category_id: data.id,
-            }),
-          ),
+              category_id: data.id
+            })
+          )
         ),
 
       //aula bonus
@@ -87,15 +89,15 @@ export class ConsumerService {
           language.languageDescription,
           tutor,
           onelinedQuestions,
-          course.title,
+          course.title
         )
         .then((data) =>
           axios
             .patch(`${process.env.COURSE_API_URL}/${course.id}`, {
               objection_title: data.bonusObjection,
-              future_title: data.bonusFuture,
+              future_title: data.bonusFuture
             })
-            .then((res) => res.data.course),
+            .then((res) => res.data.course)
         ),
 
       //modules
@@ -105,14 +107,14 @@ export class ConsumerService {
           language.languageDescription,
           tutor,
           onelinedQuestions,
-          course.title,
+          course.title
         )
         const modulesPromises = data.map(async (module) => {
           const res = await axios.post(`${process.env.COURSE_API_URL}/${course.id}/modules`, {
             title: module.title,
             summary: module.benefit,
             benefit: module.benefit,
-            order: module.order,
+            order: module.order
           })
 
           const classesPromises = module.classes.map(async (clas, index) => {
@@ -121,8 +123,8 @@ export class ConsumerService {
               {
                 title: clas,
                 content: '',
-                order: index + 1,
-              },
+                order: index + 1
+              }
             )
             return c.data
           })
@@ -140,36 +142,17 @@ export class ConsumerService {
           language.languageDescription,
           tutor,
           onelinedQuestions,
-          course.title,
+          course.title
         )
         .then((data) =>
           axios
             .patch(`${process.env.COURSE_API_URL}/${course.id}`, {
-              promise: data.promise,
+              promise: data.promise
             })
-            .then((res) => res.data.course.promise),
-        ),
+            .then((res) => res.data.course.promise)
+        )
     ])
 
-    // const {
-    //   data: {
-    //     course: { modules: moduleInfo },
-    //   },
-    // } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
-
-    // console.log(moduleInfo)
-
-    const moduleInfo = await axios.get(`${process.env.COURSE_API_URL}/courses/${course.id}/modules`)
-
-    const embeddedModule = await moduleInfo.data.modules.map(async (module) => {
-      await axios
-        .get(`${process.env.COURSE_API_URL}/modules/${module.id}/classes`)
-        .then((res) => (module.classes = res.data.classes))
-    })
-    await Promise.all(embeddedModule)
-
-    console.log(embeddedModule)
-    
     //course update info
     await Promise.all([
       this.coursesAiService
@@ -179,7 +162,7 @@ export class ConsumerService {
           tutor,
           onelinedQuestions,
           course.title,
-          promise,
+          promise
         )
         .then((data) =>
           axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
@@ -187,8 +170,8 @@ export class ConsumerService {
             puv: data.puv,
             learnings: data.learn,
             is_for: data.is_for,
-            is_not: data.is_not,
-          }),
+            is_not: data.is_not
+          })
         ),
 
       this.coursesAiService
@@ -198,17 +181,28 @@ export class ConsumerService {
           tutor,
           onelinedQuestions,
           course.title,
-          promise,
+          promise
         )
         .then((data) =>
           axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
-            prerequisites: data.prerequisites,
-          }),
-        ),
-    ]) 
+            prerequisites: data.prerequisites
+          })
+        )
+    ])
 
-    //bonus content
     try {
+      const {
+        data: {
+          course: { modules: fetchedModules }
+        }
+      } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
+      moduleInfo = fetchedModules
+    } catch (error) {
+      console.error(error)
+    }
+
+    await Promise.all([
+      //bonus content
       await this.coursesAiService
         .createClasses(
           anamnesis,
@@ -218,34 +212,31 @@ export class ConsumerService {
           course.title,
           promise,
           { title: bonus.objectionTitle, hasNextClass: false },
-          embeddedModule,
+          moduleInfo
         )
         .then((data) =>
           axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
-            objection_content: data['class-content'],
-          }),
+            objection_content: data['class-content']
+          })
+        ),
+
+      await this.coursesAiService
+        .createClasses(
+          anamnesis,
+          language.languageDescription,
+          tutor,
+          onelinedQuestions,
+          course.title,
+          promise,
+          { title: bonus.futureTitle, hasNextClass: false },
+          moduleInfo
         )
-    } catch (error) {
-      console.log(error)
-    }
-
-    await this.coursesAiService
-      .createClasses(
-        anamnesis,
-        language.languageDescription,
-        tutor,
-        onelinedQuestions,
-        course.title,
-        promise,
-        { title: bonus.futureTitle, hasNextClass: false },
-        embeddedModule,
-      )
-      .then((data) =>
-        axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
-          future_content: data['class-content'],
-        }),
-      )
-
+        .then((data) =>
+          axios.patch(`${process.env.COURSE_API_URL}/${course.id}`, {
+            future_content: data['class-content']
+          })
+        )
+    ]).catch((error) => console.error(error))
     // class content
     for (const module of modules) {
       await Promise.all(
@@ -261,19 +252,19 @@ export class ConsumerService {
               course.title,
               promise,
               data,
-              embeddedModule,
+              moduleInfo
             )
 
             await axios.patch(
               `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
               {
-                content: createdClassesData['class-content'],
-              },
+                content: createdClassesData['class-content']
+              }
             )
           } catch (error) {
             console.log(error)
           }
-        }),
+        })
       )
     }
 
@@ -291,20 +282,20 @@ export class ConsumerService {
               onelinedQuestions,
               course.title,
               promise,
-              data,
+              data
             )
             await axios.patch(
               `${process.env.COURSE_API_URL}/${course.id}/modules/moduleId/classes/${data.id}`,
               {
                 example: updateClassesData.example,
                 wrapup: updateClassesData.wrapup,
-                lifewide: updateClassesData.lifewide,
-              },
+                lifewide: updateClassesData.lifewide
+              }
             )
           } catch (error) {
             console.log(error)
           }
-        }),
+        })
       )
     }
 
@@ -322,7 +313,7 @@ export class ConsumerService {
               onelinedQuestions,
               course.title,
               promise,
-              data,
+              data
             )
 
             createdQuizz.map(async (quizz) => {
@@ -335,7 +326,7 @@ export class ConsumerService {
                   option2: quizz.answers[1],
                   option3: quizz.answers[2],
                   option4: quizz.answers[3],
-                  answer: quizz.correct,
+                  answer: quizz.correct
                 })
               } catch (error) {
                 console.log(error)
@@ -344,14 +335,14 @@ export class ConsumerService {
           } catch (error) {
             console.log(error)
           }
-        }),
+        })
       )
     }
 
     sqs.deleteMessage(
       {
         QueueUrl: process.env.AWS_QUEUE_URL,
-        ReceiptHandle: message.ReceiptHandle,
+        ReceiptHandle: message.ReceiptHandle
       },
       (error, data) => {
         if (error) {
@@ -359,7 +350,7 @@ export class ConsumerService {
         } else {
           console.log(data)
         }
-      },
+      }
     )
   }
 }
