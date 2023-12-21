@@ -156,6 +156,8 @@ export class ConsumerService {
         course: { modules: moduleInfo },
       },
     } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
+
+    console.log(moduleInfo)
     
     //course update info
     await Promise.all([
