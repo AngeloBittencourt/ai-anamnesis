@@ -1,3 +1,4 @@
+import { PromptService } from './../utils/prompt.service'
 import { TutorsAiService } from './../tutors/tutors-ai.service'
 import { TutorsRepository } from './../tutors/tutors.repository'
 import { LanguageAiService } from './../languages/language-ai.service'
@@ -32,6 +33,7 @@ import { ChoicesService } from './choices.service'
     LanguageAiService,
     TutorsRepository,
     TutorsAiService,
-  ],
+    PromptService
+  ]
 })
 export class ChoicesModule {}

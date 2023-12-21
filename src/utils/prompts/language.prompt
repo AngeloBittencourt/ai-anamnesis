@@ -1,4 +1,8 @@
+//json
+Retorne o código em formato JSON válido utilizando o seguinte exemplo: {"key1": "value1", "key2": "value2"}
+
 //request
+Traga a tradução dos campos na linguagem especificada\nNão mude a mensagem, só melhore a gramática
 "title-create"= "Criar Curso"
 "button-problem" = "Problema"
 "button-details" = "Detalhes"
@@ -33,7 +37,6 @@
 "tutor-course-expert" = "Sou um especialista, autoridade ou profissional no tema"
 "tutor-course-corporate" = "O curso é destinado a um time de profissionais de uma empresa"
 
-//request
 "faq-question-1" = "Como funciona o curso?"
 "faq-answer-1" = "O curso é criado e ministrado por uma inteligência artificial de forma personalizada. É um curso único."
 "faq-question-2" = "Qual é a qualidade do conteúdo?"

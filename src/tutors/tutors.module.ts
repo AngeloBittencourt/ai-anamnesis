@@ -1,3 +1,4 @@
+import { PromptService } from './../utils/prompt.service'
 import { TutorsRepository } from './tutors.repository'
 import { LanguageAiService } from './../languages/language-ai.service'
 import { LanguagesRepository } from './../languages/language.repository'
@@ -38,6 +39,7 @@ import { AnamnesisRepository } from '../anamnesis/anamnesis.repository'
     LanguagesRepository,
     LanguageAiService,
     TutorsRepository,
-  ],
+    PromptService
+  ]
 })
 export class TutorsModule {}
