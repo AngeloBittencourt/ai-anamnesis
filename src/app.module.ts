@@ -1,3 +1,4 @@
+import { PromptsModule } from './prompts/prompt.module'
 import { Module } from '@nestjs/common'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
@@ -17,7 +18,7 @@ import { ConsumerModule } from './aws/consumer.module'
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true,
+      isGlobal: true
     }),
     HealthcheckModule,
     AnamnesisModule,
@@ -30,8 +31,9 @@ import { ConsumerModule } from './aws/consumer.module'
     CoursesModule,
     ProducerModule,
     ConsumerModule,
+    PromptsModule
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService]
 })
 export class AppModule {}

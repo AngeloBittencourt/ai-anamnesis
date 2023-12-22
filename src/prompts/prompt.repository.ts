@@ -1,0 +1,63 @@
+import { GetPromptDto } from './dto/get-prompt.dto'
+import { UpdatePromptsDto } from './dto/update-prompts.dto'
+import { IPromptFieldResponse } from './interfaces/prompt.interface'
+import { Injectable } from '@nestjs/common'
+import { PrismaService } from 'src/database/prisma.service'
+import { Prisma } from '@prisma/client'
+
+@Injectable()
+export class PromptRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getPromptsByRoutineAndMethod(getPromptDto: GetPromptDto): Promise<IPromptFieldResponse> {
+    return await this.prisma.promptFields
+      .findFirst({
+        where: {
+          routine: getPromptDto.routine,
+          method: getPromptDto.method
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
+  }
+
+  async getAllPrompts(): Promise<IPromptFieldResponse[]> {
+    return await this.prisma.promptFields
+      .findMany({
+        orderBy: {
+          routine: 'desc'
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e)
+        }
+        throw e
+      })
+  }
+
+  async updatePrompts(updatePromptsDto: UpdatePromptsDto): Promise<IPromptFieldResponse> {
+    return await this.prisma.promptFields
+      .update({
+        where: {
+          id: updatePromptsDto.id
+        },
+        data: {
+          json: !updatePromptsDto.json ? '' : updatePromptsDto.json,
+          context: !updatePromptsDto.context ? '' : updatePromptsDto.context,
+          request: !updatePromptsDto.request ? '' : updatePromptsDto.request,
+          complement: !updatePromptsDto.complement ? '' : updatePromptsDto.complement
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e)
+        }
+        throw e
+      })
+  }
+}

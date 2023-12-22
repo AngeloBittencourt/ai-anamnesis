@@ -1,4 +1,5 @@
-import { PromptService } from './../utils/prompt.service'
+import { PromptRepository } from './../prompts/prompt.repository'
+import { PromptService } from './../prompts/prompt.service'
 import { LanguagesRepository } from './language.repository'
 import { Module } from '@nestjs/common'
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
@@ -14,7 +15,8 @@ import { LanguagesService } from './languages.service'
     AiInterfaceService,
     LanguageAiService,
     LanguagesRepository,
-    PromptService
+    PromptService,
+    PromptRepository
   ],
   controllers: [LanguagesController]
 })

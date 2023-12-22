@@ -1,5 +1,7 @@
+import { IPromptField } from './../prompts/interfaces/prompt.interface'
+import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
 import { Language } from '@prisma/client'
-import { PromptService } from './../utils/prompt.service'
+import { PromptService } from './../prompts/prompt.service'
 import { LanguageAiService } from './language-ai.service'
 import { CreateFieldDto } from './dto/create-field.dto'
 import { LanguagesRepository } from './language.repository'
@@ -18,36 +20,37 @@ export class LanguagesService {
     private readonly promptService: PromptService
   ) {}
 
-  private async setPromptServiceLanguage(): Promise<object[]> {
-    const fileName = `prompts/language.prompt`
-    return await this.promptService.loadingPromptServiceLanguage(fileName)
+  //Busca o prompt de acordo com o metodo informado para buscar no banco
+  private async setPromptServiceLanguage(): Promise<IPromptField> {
+    const data: GetPromptDto = {
+      routine: 'languages',
+      method: 'setPromptServiceLanguage'
+    }
+    return await this.promptService.loadingPromptServiceLanguage(data)
   }
 
   /**
-   * Pega o array que retorna de loadingPromptService e insere na ia
+   * Pega o prompt e insere na ia
    */
-  private async scriptLanguage(language: Language, validationPromptObjectArr: object[]) {
-    for (const validationPrompt of validationPromptObjectArr) {
-      const aiScript = await this.aiInterfaceService
-        .requestToAi(language.languageDescription, validationPrompt)
-        .then((data) => data.content)
+  private async scriptLanguage(language: Language, promptField: IPromptField) {
+    const aiScript = await this.aiInterfaceService
+      .requestToAi(language.languageDescription, promptField)
+      .then((data) => data.content)
 
-      for (const key in aiScript) {
-        if (Object.hasOwnProperty.call(aiScript, key)) {
-          const value = aiScript[key]
-          await this.languagesRepository.createLanguageFields(language, key, value)
-        }
+    for (const key in aiScript) {
+      if (Object.hasOwnProperty.call(aiScript, key)) {
+        const value = aiScript[key]
+        await this.languagesRepository.createLanguageFields(language, key, value)
       }
     }
   }
 
   async createInitialFieldsService() {
+    const promptField = await this.setPromptServiceLanguage()
     const languages = await this.languagesRepository.getAllLanguages()
-    const validationPromptObjectArr = await this.setPromptServiceLanguage()
 
     for (const language of languages) {
-      await this.scriptLanguage(language, validationPromptObjectArr)
-
+      await this.scriptLanguage(language, promptField)
       await this.languagesRepository.updateLanguage(language.id, 'v1')
 
       const fileName = language.tld + '-v1'
