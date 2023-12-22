@@ -1,3 +1,5 @@
+import { PromptRepository } from './../prompts/prompt.repository'
+import { PromptService } from './../prompts/prompt.service'
 import { LanguagesRepository } from './language.repository'
 import { Module } from '@nestjs/common'
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
@@ -8,7 +10,14 @@ import { LanguagesService } from './languages.service'
 
 @Module({
   imports: [PrismaModule],
-  providers: [LanguagesService, AiInterfaceService, LanguageAiService, LanguagesRepository],
-  controllers: [LanguagesController],
+  providers: [
+    LanguagesService,
+    AiInterfaceService,
+    LanguageAiService,
+    LanguagesRepository,
+    PromptService,
+    PromptRepository
+  ],
+  controllers: [LanguagesController]
 })
 export class LanguagesModule {}

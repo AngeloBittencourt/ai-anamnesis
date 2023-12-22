@@ -20,6 +20,18 @@ model Language {
   @@map("language")
 }
 
+model PromptFields {
+  id           Int @id @default(autoincrement())
+  routine      String @db.VarChar(100)
+  method       String @db.VarChar(100)
+  json         String @db.Text
+  context      String @db.Text
+  request      String @db.Text
+  complement   String @db.Text
+
+  @@map("prompt_fields")
+}
+
 model LanguageFields {
   id         String @id @default(uuid())
   field      String @db.VarChar(100)

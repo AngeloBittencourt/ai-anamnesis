@@ -1,3 +1,5 @@
+import { PromptRepository } from './../prompts/prompt.repository'
+import { PromptService } from './../prompts/prompt.service'
 import { TutorsAiService } from './../tutors/tutors-ai.service'
 import { TutorsRepository } from './../tutors/tutors.repository'
 import { LanguageAiService } from './../languages/language-ai.service'
@@ -24,8 +26,8 @@ AWS.config.update({
   region: process.env.AWS_REGION,
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  },
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+  }
 })
 
 @Module({
@@ -36,11 +38,11 @@ AWS.config.update({
         {
           name: process.env.AWS_QUEUE_NAME,
           queueUrl: process.env.AWS_QUEUE_URL,
-          region: process.env.AWS_REGION,
-        },
+          region: process.env.AWS_REGION
+        }
       ],
-      producers: [],
-    }),
+      producers: []
+    })
   ],
   providers: [
     PrismaService,
@@ -60,7 +62,9 @@ AWS.config.update({
     LanguageAiService,
     TutorsRepository,
     TutorsAiService,
+    PromptService,
+    PromptRepository
   ],
-  exports: [ConsumerService],
+  exports: [ConsumerService]
 })
 export class ConsumerModule {}

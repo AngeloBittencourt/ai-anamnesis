@@ -1,3 +1,5 @@
+import { PromptRepository } from './../prompts/prompt.repository'
+import { PromptService } from './../prompts/prompt.service'
 import { TutorsAiService } from './../tutors/tutors-ai.service'
 import { TutorsRepository } from './../tutors/tutors.repository'
 import { LanguageAiService } from './../languages/language-ai.service'
@@ -43,7 +45,9 @@ import { HttpModule } from '@nestjs/axios'
     LanguagesRepository,
     LanguageAiService,
     TutorsRepository,
-    TutorsAiService
+    TutorsAiService,
+    PromptService,
+    PromptRepository
   ]
 })
 export class CoursesModule {}
