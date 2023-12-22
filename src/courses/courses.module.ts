@@ -23,9 +23,10 @@ import { CoursesAiService } from './courses-ai.service'
 import { CoursesController } from './courses.controller'
 import { CoursesService } from './courses.service'
 import { AnamnesisRepository } from '../anamnesis/anamnesis.repository'
+import { HttpModule } from '@nestjs/axios'
 
 @Module({
-  imports: [PrismaModule, AiInterfaceModule, AnamnesisModule, LanguagesModule],
+  imports: [PrismaModule, AiInterfaceModule, AnamnesisModule, LanguagesModule, HttpModule],
   controllers: [CoursesController],
   providers: [
     CoursesService,

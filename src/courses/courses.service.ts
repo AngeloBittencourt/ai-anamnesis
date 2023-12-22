@@ -41,7 +41,9 @@ export class CoursesService {
           const newCourse = await this.coursesRepository.createCourse(
             anamnesisId,
             aiCourse,
-            anamnesis.tutorId
+            anamnesis.tutorId,
+            language.tld,
+            false
           )
 
           return newCourse
@@ -57,7 +59,9 @@ export class CoursesService {
         const newCourse = await this.coursesRepository.createCourse(
           anamnesisId,
           aiCourse,
-          anamnesis.tutorId
+          anamnesis.tutorId,
+          language.tld,
+          true
         )
 
         return newCourse

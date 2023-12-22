@@ -50,9 +50,9 @@ export class QuestionsRepository {
   getNewestsQuestions(anamnesisId: string, size: number): Promise<Question[]> {
     return this.prisma.question.findMany({
       orderBy: {
-        createdAt: 'asc'
+        createdAt: 'desc'
       },
-      skip: size,
+      take: size,
       where: {
         anamnesisId
       },
