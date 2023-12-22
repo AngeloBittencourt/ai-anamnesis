@@ -6,15 +6,20 @@ import { Injectable, HttpException, HttpStatus } from '@nestjs/common'
 @Injectable()
 export class PromptService {
   constructor(private readonly promptRepository: PromptRepository) {}
-  /**
-   * Separa o arquivo prompt a cada 10 linhas e envia para a IA traduzir
-   * O arquivo prompt/.prompt sempre deve ter o comentário //request para separar cada pedido até que o administrador seja feito
-   */
-  async loadingPromptServiceLanguage(getPromptDto: GetPromptDto): Promise<IPromptField> {
+
+  async loadingPromptServiceLanguage(
+    getPromptDto: GetPromptDto,
+    variables?: string
+  ): Promise<IPromptField> {
     const prompt: IPromptField = await this.promptRepository
       .getPromptsByRoutineAndMethod(getPromptDto)
       .then((promptData: IPromptFieldResponse) => {
+        //Setups
         let setupValue = ''
+        if (variables && variables !== '') {
+          setupValue += `${variables}\n`
+        }
+
         if (promptData.json && promptData.json !== '') {
           setupValue += `${promptData.json}\n`
         }
@@ -22,6 +27,7 @@ export class PromptService {
           setupValue += `${promptData.context}\n`
         }
 
+        //Requests
         let requestValue = ''
         if (promptData.request && promptData.request !== '') {
           requestValue += `${promptData.request}\n`
