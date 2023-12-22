@@ -1,27 +1,30 @@
+import { PromptService } from './../prompts/prompt.service'
+import { IPromptField } from './../prompts/interfaces/prompt.interface'
 import { Injectable } from '@nestjs/common'
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
+import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
 
 @Injectable()
 export class LanguageAiService {
-  constructor(private aiInterfaceService: AiInterfaceService) {}
+  constructor(
+    private aiInterfaceService: AiInterfaceService,
+    private readonly promptService: PromptService
+  ) {}
 
   async newField(language, field, content) {
-    const newFieldPrompt = {
-      setup: `
-        //variáveis
-        {{field}} = "${field}"
-        {{content}} = "${content}"
+    const variables = `
+      //variáveis
+      {{field}} = "${field}"
+      {{content}} = "${content}"`
 
-        //json
-        Retorne o código em formato JSON válido utilizando o seguinte exemplo:  {"key": "value"}
-      `,
-      request: `
-        //pedido
-        Traga a tradução dos campos na linguagem especificada
-        Não mude a mensagem, só melhore a gramática.
-        {{field}}= {{content}}
-      `
+    const data: GetPromptDto = {
+      routine: 'languages',
+      method: 'newField'
     }
+    const newFieldPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+      data,
+      variables
+    )
 
     const aiResponse = await this.aiInterfaceService.requestToAi(language, newFieldPrompt)
 
