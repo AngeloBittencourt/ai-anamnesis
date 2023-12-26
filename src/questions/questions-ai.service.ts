@@ -22,7 +22,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getFirstQuestion'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -69,7 +69,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getQuestions'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -110,7 +110,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertTopic'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -158,7 +158,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertAudience'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -207,7 +207,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertObjective'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -247,7 +247,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getStudentInfo'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -287,7 +287,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'investigationQuestion'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -327,7 +327,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertInvestigation'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -367,7 +367,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertInvestigationWishes'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -407,7 +407,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertInvestigationObjection'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -447,7 +447,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertInvestigationAvatar'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -487,7 +487,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertInvestigationTitle'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -527,7 +527,7 @@ export class QuestionsAiService {
       routine: 'questions',
       method: 'getExpertInvestigationPromise'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )

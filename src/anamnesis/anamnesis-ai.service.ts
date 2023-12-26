@@ -21,8 +21,10 @@ export class AnamnesisAiService {
       routine: 'anamnesis',
       method: 'validateProblem'
     }
-    const validationPromptObject: IPromptField =
-      await this.promptService.loadingPromptServiceLanguage(data, variables)
+    const validationPromptObject: IPromptField = await this.promptService.loadingPromptService(
+      data,
+      variables
+    )
 
     const aiResponse = await this.aiInterfaceService.requestToAi(language, validationPromptObject)
     return aiResponse.content
@@ -49,7 +51,7 @@ export class AnamnesisAiService {
       routine: 'anamnesis',
       method: 'anamnesisExplain'
     }
-    const welcomePrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const welcomePrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )

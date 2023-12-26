@@ -26,7 +26,7 @@ export class LanguagesService {
       routine: 'languages',
       method: 'setPromptServiceLanguage'
     }
-    return await this.promptService.loadingPromptServiceLanguage(data)
+    return await this.promptService.loadingPromptService(data)
   }
 
   /**
