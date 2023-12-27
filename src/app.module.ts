@@ -1,3 +1,4 @@
+import { FirestoreModule } from './firestore/firestore.module'
 import { PromptsModule } from './prompts/prompt.module'
 import { Module } from '@nestjs/common'
 import { AppController } from './app.controller'
@@ -12,13 +13,20 @@ import { ChoicesModule } from './choices/choices.module'
 import { TutorsModule } from './tutors/tutors.module'
 import { CoursesModule } from './courses/courses.module'
 import { ProducerModule } from './aws/producer.module'
-import { ConfigModule } from '@nestjs/config'
+import { ConfigModule, ConfigService } from '@nestjs/config'
 import { ConsumerModule } from './aws/consumer.module'
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true
+    }),
+    FirestoreModule.forRoot({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        keyFilename: configService.get('SA_KEY')
+      }),
+      inject: [ConfigService]
     }),
     HealthcheckModule,
     AnamnesisModule,

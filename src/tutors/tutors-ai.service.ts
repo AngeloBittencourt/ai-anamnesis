@@ -30,10 +30,7 @@ export class TutorsAiService {
       routine: 'tutors',
       method: 'createTutors'
     }
-    const tutorPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
-      data,
-      variables
-    )
+    const tutorPrompt: IPromptField = await this.promptService.loadingPromptService(data, variables)
 
     const aiResponse = await this.aiInterfaceService.requestToAi(language, tutorPrompt)
 
@@ -69,7 +66,7 @@ export class TutorsAiService {
       routine: 'tutors',
       method: 'createImage'
     }
-    const tutorImagePrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const tutorImagePrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -105,10 +102,7 @@ export class TutorsAiService {
       routine: 'tutors',
       method: 'explainMore'
     }
-    const tutorPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
-      data,
-      variables
-    )
+    const tutorPrompt: IPromptField = await this.promptService.loadingPromptService(data, variables)
 
     const aiResponse = await this.aiInterfaceService.requestToAi(language, tutorPrompt)
 

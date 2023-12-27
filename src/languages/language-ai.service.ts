@@ -21,7 +21,7 @@ export class LanguageAiService {
       routine: 'languages',
       method: 'newField'
     }
-    const newFieldPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const newFieldPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )

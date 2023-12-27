@@ -47,7 +47,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createTitle'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -95,7 +95,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createExpertTitle'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -130,7 +130,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createCategory'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -159,7 +159,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createModule'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -195,7 +195,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createPromise'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -232,7 +232,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createOtherData'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -275,7 +275,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createPreRequisites'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -334,10 +334,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createClasses'
     }
-    const prompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
-      data,
-      variables
-    )
+    const prompt: IPromptField = await this.promptService.loadingPromptService(data, variables)
 
     const questionPrompt: IPromptField = {
       setup: `${prompt.setup}
@@ -387,7 +384,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'aditionalClasses'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -420,7 +417,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createBonus'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )
@@ -460,7 +457,7 @@ export class CoursesAiService {
       routine: 'courses',
       method: 'createQuizz'
     }
-    const questionPrompt: IPromptField = await this.promptService.loadingPromptServiceLanguage(
+    const questionPrompt: IPromptField = await this.promptService.loadingPromptService(
       data,
       variables
     )

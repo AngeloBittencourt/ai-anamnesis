@@ -7,7 +7,7 @@ import { Injectable, HttpException, HttpStatus } from '@nestjs/common'
 export class PromptService {
   constructor(private readonly promptRepository: PromptRepository) {}
 
-  async loadingPromptServiceLanguage(
+  async loadingPromptService(
     getPromptDto: GetPromptDto,
     variables?: string
   ): Promise<IPromptField> {
