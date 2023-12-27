@@ -13,7 +13,7 @@ export class AiInterfaceService {
   /**
    * requestToAi
    */
-  async requestToAi(language, prompt): Promise<IAiRequestInterfaceResponse> {
+  async requestToAi(language, prompt) {
     const basePromptConfiguration = `
       {{lang}} = "${language || 'Português do Brasil'}"
       Ignore tudo o que a gente já falou antes.
@@ -50,12 +50,14 @@ export class AiInterfaceService {
     }
 
     try {
-      const response = await this.httpService.axiosRef.request(config)
-      return {
+      const response: IAiRequestInterfaceResponse = await this.httpService.axiosRef.request(config)
+      const resp = {
         content: this.validateResponse(
           this.parsePromptResponse(this.extractPromptResponse(response))
         )
       }
+      console.log(resp)
+      return resp
     } catch (error) {
       console.error(error.message)
       throw new BadRequestException(error.message)
@@ -65,7 +67,7 @@ export class AiInterfaceService {
   /**
    * requestToAiImage
    */
-  async requestToAiImage(prompt, size): Promise<IAiImageInterfaceResponse> {
+  async requestToAiImage(prompt, size) {
     const config: AxiosRequestConfig = {
       url: `${process.env.OPEN_AI_API_URL_IMAGE}`,
       method: 'POST',
@@ -84,7 +86,7 @@ export class AiInterfaceService {
     }
 
     try {
-      const responseImg = await this.httpService.axiosRef.request(config)
+      const responseImg: IAiImageInterfaceResponse = await this.httpService.axiosRef.request(config)
       return { content: this.validateImage(responseImg) }
     } catch (error) {
       console.error(error.message)
@@ -101,10 +103,8 @@ export class AiInterfaceService {
     if (parsedResponse.problem) {
       switch (parsedResponse.problem) {
         case 'illegal':
-          console.log(parsedResponse)
           throw new Error('Something illegal')
         case 'branch':
-          console.log(parsedResponse)
           throw new Error('Something envolving a brand')
         default:
           break
@@ -118,8 +118,6 @@ export class AiInterfaceService {
     try {
       return JSON.parse(content)
     } catch (error) {
-      console.log(content)
-      console.error(error)
       throw new Error(`OpenAI Client - AI did not repond in JSON format.`)
     }
   }
