@@ -1,3 +1,4 @@
+import { HttpModule } from '@nestjs/axios'
 import { PromptRepository } from './../prompts/prompt.repository'
 import { PromptService } from './../prompts/prompt.service'
 import { TutorsRepository } from './tutors.repository'
@@ -23,7 +24,14 @@ import { TutorsService } from './tutors.service'
 import { AnamnesisRepository } from '../anamnesis/anamnesis.repository'
 
 @Module({
-  imports: [PrismaModule, AiInterfaceModule, AnamnesisModule, LanguagesModule, QuestionsModule],
+  imports: [
+    PrismaModule,
+    AiInterfaceModule,
+    AnamnesisModule,
+    LanguagesModule,
+    QuestionsModule,
+    HttpModule
+  ],
   controllers: [TutorsController],
   providers: [
     TutorsService,

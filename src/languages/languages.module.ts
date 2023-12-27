@@ -1,3 +1,4 @@
+import { HttpModule } from '@nestjs/axios'
 import { PromptRepository } from './../prompts/prompt.repository'
 import { PromptService } from './../prompts/prompt.service'
 import { LanguagesRepository } from './language.repository'
@@ -9,7 +10,7 @@ import { LanguagesController } from './languages.controller'
 import { LanguagesService } from './languages.service'
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, HttpModule],
   providers: [
     LanguagesService,
     AiInterfaceService,

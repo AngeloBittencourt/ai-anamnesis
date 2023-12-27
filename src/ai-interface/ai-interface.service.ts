@@ -1,16 +1,13 @@
-import { Injectable } from '@nestjs/common'
-import axios from 'axios'
+import { HttpService } from '@nestjs/axios'
+import { BadRequestException, Injectable } from '@nestjs/common'
+import { catchError, firstValueFrom, map } from 'rxjs'
+import { AxiosError } from 'axios'
 
 @Injectable()
 export class AiInterfaceService {
-  async requestToAi(language, prompt) {
-    const config = {
-      url: process.env.OPEN_AI_API_URL,
-      model: process.env.OPEN_AI_API_MODEL,
-      organization: process.env.OPEN_AI_ORG_ID,
-      token: process.env.OPEN_AI_API_TOKEN,
-    }
+  constructor(private readonly httpService: HttpService) {}
 
+  async requestToAi(language, prompt): Promise<any> {
     const basePromptConfiguration = `
       {{lang}} = "${language || 'Português do Brasil'}"
       Ignore tudo o que a gente já falou antes.
@@ -19,80 +16,93 @@ export class AiInterfaceService {
       Nunca traga uma variável nas perguntas ou respostas, sempre o conteúdo das variáveis já interpretado.
       De sua resposta na melhor gramática em {{lang}}. Mas não traduza o nome das propriedades do JSON.
       `
-    // Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "problem": "illegal" }
-    // Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "problem": "brand" }
 
-    const requestObj = {
-      method: 'POST',
-      url: config.url,
+    const config = {
       headers: {
-        Authorization: `Bearer ${config.token}`,
+        Authorization: `Bearer ${process.env.OPEN_AI_API_TOKEN}`,
         'Content-Type': 'application/json',
-        'OpenAI-Organization': config.organization,
+        'OpenAI-Organization': `${process.env.OPEN_AI_ORG_ID}`
       },
+
       data: {
-        model: config.model,
+        model: `${process.env.OPEN_AI_API_MODEL}`,
         max_tokens: +process.env.OPEN_AI_API_MAX_TOKENS,
         n: 1,
         messages: [
           {
             role: 'user',
-            content: prompt.request,
+            content: prompt.request
           },
           {
             role: 'system',
-            content: basePromptConfiguration + (prompt.setup ? `\n${prompt.setup}` : ''),
-          },
+            content: basePromptConfiguration + (prompt.setup ? `\n${prompt.setup}` : '')
+          }
         ],
-        response_format: { type: 'json_object' },
-      },
+        response_format: { type: 'json_object' }
+      }
     }
 
-    const response = await axios(requestObj)
+    const response = await firstValueFrom(
+      this.httpService
+        .post(`${process.env.OPEN_AI_API_URL}`, config)
+        .pipe(
+          map(async (response) => {
+            return await response.data
+          })
+        )
+        .pipe(
+          catchError((error: AxiosError) => {
+            console.error(error)
+            throw new BadRequestException(error.message)
+          })
+        )
+    )
 
-    console.log(requestObj.data.messages)
-    console.log(response.data.choices)
+    console.log('requestToAi', response.data)
 
     return {
       content: this._validateResponse(
-        this._parsePromptResponse(this._extractPromptResponse(response)),
-      ),
+        this._parsePromptResponse(this._extractPromptResponse(response))
+      )
     }
   }
 
   async requestToAiImage(prompt, size) {
-    try {
-      const config = {
-        url: process.env.OPEN_AI_API_URL_IMAGE,
+    const config = {
+      headers: {
+        Authorization: `Bearer ${process.env.OPEN_AI_API_TOKEN}`,
+        'Content-Type': 'application/json',
+        'OpenAI-Organization': `${process.env.OPEN_AI_ORG_ID}`
+      },
+
+      data: {
         model: process.env.OPEN_AI_API_MODEL_IMAGE,
-        organization: process.env.OPEN_AI_ORG_ID,
-        token: process.env.OPEN_AI_API_TOKEN,
+        n: 1,
+        prompt: prompt.setup + prompt.request,
+        response_format: 'b64_json',
+        size: size
       }
-
-      const requestObj = {
-        method: 'POST',
-        url: config.url,
-        headers: {
-          Authorization: `Bearer ${config.token}`,
-          'Content-Type': 'application/json',
-          'OpenAI-Organization': config.organization,
-        },
-        data: {
-          model: config.model,
-          n: 1,
-          prompt: prompt.setup + prompt.request,
-          response_format: 'b64_json',
-          size: size,
-        },
-      }
-
-      const response = await axios(requestObj)
-      console.log(response.data)
-
-      return { content: this._validateImage(response.data) }
-    } catch (error) {
-      console.log(error)
     }
+
+    const response = await firstValueFrom(
+      this.httpService
+        .post(`${process.env.OPEN_AI_API_URL_IMAGE}`, config)
+        .pipe(
+          map(async (response) => {
+            return await response.data
+          })
+        )
+        .pipe(
+          catchError((error: AxiosError) => {
+            console.error(error)
+            throw new BadRequestException(error.message)
+          })
+        )
+    )
+
+    console.log('requestToAiImage', response.data)
+
+    return { content: this._validateImage(response.data) }
   }
 
   _validateImage(imageData) {
