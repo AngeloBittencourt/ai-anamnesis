@@ -1,7 +1,7 @@
 import {
   IAiRequestInterfaceResponse,
   IAiImageInterfaceResponse
-} from './interface/ai-interface.interface'
+} from './interfaces/ai-interface.interface'
 import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { AxiosRequestConfig } from 'axios'
