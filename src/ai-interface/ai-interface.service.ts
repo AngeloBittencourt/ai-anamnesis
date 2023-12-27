@@ -1,13 +1,19 @@
+import {
+  IAiRequestInterfaceResponse,
+  IAiImageInterfaceResponse
+} from './interface/ai-interface.interface'
 import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable } from '@nestjs/common'
-import { catchError, firstValueFrom, map } from 'rxjs'
-import { AxiosError } from 'axios'
+import { AxiosRequestConfig } from 'axios'
 
 @Injectable()
 export class AiInterfaceService {
   constructor(private readonly httpService: HttpService) {}
 
-  async requestToAi(language, prompt): Promise<any> {
+  /**
+   * requestToAi
+   */
+  async requestToAi(language, prompt): Promise<IAiRequestInterfaceResponse> {
     const basePromptConfiguration = `
       {{lang}} = "${language || 'Português do Brasil'}"
       Ignore tudo o que a gente já falou antes.
@@ -17,13 +23,14 @@ export class AiInterfaceService {
       De sua resposta na melhor gramática em {{lang}}. Mas não traduza o nome das propriedades do JSON.
       `
 
-    const config = {
+    const config: AxiosRequestConfig = {
+      url: `${process.env.OPEN_AI_API_URL}`,
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${process.env.OPEN_AI_API_TOKEN}`,
         'Content-Type': 'application/json',
         'OpenAI-Organization': `${process.env.OPEN_AI_ORG_ID}`
       },
-
       data: {
         model: `${process.env.OPEN_AI_API_MODEL}`,
         max_tokens: +process.env.OPEN_AI_API_MAX_TOKENS,
@@ -42,39 +49,31 @@ export class AiInterfaceService {
       }
     }
 
-    const response = await firstValueFrom(
-      this.httpService
-        .post(`${process.env.OPEN_AI_API_URL}`, config)
-        .pipe(
-          map(async (response) => {
-            return await response.data
-          })
+    try {
+      const response = await this.httpService.axiosRef.request(config)
+      return {
+        content: this.validateResponse(
+          this.parsePromptResponse(this.extractPromptResponse(response))
         )
-        .pipe(
-          catchError((error: AxiosError) => {
-            console.error(error)
-            throw new BadRequestException(error.message)
-          })
-        )
-    )
-
-    console.log('requestToAi', response.data)
-
-    return {
-      content: this._validateResponse(
-        this._parsePromptResponse(this._extractPromptResponse(response))
-      )
+      }
+    } catch (error) {
+      console.error(error.message)
+      throw new BadRequestException(error.message)
     }
   }
 
-  async requestToAiImage(prompt, size) {
-    const config = {
+  /**
+   * requestToAiImage
+   */
+  async requestToAiImage(prompt, size): Promise<IAiImageInterfaceResponse> {
+    const config: AxiosRequestConfig = {
+      url: `${process.env.OPEN_AI_API_URL_IMAGE}`,
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${process.env.OPEN_AI_API_TOKEN}`,
         'Content-Type': 'application/json',
         'OpenAI-Organization': `${process.env.OPEN_AI_ORG_ID}`
       },
-
       data: {
         model: process.env.OPEN_AI_API_MODEL_IMAGE,
         n: 1,
@@ -84,34 +83,21 @@ export class AiInterfaceService {
       }
     }
 
-    const response = await firstValueFrom(
-      this.httpService
-        .post(`${process.env.OPEN_AI_API_URL_IMAGE}`, config)
-        .pipe(
-          map(async (response) => {
-            return await response.data
-          })
-        )
-        .pipe(
-          catchError((error: AxiosError) => {
-            console.error(error)
-            throw new BadRequestException(error.message)
-          })
-        )
-    )
-
-    console.log('requestToAiImage', response.data)
-
-    return { content: this._validateImage(response.data) }
+    try {
+      const responseImg = await this.httpService.axiosRef.request(config)
+      return { content: this.validateImage(responseImg) }
+    } catch (error) {
+      console.error(error.message)
+      throw new BadRequestException(error.message)
+    }
   }
 
-  _validateImage(imageData) {
+  private validateImage(imageData) {
     const valid = imageData.data[0]
-    // return valid.url;
     return valid.b64_json
   }
 
-  _validateResponse(parsedResponse) {
+  private validateResponse(parsedResponse) {
     if (parsedResponse.problem) {
       switch (parsedResponse.problem) {
         case 'illegal':
@@ -128,7 +114,7 @@ export class AiInterfaceService {
     return parsedResponse
   }
 
-  _parsePromptResponse(content) {
+  private parsePromptResponse(content) {
     try {
       return JSON.parse(content)
     } catch (error) {
@@ -138,27 +124,27 @@ export class AiInterfaceService {
     }
   }
 
-  _extractPromptResponse(response) {
-    const assistantChoices = this._getChoices(response)
+  private extractPromptResponse(response) {
+    const assistantChoices = this.getChoices(response)
     if (assistantChoices.length === 0) {
       throw new Error(`OpenAI Client - No answer returned.`)
     }
 
-    return this._getContent(assistantChoices)
+    return this.getContent(assistantChoices)
   }
 
-  _checkChoices(response) {
+  private checkChoices(response) {
     return response.data && response.data.choices
   }
 
-  _getChoices(response) {
+  private getChoices(response) {
     // Pensar no `finish_reason: length`
-    return this._checkChoices(response)
+    return this.checkChoices(response)
       ? response.data.choices.filter((choice) => choice.message.role === 'assistant')
       : []
   }
 
-  _getContent(choices) {
+  private getContent(choices) {
     return choices.map((choice) => choice.message.content).join(`\n`)
   }
 }
