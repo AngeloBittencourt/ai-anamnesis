@@ -1,12 +1,12 @@
+import { IAnamnesisResponse } from './interfaces/anamnesis.interface'
 import { Injectable } from '@nestjs/common'
-import { Anamnesis } from '@prisma/client'
 import { LanguagesRepository } from './../languages/language.repository'
 import { QuestionsRepository } from './../questions/questions.repository'
 import { AnamnesisAiService } from './anamnesis-ai.service'
 import { AnamnesisRepository } from './anamnesis.repository'
 import {
   CreateAnamnesisWithLanguageDto,
-  CreateAnamnesisWithTokenDto,
+  CreateAnamnesisWithTokenDto
 } from './dto/create-anamnesis-with-language.dto'
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto'
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
@@ -17,33 +17,33 @@ export class AnamnesisService {
     private readonly languagesRepository: LanguagesRepository,
     private readonly anamnesisAiService: AnamnesisAiService,
     private readonly anamnesisRepository: AnamnesisRepository,
-    private readonly questionsRepository: QuestionsRepository,
+    private readonly questionsRepository: QuestionsRepository
   ) {}
 
-  async createService(createAnamnesisDto: CreateAnamnesisDto): Promise<Anamnesis> {
+  async createService(createAnamnesisDto: CreateAnamnesisDto): Promise<IAnamnesisResponse> {
     try {
       const language = await this.languagesRepository.getLanguageByShortCode(
-        createAnamnesisDto.language || 'pt-BR',
+        createAnamnesisDto.language || 'pt-BR'
       )
       if (createAnamnesisDto.tokenId) {
         const anamnesis = await this.anamnesisRepository.findAnamnesisByTokenAndProblem(
           createAnamnesisDto.tokenId,
-          createAnamnesisDto.problem,
+          createAnamnesisDto.problem
         )
         if (anamnesis) {
           return anamnesis
         } else {
           const aiResponse = await this.anamnesisAiService.validateProblem(
             language.languageDescription,
-            createAnamnesisDto.problem,
+            createAnamnesisDto.problem
           )
           const result = await this.anamnesisRepository.create(
             new CreateAnamnesisWithTokenDto(
               createAnamnesisDto.problem,
               language.id,
-              createAnamnesisDto.tokenId,
+              createAnamnesisDto.tokenId
             ),
-            aiResponse,
+            aiResponse
           )
 
           return result
@@ -52,12 +52,12 @@ export class AnamnesisService {
 
       const aiResponse = await this.anamnesisAiService.validateProblem(
         language.languageDescription,
-        createAnamnesisDto.problem,
+        createAnamnesisDto.problem
       )
 
       const result = await this.anamnesisRepository.create(
         new CreateAnamnesisWithLanguageDto(createAnamnesisDto.problem, language.id),
-        aiResponse,
+        aiResponse
       )
 
       return result
@@ -78,7 +78,7 @@ export class AnamnesisService {
       const aiExplain = await this.anamnesisAiService.anamnesisExplain(
         anamnesis,
         language.languageDescription,
-        questions,
+        questions
       )
 
       await this.anamnesisRepository.update(anamnesisId, aiExplain)
