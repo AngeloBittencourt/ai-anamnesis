@@ -63,7 +63,7 @@ export class AnamnesisService {
       return result
     } catch (error) {
       console.error(error)
-      return error.message
+      throw new Error(error.message)
     }
   }
 
@@ -84,7 +84,7 @@ export class AnamnesisService {
       await this.anamnesisRepository.update(anamnesisId, aiExplain)
       return aiExplain
     } catch (error) {
-      return error.message
+      throw new Error(error.message)
     }
   }
 
@@ -92,7 +92,7 @@ export class AnamnesisService {
     try {
       return this.anamnesisRepository.update(id, updateAnamnesisDto)
     } catch (error) {
-      return error.message
+      throw new Error(error.message)
     }
   }
 }

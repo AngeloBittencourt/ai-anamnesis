@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { Tutor } from '@prisma/client'
+import { Prisma, Tutor } from '@prisma/client'
 import { PrismaService } from 'src/database/prisma.service'
 import { CreateAiTutorDto, TutorExpertDto } from './dto/create-tutor.dto'
 import { UpdateTutorDto } from './dto/update-tutor.dto'
@@ -9,30 +9,61 @@ export class TutorsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async createMany(createTutorDtos: CreateAiTutorDto[]): Promise<void> {
-    await this.prisma.tutor.createMany({
-      data: createTutorDtos
-    })
+    await this.prisma.tutor
+      .createMany({
+        data: createTutorDtos
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async createUnique(createTutorDto: TutorExpertDto): Promise<TutorExpertDto> {
-    return await this.prisma.tutor.create({
-      data: createTutorDto
-    })
+    return await this.prisma.tutor
+      .create({
+        data: createTutorDto
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async findAll(anamnesisId: string): Promise<Tutor[]> {
-    return await this.prisma.tutor.findMany({
-      where: {
-        anamnesisId
-      }
-    })
+    return await this.prisma.tutor
+      .findMany({
+        where: {
+          anamnesisId
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async findOne(id: string): Promise<Tutor> {
-    return await this.prisma.tutor.findUnique({ where: { id } })
+    return await this.prisma.tutor.findUnique({ where: { id } }).catch((e) => {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        console.error(e.code)
+      }
+      throw e
+    })
   }
 
   async updateone(id: string, data: UpdateTutorDto): Promise<Tutor> {
-    return await this.prisma.tutor.update({ where: { id }, data })
+    return await this.prisma.tutor.update({ where: { id }, data }).catch((e) => {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        console.error(e.code)
+      }
+      throw e
+    })
   }
 }

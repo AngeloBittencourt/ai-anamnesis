@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { Choice, Question } from '@prisma/client'
+import { Choice, Prisma, Question } from '@prisma/client'
 import { PrismaService } from 'src/database/prisma.service'
 import { CreateQuestionDto } from './dto/create-question.dto'
 import { UpdateQuestionDto } from './dto/update-question.dto'
@@ -12,100 +12,156 @@ interface CustomQuestions extends Question {
 export class QuestionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getQuestionsCountByAnamnesisId(anamnesisId: string) {
-    return await this.prisma.question.count({
-      where: {
-        anamnesisId
-      }
-    })
+  async getQuestionsCountByAnamnesisId(anamnesisId: string): Promise<number> {
+    return await this.prisma.question
+      .count({
+        where: {
+          anamnesisId
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async getQuestionsByAnamnesisId(anamnesisId: string, size: number): Promise<CustomQuestions[]> {
-    return await this.prisma.question.findMany({
-      orderBy: {
-        createdAt: 'asc'
-      },
-      take: size,
-      skip: 0,
-      where: {
-        anamnesisId
-      },
-      include: {
-        choices: true
-      }
-    })
+    return await this.prisma.question
+      .findMany({
+        orderBy: {
+          createdAt: 'asc'
+        },
+        take: size,
+        skip: 0,
+        where: {
+          anamnesisId
+        },
+        include: {
+          choices: true
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async getQuestionById(id: string): Promise<CustomQuestions> {
-    return await this.prisma.question.findUnique({
-      where: {
-        id: id
-      },
-      include: {
-        choices: true
-      }
-    })
+    return await this.prisma.question
+      .findUnique({
+        where: {
+          id: id
+        },
+        include: {
+          choices: true
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async getNewestsQuestions(anamnesisId: string, size: number): Promise<CustomQuestions[]> {
-    return await this.prisma.question.findMany({
-      orderBy: {
-        createdAt: 'desc'
-      },
-      take: size,
-      where: {
-        anamnesisId
-      },
-      include: {
-        choices: true
-      }
-    })
+    return await this.prisma.question
+      .findMany({
+        orderBy: {
+          createdAt: 'desc'
+        },
+        take: size,
+        where: {
+          anamnesisId
+        },
+        include: {
+          choices: true
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async getAnsweredQuestions(anamnesisId: string): Promise<Question[]> {
-    return await this.prisma.question.findMany({
-      where: {
-        anamnesisId,
-        answered: true,
-        skipped: false
-      },
-      include: {
-        choices: {
-          where: {
-            chosen: true
+    return await this.prisma.question
+      .findMany({
+        where: {
+          anamnesisId,
+          answered: true,
+          skipped: false
+        },
+        include: {
+          choices: {
+            where: {
+              chosen: true
+            }
           }
         }
-      }
-    })
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async create(createQuestionDto: CreateQuestionDto): Promise<Question> {
-    return await this.prisma.question.create({
-      data: {
-        ...createQuestionDto
-      }
-    })
+    return await this.prisma.question
+      .create({
+        data: {
+          ...createQuestionDto
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async update(id: string, updateQuestionDto: UpdateQuestionDto): Promise<Question> {
-    return await this.prisma.question.update({
-      where: {
-        id
-      },
-      data: {
-        ...updateQuestionDto
-      }
-    })
+    return await this.prisma.question
+      .update({
+        where: {
+          id
+        },
+        data: {
+          ...updateQuestionDto
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
-  async markAsAnswered(id: string) {
-    return await this.prisma.question.update({
-      where: {
-        id
-      },
-      data: {
-        answered: true
-      }
-    })
+  async markAsAnswered(id: string): Promise<Question> {
+    return await this.prisma.question
+      .update({
+        where: {
+          id
+        },
+        data: {
+          answered: true
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 }

@@ -2,6 +2,7 @@ import { Body, Controller, Param, Post } from '@nestjs/common'
 import { ApiOperation, ApiTags } from '@nestjs/swagger'
 import { ChoicesService } from './choices.service'
 import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto'
+import { Choice } from '@prisma/client'
 
 @ApiTags('Choices')
 @Controller('anamnesis/:anamnesisId/questions/:questionId')
@@ -13,7 +14,7 @@ export class ChoicesController {
   async answerMany(
     @Param('anamnesisId') anamnesisId: string,
     @Param('questionId') questionId: string,
-    @Body('choices') choiceIds: string[],
+    @Body('choices') choiceIds: string[]
   ) {
     return await this.choicesService.answerManyService(anamnesisId, questionId, choiceIds)
   }
@@ -23,12 +24,12 @@ export class ChoicesController {
   async createCustomChoice(
     @Param('anamnesisId') anamnesisId: string,
     @Param('questionId') questionId: string,
-    @Body() createCustomChoiceDto: CreateCustomChoiceDto,
-  ) {
+    @Body() createCustomChoiceDto: CreateCustomChoiceDto
+  ): Promise<Choice> {
     return await this.choicesService.createCustomChoiceService(
       anamnesisId,
       questionId,
-      createCustomChoiceDto,
+      createCustomChoiceDto
     )
   }
 }

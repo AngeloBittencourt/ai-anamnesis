@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common'
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common'
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { Choice, Question } from '@prisma/client'
 import { UpdateQuestionDto } from './dto/update-question.dto'
 import { QuestionsService } from './questions.service'
-import { Choice, Question } from '@prisma/client'
 
 interface CustomQuestions extends Question {
   choices: Choice[]

@@ -19,102 +19,109 @@ export class TutorsService {
   ) {}
 
   async getAiTutorsService(anamnesisId: string): Promise<Tutor[]> {
-    const tutors = await this.tutorsRepository.findAll(anamnesisId)
+    try {
+      const tutors = await this.tutorsRepository.findAll(anamnesisId)
 
-    if (tutors.length > 0) {
-      return tutors
-    }
-
-    const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
-
-    const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
-      anamnesis.problem,
-      anamnesis.purpose,
-      anamnesis.country
-    )
-    if (sameProblem) {
-      const sameTutors = await this.tutorsRepository.findAll(sameProblem.id)
-      if (sameTutors.length > 0) {
-        await this.tutorsRepository.createMany(sameTutors)
-
-        return await this.tutorsRepository.findAll(anamnesisId)
+      if (tutors.length > 0) {
+        return tutors
       }
-    }
-    const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
-    const questions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
-    const aiTutors = await this.tutorsAiService.createTutors(
-      anamnesis,
-      language.languageDescription,
-      questions
-    )
 
-    const createTutorDtos = await Promise.all(
-      aiTutors.map(async (aiTutor: TutorAiDto) => {
-        console.log(aiTutor)
-        let imageUrl: string
-        if (aiTutor.genderAbbreviation === 'F') {
-          if (aiTutor.age < 30) {
-            imageUrl = `w-${aiTutor.seq}-20.jpg`
-          } else if (aiTutor.age >= 30 && aiTutor.age < 40) {
-            imageUrl = `w-${aiTutor.seq}-30.jpg`
-          } else if (aiTutor.age >= 40 && aiTutor.age < 50) {
-            imageUrl = `w-${aiTutor.seq}-40.jpg`
-          } else if (aiTutor.age >= 50 && aiTutor.age < 60) {
-            imageUrl = `w-${aiTutor.seq}-50.jpg`
-          } else if (aiTutor.age >= 60) {
-            imageUrl = `w-${aiTutor.seq}-60.jpg`
-          }
-        } else if (aiTutor.genderAbbreviation === 'M') {
-          if (aiTutor.age < 30) {
-            imageUrl = `m-${aiTutor.seq}-20.jpg`
-          } else if (aiTutor.age >= 30 && aiTutor.age < 40) {
-            imageUrl = `m-${aiTutor.seq}-30.jpg`
-          } else if (aiTutor.age >= 40 && aiTutor.age < 50) {
-            imageUrl = `m-${aiTutor.seq}-40.jpg`
-          } else if (aiTutor.age >= 50 && aiTutor.age < 60) {
-            imageUrl = `m-${aiTutor.seq}-50.jpg`
-          } else if (aiTutor.age >= 60) {
-            imageUrl = `m-${aiTutor.seq}-60.jpg`
-          }
+      const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
+
+      const sameProblem = await this.anamnesisRepository.findAnamnesisByProblem(
+        anamnesis.problem,
+        anamnesis.purpose,
+        anamnesis.country
+      )
+      if (sameProblem) {
+        const sameTutors = await this.tutorsRepository.findAll(sameProblem.id)
+        if (sameTutors.length > 0) {
+          await this.tutorsRepository.createMany(sameTutors)
+
+          return await this.tutorsRepository.findAll(anamnesisId)
         }
-        const stringKeywords = aiTutor.keywords.join(', ')
-        const tutor = new CreateAiTutorDto(
-          anamnesisId,
-          aiTutor.name,
-          aiTutor.gender,
-          aiTutor.age,
-          aiTutor.profession,
-          aiTutor.description,
-          stringKeywords,
-          `${process.env.AWS_IMAGE_URL}/${imageUrl}`
-        )
+      }
+      const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
+      const questions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
+      const aiTutors = await this.tutorsAiService.createTutors(
+        anamnesis,
+        language.languageDescription,
+        questions
+      )
 
-        return tutor
-      })
-    )
+      const createTutorDtos = await Promise.all(
+        aiTutors.map(async (aiTutor: TutorAiDto) => {
+          let imageUrl: string
+          if (aiTutor.genderAbbreviation === 'F') {
+            if (aiTutor.age < 30) {
+              imageUrl = `w-${aiTutor.seq}-20.jpg`
+            } else if (aiTutor.age >= 30 && aiTutor.age < 40) {
+              imageUrl = `w-${aiTutor.seq}-30.jpg`
+            } else if (aiTutor.age >= 40 && aiTutor.age < 50) {
+              imageUrl = `w-${aiTutor.seq}-40.jpg`
+            } else if (aiTutor.age >= 50 && aiTutor.age < 60) {
+              imageUrl = `w-${aiTutor.seq}-50.jpg`
+            } else if (aiTutor.age >= 60) {
+              imageUrl = `w-${aiTutor.seq}-60.jpg`
+            }
+          } else if (aiTutor.genderAbbreviation === 'M') {
+            if (aiTutor.age < 30) {
+              imageUrl = `m-${aiTutor.seq}-20.jpg`
+            } else if (aiTutor.age >= 30 && aiTutor.age < 40) {
+              imageUrl = `m-${aiTutor.seq}-30.jpg`
+            } else if (aiTutor.age >= 40 && aiTutor.age < 50) {
+              imageUrl = `m-${aiTutor.seq}-40.jpg`
+            } else if (aiTutor.age >= 50 && aiTutor.age < 60) {
+              imageUrl = `m-${aiTutor.seq}-50.jpg`
+            } else if (aiTutor.age >= 60) {
+              imageUrl = `m-${aiTutor.seq}-60.jpg`
+            }
+          }
+          const stringKeywords = aiTutor.keywords.join(', ')
+          const tutor = new CreateAiTutorDto(
+            anamnesisId,
+            aiTutor.name,
+            aiTutor.gender,
+            aiTutor.age,
+            aiTutor.profession,
+            aiTutor.description,
+            stringKeywords,
+            `${process.env.AWS_IMAGE_URL}/${imageUrl}`
+          )
 
-    await this.tutorsRepository.createMany(createTutorDtos)
+          return tutor
+        })
+      )
 
-    return await this.tutorsRepository.findAll(anamnesisId)
+      await this.tutorsRepository.createMany(createTutorDtos)
+
+      return await this.tutorsRepository.findAll(anamnesisId)
+    } catch (error) {
+      throw new Error(error.message)
+    }
   }
 
   async introduceQuestionService(anamnesisId: string): Promise<{ [key: string]: string }> {
-    const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
-    const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
-    const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
-    if (tutor.explainMore) {
-      return { explainMore: tutor.explainMore }
-    }
-    const questions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
+    try {
+      const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
+      const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
+      const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
+      if (tutor.explainMore) {
+        return { explainMore: tutor.explainMore }
+      }
+      const questions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
 
-    const explainMore = await this.tutorsAiService.explainMore(
-      language.languageDescription,
-      anamnesis.problem,
-      tutor,
-      questions
-    )
-    await this.tutorsRepository.updateone(tutor.id, explainMore)
-    return explainMore
+      const explainMore = await this.tutorsAiService.explainMore(
+        language.languageDescription,
+        anamnesis.problem,
+        tutor,
+        questions
+      )
+      await this.tutorsRepository.updateone(tutor.id, explainMore)
+      return explainMore
+    } catch (error) {
+      throw new Error(error.message)
+    }
   }
 
   async createTutorService(
@@ -127,12 +134,15 @@ export class TutorsService {
         ...createTutorDto
       })
     } catch (error) {
-      console.error(error)
-      return error
+      throw new Error(error.message)
     }
   }
 
   async findOneService(id: string): Promise<Tutor> {
-    return await this.tutorsRepository.findOne(id)
+    try {
+      return await this.tutorsRepository.findOne(id)
+    } catch (error) {
+      throw new Error(error.message)
+    }
   }
 }
