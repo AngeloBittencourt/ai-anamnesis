@@ -10,6 +10,7 @@ import { Injectable } from '@nestjs/common'
 import { bucketDelete, bucketRead, bucketUpload } from 'src/aws/bucket'
 
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
+import { UserLocation } from './interfaces/Language.interface'
 
 @Injectable()
 export class LanguagesService {
@@ -110,7 +111,7 @@ export class LanguagesService {
     }
   }
 
-  async getAllLanguagesService() {
+  async getAllLanguagesService(): Promise<Language[]> {
     const languages = await this.languagesRepository.getAllLanguages()
     return languages
   }
@@ -125,7 +126,7 @@ export class LanguagesService {
     return JSON.parse(file)
   }
 
-  async locateCountryService(countryCode: string, headers: string) {
+  async locateCountryService(countryCode: string, headers: string): Promise<UserLocation> {
     try {
       const language = headers['accept-language']
         ? headers['accept-language'].split(',')[0]

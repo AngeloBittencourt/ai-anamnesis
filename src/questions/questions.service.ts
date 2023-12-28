@@ -373,7 +373,7 @@ export class QuestionsService {
     }
   }
 
-  async updateService(questionId: string, updateQuestionDto: UpdateQuestionDto) {
+  async updateService(questionId: string, updateQuestionDto: UpdateQuestionDto): Promise<void> {
     await this.questionsRepository.update(questionId, updateQuestionDto)
   }
 
