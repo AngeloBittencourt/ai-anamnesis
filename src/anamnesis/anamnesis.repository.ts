@@ -1,4 +1,4 @@
-import { Anamnesis } from '@prisma/client'
+import { Anamnesis, Prisma } from '@prisma/client'
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from 'src/database/prisma.service'
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
@@ -9,64 +9,106 @@ export class AnamnesisRepository {
   constructor(private prisma: PrismaService) {}
 
   async findOne(anamnesisId: string): Promise<Anamnesis> {
-    return await this.prisma.anamnesis.findUnique({
-      where: { id: anamnesisId },
-    })
+    return await this.prisma.anamnesis
+      .findUnique({
+        where: { id: anamnesisId }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async findAnamnesisByTokenAndProblem(token: string, problem: string) {
-    return await this.prisma.anamnesis.findFirst({
-      where: {
-        tokenId: token,
-        problem: problem,
-      },
-    })
+    return await this.prisma.anamnesis
+      .findFirst({
+        where: {
+          tokenId: token,
+          problem: problem
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async findAnamnesisByProblem(
     problem: string,
     purpose: string,
-    country: string,
+    country: string
   ): Promise<Anamnesis> {
-    return await this.prisma.anamnesis.findFirst({
-      where: {
-        problem,
-        purpose,
-        country,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-      skip: 1,
-    })
+    return await this.prisma.anamnesis
+      .findFirst({
+        where: {
+          problem,
+          purpose,
+          country
+        },
+        orderBy: {
+          createdAt: 'desc'
+        },
+        skip: 1
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async create(createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto, aiResponse) {
     if (aiResponse.block !== 'ok') {
-      return await this.prisma.anamnesis.create({
-        data: {
-          ...createAnamnesisWithLanguageDto,
-          status: 'BLOCKED',
-          whyBlock: aiResponse.why,
-        },
-      })
+      return await this.prisma.anamnesis
+        .create({
+          data: {
+            ...createAnamnesisWithLanguageDto,
+            status: 'BLOCKED',
+            whyBlock: aiResponse.why
+          }
+        })
+        .catch((e) => {
+          if (e instanceof Prisma.PrismaClientKnownRequestError) {
+            console.error(e.code)
+          }
+          throw e
+        })
     }
 
-    return this.prisma.anamnesis.create({
-      data: {
-        ...createAnamnesisWithLanguageDto,
-      },
-    })
+    return this.prisma.anamnesis
+      .create({
+        data: {
+          ...createAnamnesisWithLanguageDto
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   update(id: string, updateAnamnesisDto: UpdateAnamnesisDto) {
-    return this.prisma.anamnesis.update({
-      where: {
-        id,
-      },
-      data: {
-        ...updateAnamnesisDto,
-      },
-    })
+    return this.prisma.anamnesis
+      .update({
+        where: {
+          id
+        },
+        data: {
+          ...updateAnamnesisDto
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 }
