@@ -1,13 +1,12 @@
+import { Injectable } from '@nestjs/common'
+import { Tutor } from '@prisma/client'
+import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
+import { LanguagesRepository } from './../languages/language.repository'
+import { QuestionsRepository } from './../questions/questions.repository'
 import { CreateAiTutorDto, TutorExpertDto } from './dto/create-tutor.dto'
 import { TutorAiDto } from './dto/tutor-ai.dto'
-import { Tutor } from '@prisma/client'
-import { TutorsRepository } from './tutors.repository'
-import { QuestionsRepository } from './../questions/questions.repository'
-import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
 import { TutorsAiService } from './tutors-ai.service'
-import { LanguagesRepository } from './../languages/language.repository'
-import { Inject, Injectable } from '@nestjs/common'
-import { env } from 'process'
+import { TutorsRepository } from './tutors.repository'
 
 @Injectable()
 export class TutorsService {
@@ -38,7 +37,7 @@ export class TutorsService {
       if (sameTutors.length > 0) {
         await this.tutorsRepository.createMany(sameTutors)
 
-        return this.tutorsRepository.findAll(anamnesisId)
+        return await this.tutorsRepository.findAll(anamnesisId)
       }
     }
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
@@ -96,10 +95,10 @@ export class TutorsService {
 
     await this.tutorsRepository.createMany(createTutorDtos)
 
-    return this.tutorsRepository.findAll(anamnesisId)
+    return await this.tutorsRepository.findAll(anamnesisId)
   }
 
-  async introduceQuestionService(anamnesisId: string) {
+  async introduceQuestionService(anamnesisId: string): Promise<{ [key: string]: string }> {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
     const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)

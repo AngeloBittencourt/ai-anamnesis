@@ -21,7 +21,7 @@ export class AnamnesisRepository {
       })
   }
 
-  async findAnamnesisByTokenAndProblem(token: string, problem: string) {
+  async findAnamnesisByTokenAndProblem(token: string, problem: string): Promise<Anamnesis> {
     return await this.prisma.anamnesis
       .findFirst({
         where: {
@@ -62,7 +62,10 @@ export class AnamnesisRepository {
       })
   }
 
-  async create(createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto, aiResponse) {
+  async create(
+    createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto,
+    aiResponse
+  ): Promise<Anamnesis> {
     if (aiResponse.block !== 'ok') {
       return await this.prisma.anamnesis
         .create({
@@ -80,7 +83,7 @@ export class AnamnesisRepository {
         })
     }
 
-    return this.prisma.anamnesis
+    return await this.prisma.anamnesis
       .create({
         data: {
           ...createAnamnesisWithLanguageDto
@@ -94,8 +97,8 @@ export class AnamnesisRepository {
       })
   }
 
-  update(id: string, updateAnamnesisDto: UpdateAnamnesisDto) {
-    return this.prisma.anamnesis
+  async update(id: string, updateAnamnesisDto: UpdateAnamnesisDto): Promise<Anamnesis> {
+    return await this.prisma.anamnesis
       .update({
         where: {
           id

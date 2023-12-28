@@ -8,23 +8,23 @@ import { UpdateTutorDto } from './dto/update-tutor.dto'
 export class TutorsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createMany(createTutorDtos: CreateAiTutorDto[]) {
+  async createMany(createTutorDtos: CreateAiTutorDto[]): Promise<void> {
     await this.prisma.tutor.createMany({
-      data: createTutorDtos,
+      data: createTutorDtos
     })
   }
 
   async createUnique(createTutorDto: TutorExpertDto): Promise<TutorExpertDto> {
     return await this.prisma.tutor.create({
-      data: createTutorDto,
+      data: createTutorDto
     })
   }
 
   findAll(anamnesisId: string): Promise<Tutor[]> {
     return this.prisma.tutor.findMany({
       where: {
-        anamnesisId,
-      },
+        anamnesisId
+      }
     })
   }
 
