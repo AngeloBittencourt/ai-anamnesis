@@ -26,7 +26,7 @@ export class QuestionsService {
     private readonly tutorsRepository: TutorsRepository
   ) {}
 
-  async findAllService(anamnesisId: string): Promise<CustomQuestions[] | any> {
+  async findAllService(anamnesisId: string): Promise<CustomQuestions[]> {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
     console.log(anamnesis)
     switch (anamnesis.purpose) {
@@ -373,15 +373,11 @@ export class QuestionsService {
     }
   }
 
-  async updateService(
-    anamnesisId: string,
-    questionId: string,
-    updateQuestionDto: UpdateQuestionDto
-  ) {
+  async updateService(questionId: string, updateQuestionDto: UpdateQuestionDto) {
     await this.questionsRepository.update(questionId, updateQuestionDto)
   }
 
-  async moreQuestionsService(anamnesisId: string) {
+  async moreQuestionsService(anamnesisId: string): Promise<CustomQuestions[]> {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
     const questionsCount = await this.questionsRepository.getQuestionsCountByAnamnesisId(

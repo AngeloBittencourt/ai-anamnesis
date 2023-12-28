@@ -20,16 +20,16 @@ export class TutorsRepository {
     })
   }
 
-  findAll(anamnesisId: string): Promise<Tutor[]> {
-    return this.prisma.tutor.findMany({
+  async findAll(anamnesisId: string): Promise<Tutor[]> {
+    return await this.prisma.tutor.findMany({
       where: {
         anamnesisId
       }
     })
   }
 
-  findOne(id: string): Promise<Tutor> {
-    return this.prisma.tutor.findUnique({ where: { id } })
+  async findOne(id: string): Promise<Tutor> {
+    return await this.prisma.tutor.findUnique({ where: { id } })
   }
 
   async updateone(id: string, data: UpdateTutorDto): Promise<Tutor> {

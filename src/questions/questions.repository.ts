@@ -12,16 +12,16 @@ interface CustomQuestions extends Question {
 export class QuestionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  getQuestionsCountByAnamnesisId(anamnesisId: string) {
-    return this.prisma.question.count({
+  async getQuestionsCountByAnamnesisId(anamnesisId: string) {
+    return await this.prisma.question.count({
       where: {
         anamnesisId
       }
     })
   }
 
-  getQuestionsByAnamnesisId(anamnesisId: string, size: number): Promise<CustomQuestions[]> {
-    return this.prisma.question.findMany({
+  async getQuestionsByAnamnesisId(anamnesisId: string, size: number): Promise<CustomQuestions[]> {
+    return await this.prisma.question.findMany({
       orderBy: {
         createdAt: 'asc'
       },
@@ -36,8 +36,8 @@ export class QuestionsRepository {
     })
   }
 
-  getQuestionById(id: string) {
-    return this.prisma.question.findUnique({
+  async getQuestionById(id: string): Promise<CustomQuestions> {
+    return await this.prisma.question.findUnique({
       where: {
         id: id
       },
@@ -47,8 +47,8 @@ export class QuestionsRepository {
     })
   }
 
-  getNewestsQuestions(anamnesisId: string, size: number): Promise<Question[]> {
-    return this.prisma.question.findMany({
+  async getNewestsQuestions(anamnesisId: string, size: number): Promise<CustomQuestions[]> {
+    return await this.prisma.question.findMany({
       orderBy: {
         createdAt: 'desc'
       },
@@ -62,8 +62,8 @@ export class QuestionsRepository {
     })
   }
 
-  getAnsweredQuestions(anamnesisId: string): Promise<Question[]> {
-    return this.prisma.question.findMany({
+  async getAnsweredQuestions(anamnesisId: string): Promise<Question[]> {
+    return await this.prisma.question.findMany({
       where: {
         anamnesisId,
         answered: true,
@@ -79,16 +79,16 @@ export class QuestionsRepository {
     })
   }
 
-  create(createQuestionDto: CreateQuestionDto) {
-    return this.prisma.question.create({
+  async create(createQuestionDto: CreateQuestionDto): Promise<Question> {
+    return await this.prisma.question.create({
       data: {
         ...createQuestionDto
       }
     })
   }
 
-  update(id: string, updateQuestionDto: UpdateQuestionDto) {
-    return this.prisma.question.update({
+  async update(id: string, updateQuestionDto: UpdateQuestionDto): Promise<Question> {
+    return await this.prisma.question.update({
       where: {
         id
       },
@@ -98,8 +98,8 @@ export class QuestionsRepository {
     })
   }
 
-  markAsAnswered(id: string) {
-    return this.prisma.question.update({
+  async markAsAnswered(id: string) {
+    return await this.prisma.question.update({
       where: {
         id
       },
