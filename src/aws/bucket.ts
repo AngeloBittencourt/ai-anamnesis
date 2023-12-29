@@ -108,7 +108,7 @@ export const bucketDelete = async (fileName: string, bucket: string) => {
     const s3 = new AWS.S3()
     try {
       const deletePromise = s3.deleteObject(payload).promise()
-      const data = await deletePromise
+      await deletePromise
     } catch (error) {
       if (error.code === 'NetworkingError') {
         throw {

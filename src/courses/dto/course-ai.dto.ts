@@ -4,7 +4,7 @@ export class CourseTitleDto {
     seo_title: string,
     seo_description: string,
     seo_keywords: string[],
-    seo_url: string,
+    seo_url: string
   ) {
     this.title = title
     this.seo_title = seo_title
