@@ -1,6 +1,3 @@
-import { TutorsRepository } from './../tutors/tutors.repository'
-import { LanguagesRepository } from './../languages/language.repository'
-import { QuestionsRepository } from './../questions/questions.repository'
 import { Injectable } from '@nestjs/common'
 import { Choice, Question } from '@prisma/client'
 import { SqsMessageHandler } from '@ssut/nestjs-sqs'
@@ -9,6 +6,9 @@ import axios from 'axios'
 import { CoursesAiService } from 'src/courses/courses-ai.service'
 import { QuestionsService } from 'src/questions/questions.service'
 import { AnamnesisRepository } from '../anamnesis/anamnesis.repository'
+import { LanguagesRepository } from './../languages/language.repository'
+import { QuestionsRepository } from './../questions/questions.repository'
+import { TutorsRepository } from './../tutors/tutors.repository'
 
 @Injectable()
 export class ConsumerService {

@@ -1,8 +1,8 @@
-import { Anamnesis, Prisma } from '@prisma/client'
 import { Injectable } from '@nestjs/common'
+import { Anamnesis, Prisma } from '@prisma/client'
 import { PrismaService } from 'src/database/prisma.service'
-import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
 import { CreateAnamnesisWithLanguageDto } from './dto/create-anamnesis-with-language.dto'
+import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
 
 @Injectable()
 export class AnamnesisRepository {

@@ -1,9 +1,9 @@
+import { Injectable } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
+import { PrismaService } from 'src/database/prisma.service'
 import { GetPromptDto } from './dto/get-prompt.dto'
 import { UpdatePromptsDto } from './dto/update-prompts.dto'
 import { IPromptFieldResponse } from './interfaces/prompt.interface'
-import { Injectable } from '@nestjs/common'
-import { PrismaService } from 'src/database/prisma.service'
-import { Prisma } from '@prisma/client'
 
 @Injectable()
 export class PromptRepository {

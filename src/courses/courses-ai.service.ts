@@ -1,9 +1,9 @@
-import { PromptService } from './../prompts/prompt.service'
-import { IPromptField } from './../prompts/interfaces/prompt.interface'
-import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
 import { Injectable } from '@nestjs/common'
 import { Anamnesis, Choice, Question, Tutor } from '@prisma/client'
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
+import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
+import { IPromptField } from './../prompts/interfaces/prompt.interface'
+import { PromptService } from './../prompts/prompt.service'
 import {
   ClassAditionalDto,
   ClassQuizzDto,

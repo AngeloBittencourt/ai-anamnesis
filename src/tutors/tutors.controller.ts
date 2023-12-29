@@ -1,7 +1,7 @@
-import { TutorsService } from 'src/tutors/tutors.service'
 import { Body, Controller, Get, Param, Post } from '@nestjs/common'
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
 import { Tutor } from '@prisma/client'
+import { TutorsService } from 'src/tutors/tutors.service'
 import { TutorExpertDto } from './dto/create-tutor.dto'
 
 @ApiTags('Tutors')

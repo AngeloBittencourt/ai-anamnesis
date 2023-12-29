@@ -1,9 +1,9 @@
-import { IAnamnesisResponse } from './interfaces/anamnesis.interface'
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common'
-import { ApiOperation, ApiTags, ApiResponse } from '@nestjs/swagger'
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
+import { AnamnesisService } from './anamnesis.service'
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto'
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
-import { AnamnesisService } from './anamnesis.service'
+import { IAnamnesisResponse } from './interfaces/anamnesis.interface'
 
 @ApiTags('Anamnese')
 @Controller('anamnesis')
@@ -38,7 +38,7 @@ export class AnamnesisController {
     }
   })
   async create(@Body() createAnamnesisDto: CreateAnamnesisDto): Promise<IAnamnesisResponse> {
-    return this.anamnesisService.createService(createAnamnesisDto)
+    return await this.anamnesisService.createService(createAnamnesisDto)
   }
 
   @Get(':anamnesisId/summary')
@@ -56,7 +56,7 @@ export class AnamnesisController {
     }
   })
   async getExplain(@Param('anamnesisId') anamnesisId: string) {
-    return this.anamnesisService.getExplainService(anamnesisId)
+    return await this.anamnesisService.getExplainService(anamnesisId)
   }
 
   @Patch(':id')
@@ -65,7 +65,7 @@ export class AnamnesisController {
     status: 201,
     description: 'Return update anamnesis status 201'
   })
-  update(@Param('id') id: string, @Body() updateAnamnesisDto: UpdateAnamnesisDto) {
-    return this.anamnesisService.updateService(id, updateAnamnesisDto)
+  async update(@Param('id') id: string, @Body() updateAnamnesisDto: UpdateAnamnesisDto) {
+    return await this.anamnesisService.updateService(id, updateAnamnesisDto)
   }
 }

@@ -1,10 +1,10 @@
-import { QuestionsRepository } from './../questions/questions.repository'
-import { CreateChoiceDto } from './dto/create-choice.dto'
-import { QuestionsService } from './../questions/questions.service'
-import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto'
-import { ChoicesRepository } from './choices.repository'
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common'
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common'
 import { Choice } from '@prisma/client'
+import { QuestionsRepository } from './../questions/questions.repository'
+import { QuestionsService } from './../questions/questions.service'
+import { ChoicesRepository } from './choices.repository'
+import { CreateChoiceDto } from './dto/create-choice.dto'
+import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto'
 
 @Injectable()
 export class ChoicesService {

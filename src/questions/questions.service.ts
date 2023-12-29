@@ -1,15 +1,15 @@
-import { TutorsRepository } from './../tutors/tutors.repository'
-import { LanguagesRepository } from './../languages/language.repository'
-import { UpdateQuestionDto } from './dto/update-question.dto'
-import { ChoicesRepository } from './../choices/choices.repository'
-import { QuestionsAiService } from './questions-ai.service'
-import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
-import { QuestionsRepository } from './questions.repository'
 import { Injectable } from '@nestjs/common'
 import { Choice, Question } from '@prisma/client'
 import { PrismaService } from 'src/database/prisma.service'
 import { CreateChoiceDto } from '../choices/dto/create-choice.dto'
+import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
+import { ChoicesRepository } from './../choices/choices.repository'
+import { LanguagesRepository } from './../languages/language.repository'
+import { TutorsRepository } from './../tutors/tutors.repository'
 import { CreateQuestionDto } from './dto/create-question.dto'
+import { UpdateQuestionDto } from './dto/update-question.dto'
+import { QuestionsAiService } from './questions-ai.service'
+import { QuestionsRepository } from './questions.repository'
 
 interface CustomQuestions extends Question {
   choices: Choice[]

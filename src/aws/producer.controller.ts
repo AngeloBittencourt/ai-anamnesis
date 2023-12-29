@@ -1,6 +1,6 @@
 import { Controller, Get, Param } from '@nestjs/common'
-import { MessageProducer } from './producer.service'
 import { ApiOperation, ApiTags } from '@nestjs/swagger'
+import { MessageProducer } from './producer.service'
 
 @ApiTags('Courses')
 @Controller('anamnesis/:anamnesisId/')

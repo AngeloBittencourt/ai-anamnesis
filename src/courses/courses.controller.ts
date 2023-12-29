@@ -1,6 +1,6 @@
 import { Controller, Get, Param } from '@nestjs/common'
-import { CoursesService } from './courses.service'
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { CoursesService } from './courses.service'
 import { CourseTitle } from './interfaces/Course.interface'
 
 @ApiTags('Courses')

@@ -1,8 +1,8 @@
 import { Body, Controller, Param, Post } from '@nestjs/common'
 import { ApiOperation, ApiTags } from '@nestjs/swagger'
+import { Choice } from '@prisma/client'
 import { ChoicesService } from './choices.service'
 import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto'
-import { Choice } from '@prisma/client'
 
 @ApiTags('Choices')
 @Controller('anamnesis/:anamnesisId/questions/:questionId')

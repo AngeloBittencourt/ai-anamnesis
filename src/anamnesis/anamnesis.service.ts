@@ -88,9 +88,12 @@ export class AnamnesisService {
     }
   }
 
-  updateService(id: string, updateAnamnesisDto: UpdateAnamnesisDto): Promise<IAnamnesisResponse> {
+  async updateService(
+    id: string,
+    updateAnamnesisDto: UpdateAnamnesisDto
+  ): Promise<IAnamnesisResponse> {
     try {
-      return this.anamnesisRepository.update(id, updateAnamnesisDto)
+      return await this.anamnesisRepository.update(id, updateAnamnesisDto)
     } catch (error) {
       throw new Error(error.message)
     }
