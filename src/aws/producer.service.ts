@@ -4,15 +4,16 @@ import { SqsService } from '@ssut/nestjs-sqs'
 @Injectable()
 export class MessageProducer {
   constructor(private readonly sqsService: SqsService) {}
-  async sendMessage(body: any) {
+  async sendMessage(body: any): Promise<void> {
     const message: any = JSON.stringify(body)
     try {
       await this.sqsService.send(process.env.AWS_QUEUE_NAME, {
         id: body.anamnesisId,
-        body: message,
+        body: message
       })
     } catch (error) {
-      console.log('error in producing queue!', error)
+      console.error('error in producing queue!', error)
+      throw new Error(error.message)
     }
   }
 }

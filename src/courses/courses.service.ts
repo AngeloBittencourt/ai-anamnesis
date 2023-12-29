@@ -1,10 +1,11 @@
-import { TutorsRepository } from './../tutors/tutors.repository'
-import { LanguagesRepository } from './../languages/language.repository'
-import { CoursesAiService } from './courses-ai.service'
-import { QuestionsRepository } from './../questions/questions.repository'
-import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
-import { CoursesRepository } from './courses.repository'
 import { Injectable } from '@nestjs/common'
+import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
+import { LanguagesRepository } from './../languages/language.repository'
+import { QuestionsRepository } from './../questions/questions.repository'
+import { TutorsRepository } from './../tutors/tutors.repository'
+import { CoursesAiService } from './courses-ai.service'
+import { CoursesRepository } from './courses.repository'
+import { CourseTitle } from './interfaces/Course.interface'
 
 @Injectable()
 export class CoursesService {
@@ -17,7 +18,7 @@ export class CoursesService {
     private readonly questionsRepository: QuestionsRepository
   ) {}
 
-  async createCurseTitleService(anamnesisId: string) {
+  async createCurseTitleService(anamnesisId: string): Promise<{ course: CourseTitle }> {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
 
@@ -68,6 +69,7 @@ export class CoursesService {
       }
     } catch (error) {
       console.error(error)
+      throw new Error(error.message)
     }
   }
 }

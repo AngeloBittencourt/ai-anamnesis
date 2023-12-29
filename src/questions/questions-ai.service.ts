@@ -305,7 +305,7 @@ export class QuestionsAiService {
     problem: string,
     tutor: Tutor,
     questions: Question[]
-  ) {
+  ): Promise<QuestionAiDto> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
@@ -345,7 +345,7 @@ export class QuestionsAiService {
     problem: string,
     tutor: Tutor,
     questions: Question[]
-  ) {
+  ): Promise<QuestionAiDto> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
@@ -385,7 +385,7 @@ export class QuestionsAiService {
     problem: string,
     tutor: Tutor,
     questions: Question[]
-  ) {
+  ): Promise<QuestionAiDto> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
@@ -425,7 +425,7 @@ export class QuestionsAiService {
     problem: string,
     tutor: Tutor,
     questions: Question[]
-  ) {
+  ): Promise<QuestionAiDto> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
@@ -465,7 +465,7 @@ export class QuestionsAiService {
     problem: string,
     tutor: Tutor,
     questions: Question[]
-  ) {
+  ): Promise<QuestionAiDto> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
@@ -505,7 +505,7 @@ export class QuestionsAiService {
     problem: string,
     tutor: Tutor,
     questions: Question[]
-  ) {
+  ): Promise<QuestionAiDto> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
