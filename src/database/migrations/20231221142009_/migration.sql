@@ -275,16 +275,14 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     Não mude a mensagem, só melhore a gramática.
     {{field}}= {{content}}', 
     '' 
-  ),
+  ),  
   (
     'languages', 
     'setPromptServiceLanguage', 
     '//json
     Retorne o código em formato JSON válido utilizando o seguinte exemplo: {"key1": "value1", "key2": "value2"}', 
     '', 
-    '//request
-    Traga a tradução dos campos na linguagem especificada\nNão mude a mensagem, só melhore a gramática
-    "title-create"= "Criar Curso"
+    '"title-create"= "Criar Curso"
     "button-problem" = "Problema"
     "button-details" = "Detalhes"
     "button-tutors" = "Tutores"

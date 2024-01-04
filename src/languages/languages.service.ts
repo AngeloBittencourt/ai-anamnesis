@@ -1,26 +1,28 @@
-import { IPromptField } from './../prompts/interfaces/prompt.interface'
-import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
-import { Language } from '@prisma/client'
-import { PromptService } from './../prompts/prompt.service'
-import { LanguageAiService } from './language-ai.service'
-import { CreateFieldDto } from './dto/create-field.dto'
-import { LanguagesRepository } from './language.repository'
-import { Injectable } from '@nestjs/common'
-
-import { bucketDelete, bucketRead, bucketUpload } from 'src/aws/bucket'
-
+import { HttpService } from '@nestjs/axios'
+import { BadRequestException, Injectable } from '@nestjs/common'
+import { AxiosError } from 'axios'
+import { catchError, firstValueFrom } from 'rxjs'
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
+import { bucketDelete, bucketRead, bucketUpload } from 'src/aws/bucket'
+import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
+import { IPromptField } from './../prompts/interfaces/prompt.interface'
+import { PromptService } from './../prompts/prompt.service'
+import { CreateFieldDto, TranslationDto } from './dto/create-field.dto'
+import { ILanguages } from './interfaces/languages.interface'
+import { LanguageAiService } from './language-ai.service'
+import { LanguagesRepository } from './language.repository'
 
 @Injectable()
 export class LanguagesService {
   constructor(
     private readonly languageAiService: LanguageAiService,
-    private aiInterfaceService: AiInterfaceService,
+    private readonly aiInterfaceService: AiInterfaceService,
     private readonly languagesRepository: LanguagesRepository,
-    private readonly promptService: PromptService
+    private readonly promptService: PromptService,
+    private readonly httpService: HttpService
   ) {}
 
-  //Busca o prompt de acordo com o metodo informado para buscar no banco
+  //Passa o prompt de acordo com o metodo informado para buscar no banco
   private async setPromptServiceLanguage(): Promise<IPromptField> {
     const data: GetPromptDto = {
       routine: 'languages',
@@ -32,41 +34,36 @@ export class LanguagesService {
   /**
    * Pega o prompt e insere na ia
    */
-  private async scriptLanguage(language: Language, promptField: IPromptField) {
-    const aiScript = await this.aiInterfaceService
-      .requestToAi(language.languageDescription, promptField)
-      .then((data) => data.content)
-
-    for (const key in aiScript) {
-      if (Object.hasOwnProperty.call(aiScript, key)) {
-        const value = aiScript[key]
-        await this.languagesRepository.createLanguageFields(language, key, value)
-      }
+  private async scriptLanguage(language: ILanguages, promptField: IPromptField): Promise<void> {
+    const data: TranslationDto = {
+      language: language.tld,
+      prompt: promptField
     }
+
+    await firstValueFrom(
+      this.httpService.post(`${process.env.QUEUE_SERVICE_URL}/queue/translation`, data).pipe(
+        catchError((error: AxiosError) => {
+          console.error(error.response.data)
+          throw new BadRequestException(error.response.data)
+        })
+      )
+    )
   }
 
   async createInitialFieldsService() {
     const promptField = await this.setPromptServiceLanguage()
-    const languages = await this.languagesRepository.getAllLanguages()
+    const languagesTld = await this.languagesRepository.getAllLanguagesByTld()
 
-    for (const language of languages) {
+    const arrTldAdd = [
+      { tld: 'zh-TW' },
+      { tld: 'fr-CA' },
+      { tld: 'pt-PT' },
+      { tld: 'es-MX' }
+    ] as unknown as ILanguages
+    const arrTld = languagesTld.concat(arrTldAdd).sort()
+
+    for (const language of arrTld) {
       await this.scriptLanguage(language, promptField)
-      await this.languagesRepository.updateLanguage(language.id, 'v1')
-
-      const fileName = language.tld + '-v1'
-
-      const fieldsArray = await this.languagesRepository.getLanguageFields(language)
-
-      const translationJson = {}
-
-      fieldsArray.forEach((item) => {
-        translationJson[item.field] = item.content
-      })
-
-      const jsonString = JSON.stringify(translationJson)
-
-      console.log(jsonString)
-      await bucketUpload(fileName, jsonString, process.env.AWS_S3_BUCKET_TRANSLATIONS)
     }
   }
 
@@ -81,8 +78,7 @@ export class LanguagesService {
       )
 
       let versionNumber = parseInt(language.version.slice(1))
-      versionNumber++
-      const newVersion = 'v' + versionNumber
+      const newVersion = 'v' + versionNumber++
 
       await this.languagesRepository.updateLanguage(language.id, newVersion)
 
