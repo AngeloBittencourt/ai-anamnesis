@@ -44,3 +44,7 @@ export interface IAiImageInterfaceResponse {
   usage: Usage
   system_fingerprint: string
 }
+
+export interface IChatCompletionsAi {
+  content: any
+}
