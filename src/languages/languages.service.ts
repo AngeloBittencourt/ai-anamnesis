@@ -2,7 +2,6 @@ import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { AxiosError } from 'axios'
 import { catchError, firstValueFrom } from 'rxjs'
-import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
 import { bucketDelete, bucketRead, bucketUpload } from 'src/aws/bucket'
 import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
 import { IPromptField } from './../prompts/interfaces/prompt.interface'
@@ -16,7 +15,6 @@ import { LanguagesRepository } from './language.repository'
 export class LanguagesService {
   constructor(
     private readonly languageAiService: LanguageAiService,
-    private readonly aiInterfaceService: AiInterfaceService,
     private readonly languagesRepository: LanguagesRepository,
     private readonly promptService: PromptService,
     private readonly httpService: HttpService
