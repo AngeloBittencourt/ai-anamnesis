@@ -1,8 +1,9 @@
+import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable } from '@nestjs/common'
-import axios, { AxiosError } from 'axios'
+import { AxiosError } from 'axios'
 import { catchError, firstValueFrom, map } from 'rxjs'
 import { CourseTitleDto } from './dto/course-ai.dto'
-import { HttpService } from '@nestjs/axios'
+import { CourseTitle } from './interfaces/Course.interface'
 
 export interface Category {
   name: string
@@ -77,7 +78,7 @@ export class CoursesRepository {
     tutorId: string,
     language: string,
     isPublic: boolean
-  ) {
+  ): Promise<{ course: CourseTitle }> {
     return await firstValueFrom(
       this.httpService
         .post(process.env.COURSE_API_URL, {

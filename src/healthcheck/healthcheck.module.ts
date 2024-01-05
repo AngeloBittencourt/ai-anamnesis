@@ -6,6 +6,6 @@ import { PrismaModule } from 'src/database/prisma.module'
 @Module({
   imports: [PrismaModule],
   controllers: [HealthcheckController],
-  providers: [HealthcheckService],
+  providers: [HealthcheckService]
 })
 export class HealthcheckModule {}

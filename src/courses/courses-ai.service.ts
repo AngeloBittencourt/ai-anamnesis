@@ -1,9 +1,9 @@
-import { PromptService } from './../prompts/prompt.service'
-import { IPromptField } from './../prompts/interfaces/prompt.interface'
-import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
 import { Injectable } from '@nestjs/common'
 import { Anamnesis, Choice, Question, Tutor } from '@prisma/client'
 import { AiInterfaceService } from 'src/ai-interface/ai-interface.service'
+import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
+import { IPromptField } from './../prompts/interfaces/prompt.interface'
+import { PromptService } from './../prompts/prompt.service'
 import {
   ClassAditionalDto,
   ClassQuizzDto,
@@ -23,7 +23,12 @@ export class CoursesAiService {
     private readonly promptService: PromptService
   ) {}
 
-  async createTitle(anamnesis: Anamnesis, language, tutor: Tutor, questions: Question[]) {
+  async createTitle(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions: Question[]
+  ): Promise<CourseTitleDto> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
@@ -70,7 +75,7 @@ export class CoursesAiService {
     tutor: Tutor,
     questions: Question[],
     title: string
-  ) {
+  ): Promise<CourseTitleDto> {
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
@@ -112,7 +117,13 @@ export class CoursesAiService {
     )
   }
 
-  async createCategory(anamnesis: Anamnesis, language, tutor: Tutor, questions, title: string) {
+  async createCategory(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string
+  ): Promise<CourseCategoryDto> {
     const variables = `
       //variáveis
       {{user-problem}} = "${anamnesis.problem}"
@@ -141,7 +152,13 @@ export class CoursesAiService {
     return new CourseCategoryDto(course['course-category'])
   }
 
-  async createModule(anamnesis: Anamnesis, language, tutor: Tutor, questions, title: string) {
+  async createModule(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string
+  ): Promise<CourseModuleDto[]> {
     const variables = `
       //variáveis
         {{user-problem}} = "${anamnesis.problem}"
@@ -165,7 +182,6 @@ export class CoursesAiService {
     )
 
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
-    console.log(aiResponse.content)
     return aiResponse.content.course.map(
       (module) =>
         new CourseModuleDto(
@@ -177,7 +193,13 @@ export class CoursesAiService {
     )
   }
 
-  async createPromise(anamnesis: Anamnesis, language, tutor: Tutor, questions, title: string) {
+  async createPromise(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string
+  ): Promise<CoursePromiseDto> {
     const variables = `
       //variáveis
       {{user-problem}} = "${anamnesis.problem}"
@@ -213,7 +235,7 @@ export class CoursesAiService {
     questions,
     title: string,
     promise: string
-  ) {
+  ): Promise<CourseOtherDataDto> {
     const variables = `
       //variáveis
       {{user-problem}} = "${anamnesis.problem}"
@@ -256,7 +278,7 @@ export class CoursesAiService {
     questions,
     title: string,
     promise: string
-  ) {
+  ): Promise<CoursePrerequisiteDto> {
     const variables = `
       //variáveis
       {{user-problem}} = "${anamnesis.problem}"
@@ -363,7 +385,7 @@ export class CoursesAiService {
     title: string,
     promise: string,
     classe
-  ) {
+  ): Promise<ClassAditionalDto> {
     const variables = `
       //variáveis
       {{user-problem}} = "${anamnesis.problem}"
@@ -399,7 +421,13 @@ export class CoursesAiService {
     )
   }
 
-  async createBonus(anamnesis: Anamnesis, language, tutor: Tutor, questions, title: string) {
+  async createBonus(
+    anamnesis: Anamnesis,
+    language,
+    tutor: Tutor,
+    questions,
+    title: string
+  ): Promise<CourseBonusDto> {
     const variables = `
       //variáveis
       {{user-problem}} = "${anamnesis.problem}"
@@ -436,7 +464,7 @@ export class CoursesAiService {
     title: string,
     promise: string,
     classe
-  ) {
+  ): Promise<ClassQuizzDto[]> {
     const variables = `
       //variáveis
       {{user-problem}} = "${anamnesis.problem}"

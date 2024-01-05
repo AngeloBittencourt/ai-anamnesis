@@ -1,4 +1,3 @@
-import { IAnamnesisResponse } from './interfaces/anamnesis.interface'
 import { Injectable } from '@nestjs/common'
 import { LanguagesRepository } from './../languages/language.repository'
 import { QuestionsRepository } from './../questions/questions.repository'
@@ -10,6 +9,7 @@ import {
 } from './dto/create-anamnesis-with-language.dto'
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto'
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
+import { IAnamnesisResponse } from './interfaces/anamnesis.interface'
 
 @Injectable()
 export class AnamnesisService {
@@ -63,11 +63,11 @@ export class AnamnesisService {
       return result
     } catch (error) {
       console.error(error)
-      return error.message
+      throw new Error(error.message)
     }
   }
 
-  async getExplainService(anamnesisId: string) {
+  async getExplainService(anamnesisId: string): Promise<{ [key: string]: string }> {
     try {
       const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
       if (anamnesis.explain) {
@@ -84,15 +84,18 @@ export class AnamnesisService {
       await this.anamnesisRepository.update(anamnesisId, aiExplain)
       return aiExplain
     } catch (error) {
-      return error.message
+      throw new Error(error.message)
     }
   }
 
-  updateService(id: string, updateAnamnesisDto: UpdateAnamnesisDto) {
+  async updateService(
+    id: string,
+    updateAnamnesisDto: UpdateAnamnesisDto
+  ): Promise<IAnamnesisResponse> {
     try {
-      return this.anamnesisRepository.update(id, updateAnamnesisDto)
+      return await this.anamnesisRepository.update(id, updateAnamnesisDto)
     } catch (error) {
-      return error.message
+      throw new Error(error.message)
     }
   }
 }

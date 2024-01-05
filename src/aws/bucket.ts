@@ -46,6 +46,7 @@ export const bucketUpload = async (fileName: string, jsonString: string, bucket:
     }
   } catch (error) {
     console.error(error)
+    throw new Error(error.message)
   }
 }
 
@@ -87,6 +88,7 @@ export const bucketRead = async (fileName: string, bucket: string) => {
     }
   } catch (error) {
     console.error(error)
+    throw new Error(error.message)
   }
 }
 
@@ -105,9 +107,7 @@ export const bucketDelete = async (fileName: string, bucket: string) => {
 
     const s3 = new AWS.S3()
     try {
-      const deletePromise = s3.deleteObject(payload).promise()
-      const data = await deletePromise
-      console.log(data)
+      s3.deleteObject(payload).promise()
     } catch (error) {
       if (error.code === 'NetworkingError') {
         throw {
@@ -128,5 +128,6 @@ export const bucketDelete = async (fileName: string, bucket: string) => {
     }
   } catch (error) {
     console.error(error)
+    throw new Error(error.message)
   }
 }

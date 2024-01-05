@@ -1,6 +1,3 @@
-import { TutorsRepository } from './../tutors/tutors.repository'
-import { LanguagesRepository } from './../languages/language.repository'
-import { QuestionsRepository } from './../questions/questions.repository'
 import { Injectable } from '@nestjs/common'
 import { Choice, Question } from '@prisma/client'
 import { SqsMessageHandler } from '@ssut/nestjs-sqs'
@@ -9,6 +6,9 @@ import axios from 'axios'
 import { CoursesAiService } from 'src/courses/courses-ai.service'
 import { QuestionsService } from 'src/questions/questions.service'
 import { AnamnesisRepository } from '../anamnesis/anamnesis.repository'
+import { LanguagesRepository } from './../languages/language.repository'
+import { QuestionsRepository } from './../questions/questions.repository'
+import { TutorsRepository } from './../tutors/tutors.repository'
 
 @Injectable()
 export class ConsumerService {
@@ -38,7 +38,7 @@ export class ConsumerService {
         },
         (error, data) => {
           if (error) {
-            console.log(error)
+            console.error(error)
           } else {
             console.log(data)
           }
@@ -264,7 +264,8 @@ export class ConsumerService {
               }
             )
           } catch (error) {
-            console.log(error)
+            console.error(error)
+            throw new Error(error.message)
           }
         })
       )
@@ -295,7 +296,8 @@ export class ConsumerService {
               }
             )
           } catch (error) {
-            console.log(error)
+            console.error(error)
+            throw new Error(error.message)
           }
         })
       )
@@ -319,7 +321,6 @@ export class ConsumerService {
             )
 
             createdQuizz.map(async (quizz) => {
-              console.log(quizz)
               try {
                 await axios.post(`${process.env.COURSE_API_URL}/${classe.id}/quizz`, {
                   order: quizz.order,
@@ -331,11 +332,13 @@ export class ConsumerService {
                   answer: quizz.correct
                 })
               } catch (error) {
-                console.log(error)
+                console.error(error)
+                throw new Error(error.message)
               }
             })
           } catch (error) {
-            console.log(error)
+            console.error(error)
+            throw new Error(error.message)
           }
         })
       )

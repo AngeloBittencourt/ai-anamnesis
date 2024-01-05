@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { Choice } from '@prisma/client'
+import { Choice, Prisma } from '@prisma/client'
 import { CreateChoiceDto } from 'src/choices/dto/create-choice.dto'
 import { PrismaService } from 'src/database/prisma.service'
 
@@ -8,62 +8,104 @@ export class ChoicesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(createChoiceDto: CreateChoiceDto): Promise<Choice> {
-    return this.prisma.choice.create({
-      data: {
-        ...createChoiceDto,
-        chosen: true,
-      },
-    })
+    return await this.prisma.choice
+      .create({
+        data: {
+          ...createChoiceDto,
+          chosen: true
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async createMany(createChoiceDtos: CreateChoiceDto[]) {
-    return this.prisma.choice.createMany({
-      data: createChoiceDtos,
-    })
+    return await this.prisma.choice
+      .createMany({
+        data: createChoiceDtos
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async findManyByIds(questionId: string, choiceIds: string[]): Promise<Choice[]> {
-    return this.prisma.choice.findMany({
-      where: {
-        questionId,
-        id: {
-          in: choiceIds,
-        },
-      },
-    })
+    return await this.prisma.choice
+      .findMany({
+        where: {
+          questionId,
+          id: {
+            in: choiceIds
+          }
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
   async findManyByChosen(questionId: string): Promise<Choice[]> {
-    return this.prisma.choice.findMany({
-      where: {
-        questionId,
-        chosen: {
-          equals: true,
-        },
-      },
-    })
+    return await this.prisma.choice
+      .findMany({
+        where: {
+          questionId,
+          chosen: {
+            equals: true
+          }
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
-  chooseMany(questionId: string, choiceIds: string[], selected: boolean) {
-    return this.prisma.choice.updateMany({
-      where: {
-        questionId,
-        id: {
-          in: choiceIds,
+  async chooseMany(questionId: string, choiceIds: string[], selected: boolean) {
+    return await this.prisma.choice
+      .updateMany({
+        where: {
+          questionId,
+          id: {
+            in: choiceIds
+          }
         },
-      },
-      data: {
-        chosen: selected,
-      },
-    })
+        data: {
+          chosen: selected
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 
-  countChoicesByText(questionId: string, choiceText: string) {
-    return this.prisma.choice.count({
-      where: {
-        questionId,
-        choiceText,
-      },
-    })
+  async countChoicesByText(questionId: string, choiceText: string): Promise<number> {
+    return await this.prisma.choice
+      .count({
+        where: {
+          questionId,
+          choiceText
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
   }
 }
