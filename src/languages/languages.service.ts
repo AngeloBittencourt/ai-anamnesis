@@ -1,5 +1,6 @@
 import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable } from '@nestjs/common'
+import { Language } from '@prisma/client'
 import { AxiosError } from 'axios'
 import { catchError, firstValueFrom } from 'rxjs'
 import { bucketDelete, bucketRead, bucketUpload } from 'src/aws/bucket'
@@ -7,11 +8,10 @@ import { GetPromptDto } from './../prompts/dto/get-prompt.dto'
 import { IPromptField } from './../prompts/interfaces/prompt.interface'
 import { PromptService } from './../prompts/prompt.service'
 import { CreateFieldDto, TranslationDto } from './dto/create-field.dto'
+import { UserLocation } from './interfaces/Language.interface'
 import { ILanguages } from './interfaces/languages.interface'
 import { LanguageAiService } from './language-ai.service'
 import { LanguagesRepository } from './language.repository'
-import { Language } from '@prisma/client'
-
 
 @Injectable()
 export class LanguagesService {
@@ -38,7 +38,6 @@ export class LanguagesService {
   /**
    * Pega o prompt e insere na ia
    */
-
   private async scriptLanguage(language: ILanguages, promptField: IPromptField): Promise<void> {
     const data: TranslationDto = {
       language: language.tld,
@@ -65,7 +64,7 @@ export class LanguagesService {
       { tld: 'pt-PT' },
       { tld: 'es-MX' }
     ] as unknown as ILanguages
-    
+
     const arrTld = languagesTld.concat(arrTldAdd).sort()
 
     for (const language of arrTld) {
@@ -84,9 +83,9 @@ export class LanguagesService {
           body.content
         )
 
-      let versionNumber = parseInt(language.version.slice(1))
-      const newVersion = 'v' + versionNumber++
-  
+        let versionNumber = parseInt(language.version.slice(1))
+        const newVersion = 'v' + versionNumber++
+
         await this.languagesRepository.updateLanguage(language.id, newVersion)
 
         for (const [key, value] of Object.entries(field)) {
