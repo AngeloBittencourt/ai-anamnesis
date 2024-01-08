@@ -105,7 +105,8 @@ export class LanguagesService {
 
     for (const language of languages) {
       let versionNumber = parseInt(language.version.slice(1))
-      const newVersion = 'v' + versionNumber++
+      versionNumber++
+      const newVersion = 'v' + versionNumber
 
       await this.languagesRepository.updateLanguage(language.id, newVersion)
     }
