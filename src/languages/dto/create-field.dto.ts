@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
+import { IPromptField } from 'src/prompts/interfaces/prompt.interface'
 
 export class CreateFieldDto {
   @ApiProperty()
@@ -6,4 +7,9 @@ export class CreateFieldDto {
 
   @ApiProperty()
   content: string
+}
+
+export class TranslationDto {
+  language: string
+  prompt: IPromptField
 }

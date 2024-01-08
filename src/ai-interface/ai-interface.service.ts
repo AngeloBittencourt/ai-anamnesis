@@ -1,10 +1,13 @@
-import {
-  IAiRequestInterfaceResponse,
-  IAiImageInterfaceResponse
-} from './interfaces/ai-interface.interface'
 import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { AxiosRequestConfig } from 'axios'
+import { firstValueFrom } from 'rxjs'
+import { IPromptField } from 'src/prompts/interfaces/prompt.interface'
+import {
+  IAiImageInterfaceResponse,
+  IAiRequestInterfaceResponse,
+  IChatCompletionsAi
+} from './interfaces/ai-interface.interface'
 
 @Injectable()
 export class AiInterfaceService {
@@ -13,7 +16,7 @@ export class AiInterfaceService {
   /**
    * requestToAi
    */
-  async requestToAi(language, prompt) {
+  async requestToAi(language: string, prompt: IPromptField): Promise<IChatCompletionsAi> {
     const basePromptConfiguration = `
       {{lang}} = "${language || 'Português do Brasil'}"
       Ignore tudo o que a gente já falou antes.
@@ -49,25 +52,22 @@ export class AiInterfaceService {
       }
     }
 
-    try {
-      const response: IAiRequestInterfaceResponse = await this.httpService.axiosRef.request(config)
-      const resp = {
-        content: this.validateResponse(
-          this.parsePromptResponse(this.extractPromptResponse(response))
-        )
-      }
-      console.log(resp)
-      return resp
-    } catch (error) {
-      console.error(error.message)
-      throw new BadRequestException(error.message)
-    }
+    return await firstValueFrom(this.httpService.request(config))
+      .then((response) => {
+        const content: IChatCompletionsAi = {
+          content: this.validateResponse(this.extractPromptResponse(response.data))
+        }
+        return content
+      })
+      .catch((error) => {
+        throw new BadRequestException(error.response.data)
+      })
   }
 
   /**
    * requestToAiImage
    */
-  async requestToAiImage(prompt, size) {
+  async requestToAiImage(prompt: IPromptField, size: string): Promise<IChatCompletionsAi> {
     const config: AxiosRequestConfig = {
       url: `${process.env.OPEN_AI_API_URL_IMAGE}`,
       method: 'POST',
@@ -114,35 +114,22 @@ export class AiInterfaceService {
     return parsedResponse
   }
 
-  private parsePromptResponse(content) {
-    try {
-      return JSON.parse(content)
-    } catch (error) {
-      throw new Error(`OpenAI Client - AI did not repond in JSON format.`)
-    }
-  }
+  /**
+   *
+   * @param data IAiRequestInterfaceResponse
+   * @returns response Choices[]
+   */
+  private extractPromptResponse(data: IAiRequestInterfaceResponse) {
+    if (data.choices.length > 0) {
+      const choices = data.choices
+        .filter((choice) => choice.message.role === 'assistant')
+        .map((choice) => choice.message.content)
+        .join(`\n`)
 
-  private extractPromptResponse(response) {
-    const assistantChoices = this.getChoices(response)
-    if (assistantChoices.length === 0) {
+      const choiceJson = JSON.parse(choices)
+      return choiceJson
+    } else {
       throw new Error(`OpenAI Client - No answer returned.`)
     }
-
-    return this.getContent(assistantChoices)
-  }
-
-  private checkChoices(response) {
-    return response.data && response.data.choices
-  }
-
-  private getChoices(response) {
-    // Pensar no `finish_reason: length`
-    return this.checkChoices(response)
-      ? response.data.choices.filter((choice) => choice.message.role === 'assistant')
-      : []
-  }
-
-  private getContent(choices) {
-    return choices.map((choice) => choice.message.content).join(`\n`)
   }
 }

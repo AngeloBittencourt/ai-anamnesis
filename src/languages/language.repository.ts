@@ -8,6 +8,7 @@ export class LanguagesRepository {
 
   async getLanguageByShortCode(shortCode: string): Promise<Language> {
     shortCode.toLowerCase()
+
     const lang = await this.prisma.language
       .findUnique({
         where: {
@@ -38,18 +39,11 @@ export class LanguagesRepository {
   }
 
   async getLanguageId(id: string): Promise<Language> {
-    return await this.prisma.language
-      .findUnique({
-        where: {
-          id: id
-        }
-      })
-      .catch((e) => {
-        if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
-        }
-        throw e
-      })
+    return await this.prisma.language.findUnique({
+      where: {
+        id: id
+      }
+    })
   }
 
   async getAllLanguages(): Promise<Language[]> {
@@ -64,6 +58,14 @@ export class LanguagesRepository {
         throw e
       })
     languages.sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10))
+
+    return languages
+  }
+
+  async getAllLanguagesByTld(): Promise<Language[]> {
+    const languages = await this.prisma.$queryRaw<
+      Language[]
+    >`SELECT SUBSTRING(tld,1,2) tld FROM anamnesis.language GROUP BY SUBSTRING(tld,1,2);`
 
     return languages
   }
