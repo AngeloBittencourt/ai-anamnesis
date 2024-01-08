@@ -35,6 +35,22 @@ export class LanguagesService {
     }
   }
 
+  private async newFieldsLanguage(language: ILanguages, fieldContent: CreateFieldDto) {
+    const data = {
+      language,
+      field: fieldContent.field,
+      content: fieldContent.content
+    }
+    await firstValueFrom(
+      this.httpService.post(`${process.env.QUEUE_SERVICE_URL}/queue/field`, data).pipe(
+        catchError((error: AxiosError) => {
+          console.error(error)
+          throw new BadRequestException(error.cause)
+        })
+      )
+    )
+  }
+
   /**
    * Pega o prompt e insere na ia
    */
@@ -47,8 +63,8 @@ export class LanguagesService {
     await firstValueFrom(
       this.httpService.post(`${process.env.QUEUE_SERVICE_URL}/queue/translation`, data).pipe(
         catchError((error: AxiosError) => {
-          console.error(error.response.data)
-          throw new BadRequestException(error.response.data)
+          console.error(error)
+          throw new BadRequestException(error.cause)
         })
       )
     )
@@ -56,14 +72,18 @@ export class LanguagesService {
 
   async createInitialFieldsService() {
     const promptField = await this.setPromptServiceLanguage()
+    const languages = await this.languagesRepository.getAllLanguages()
     const languagesTld = await this.languagesRepository.getAllLanguagesByTld()
-
     const arrTldAdd = [
       { tld: 'zh-TW' },
       { tld: 'fr-CA' },
       { tld: 'pt-PT' },
       { tld: 'es-MX' }
     ] as unknown as ILanguages
+
+    for (const language of languages) {
+      await this.languagesRepository.updateLanguage(language.id, 'v1')
+    }
 
     const arrTld = languagesTld.concat(arrTldAdd).sort()
 
@@ -75,43 +95,25 @@ export class LanguagesService {
   async createNewFieldService(body: CreateFieldDto) {
     const languages = await this.languagesRepository.getAllLanguages()
 
+    const languagesTld = await this.languagesRepository.getAllLanguagesByTld()
+    const arrTldAdd = [
+      { tld: 'zh-TW', version: languagesTld[0].version },
+      { tld: 'fr-CA', version: languagesTld[0].version },
+      { tld: 'pt-PT', version: languagesTld[0].version },
+      { tld: 'es-MX', version: languagesTld[0].version }
+    ] as unknown as ILanguages
+
     for (const language of languages) {
-      try {
-        const field = await this.languageAiService.newField(
-          language.languageDescription,
-          body.field,
-          body.content
-        )
+      let versionNumber = parseInt(language.version.slice(1))
+      const newVersion = 'v' + versionNumber++
 
-        let versionNumber = parseInt(language.version.slice(1))
-        const newVersion = 'v' + versionNumber++
+      await this.languagesRepository.updateLanguage(language.id, newVersion)
+    }
 
-        await this.languagesRepository.updateLanguage(language.id, newVersion)
+    const arrTld = languagesTld.concat(arrTldAdd).sort()
 
-        for (const [key, value] of Object.entries(field)) {
-          await this.languagesRepository.createLanguageFields(language, key, value)
-        }
-
-        const fileName = `${language.tld}-${newVersion}`
-
-        const fieldsArray = await this.languagesRepository.getLanguageFields(language)
-
-        const translationJson = {}
-
-        fieldsArray.forEach((item) => {
-          translationJson[item.field] = item.content
-        })
-
-        const jsonString = JSON.stringify(translationJson)
-
-        await bucketUpload(fileName, jsonString, process.env.AWS_S3_BUCKET_TRANSLATIONS)
-
-        const oldFileName = `${language.tld}-${language.version}`
-
-        await bucketDelete(oldFileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
-      } catch (error) {
-        throw new Error(error.message)
-      }
+    for (const language of arrTld) {
+      await this.newFieldsLanguage(language, body)
     }
   }
 
@@ -128,8 +130,19 @@ export class LanguagesService {
     try {
       const language = await this.languagesRepository.getLanguageByShortCode(shortCode)
 
-      const fileName = `${language.tld}-${language.version}`
+      if (
+        language.tld === 'zh-TW' ||
+        language.tld === 'fr-CA' ||
+        language.tld === 'pt-PT' ||
+        language.tld === 'es-MX'
+      ) {
+        const fileName = `${language.tld}-${language.version}`
 
+        const file = await bucketRead(fileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
+
+        return JSON.parse(file)
+      }
+      const fileName = `${language.tld.slice(0, 2)}-${language.version}`
       const file = await bucketRead(fileName, process.env.AWS_S3_BUCKET_TRANSLATIONS)
 
       return JSON.parse(file)

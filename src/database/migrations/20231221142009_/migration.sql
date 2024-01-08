@@ -270,9 +270,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     '//json
     Retorne o código em formato JSON válido utilizando o seguinte exemplo:  {"key": "value"}', 
     '', 
-    '//pedido
-    Traga a tradução dos campos na linguagem especificada
-    Não mude a mensagem, só melhore a gramática.
+    '
     {{field}}= {{content}}', 
     '' 
   ),  
@@ -315,7 +313,6 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     "tutor-course-higher" = "Sou um professor de educação superior"
     "tutor-course-expert" = "Sou um especialista, autoridade ou profissional no tema"
     "tutor-course-corporate" = "O curso é destinado a um time de profissionais de uma empresa"
-
     "faq-question-1" = "Como funciona o curso?"
     "faq-answer-1" = "O curso é criado e ministrado por uma inteligência artificial de forma personalizada. É um curso único."
     "faq-question-2" = "Qual é a qualidade do conteúdo?"

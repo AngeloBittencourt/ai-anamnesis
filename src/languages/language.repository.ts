@@ -65,7 +65,7 @@ export class LanguagesRepository {
   async getAllLanguagesByTld(): Promise<Language[]> {
     const languages = await this.prisma.$queryRaw<
       Language[]
-    >`SELECT SUBSTRING(tld,1,2) tld FROM anamnesis.language GROUP BY SUBSTRING(tld,1,2);`
+    >`SELECT SUBSTRING(tld,1,2) tld, version FROM anamnesis.language GROUP BY SUBSTRING(tld,1,2), version;`
 
     return languages
   }
