@@ -42,7 +42,7 @@ export class LanguagesService {
       content: fieldContent.content
     }
     await firstValueFrom(
-      this.httpService.post(`${process.env.QUEUE_SERVICE_URL}/queue/field`, data).pipe(
+      this.httpService.post(`${process.env.QUEUE_SERVICE_URL}/queue/translation/field`, data).pipe(
         catchError((error: AxiosError) => {
           console.error(error)
           throw new BadRequestException(error.cause)
