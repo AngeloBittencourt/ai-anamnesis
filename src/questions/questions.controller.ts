@@ -73,7 +73,7 @@ export class QuestionsController {
   async update(
     @Param('questionId') questionId: string,
     @Body() updateQuestionDto: UpdateQuestionDto
-  ): Promise<void> {
+  ): Promise<CustomQuestions> {
     return await this.questionsService.updateService(questionId, updateQuestionDto)
   }
 
