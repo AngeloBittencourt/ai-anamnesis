@@ -1,10 +1,14 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common'
-import { Choice } from '@prisma/client'
+import { Choice, Question } from '@prisma/client'
 import { QuestionsRepository } from './../questions/questions.repository'
 import { QuestionsService } from './../questions/questions.service'
 import { ChoicesRepository } from './choices.repository'
 import { CreateChoiceDto } from './dto/create-choice.dto'
 import { CreateCustomChoiceDto } from './dto/create-custom-choice.dto'
+
+interface CustomQuestions extends Question {
+  choices: Choice[]
+}
 
 @Injectable()
 export class ChoicesService {
@@ -53,7 +57,7 @@ export class ChoicesService {
     anamnesisId: string,
     questionId: string,
     createCustomChoiceDto: CreateCustomChoiceDto
-  ): Promise<Choice> {
+  ): Promise<CustomQuestions> {
     try {
       const repeatedChoiceTextCount = await this.choicesRepository.countChoicesByText(
         questionId,
@@ -75,7 +79,8 @@ export class ChoicesService {
         createCustomChoiceDto.aiQuestion
       )
 
-      return await this.choicesRepository.create(createChoiceDto)
+      await this.choicesRepository.create(createChoiceDto)
+      return await this.questionsRepository.getQuestionById(questionId)
     } catch (error) {
       throw new Error(error.message)
     }
