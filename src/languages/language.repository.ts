@@ -23,9 +23,11 @@ export class LanguagesRepository {
       })
     if (!lang) {
       return await this.prisma.language
-        .findUnique({
+        .findFirst({
           where: {
-            tld: 'en-us'
+            tld: {
+              startsWith: shortCode
+            }
           }
         })
         .catch((e) => {
