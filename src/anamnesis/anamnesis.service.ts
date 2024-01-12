@@ -25,6 +25,7 @@ export class AnamnesisService {
       const language = await this.languagesRepository.getLanguageByShortCode(
         createAnamnesisDto.language || 'pt-BR'
       )
+      console.log(language)
       if (createAnamnesisDto.tokenId) {
         const anamnesis = await this.anamnesisRepository.findAnamnesisByTokenAndProblem(
           createAnamnesisDto.tokenId,
