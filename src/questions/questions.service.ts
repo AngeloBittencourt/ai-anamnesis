@@ -380,6 +380,11 @@ export class QuestionsService {
   ): Promise<CustomQuestions> {
     try {
       await this.questionsRepository.update(questionId, updateQuestionDto)
+      if (updateQuestionDto.skipped === true) {
+        await this.questionsRepository.markAsNotAnswered(questionId)
+      } else {
+        await this.questionsRepository.markAsAnswered(questionId)
+      }
       return await this.questionsRepository.getQuestionById(questionId)
     } catch (error) {
       throw new Error(error.message)
