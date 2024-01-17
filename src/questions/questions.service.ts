@@ -65,7 +65,9 @@ export class QuestionsService {
                 })
                 const choices = []
                 for await (const choice of question.choices) {
-                  choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  if (choice.aiQuestion === true) {
+                    choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  }
                 }
                 await this.choicesRepository.createMany(choices)
               }
@@ -207,7 +209,9 @@ export class QuestionsService {
                 })
                 const choices = []
                 for await (const choice of question.choices) {
-                  choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  if (choice.aiQuestion === true) {
+                    choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  }
                 }
                 await this.choicesRepository.createMany(choices)
               }
@@ -304,7 +308,9 @@ export class QuestionsService {
                 })
                 const choices = []
                 for await (const choice of question.choices) {
-                  choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  if (choice.aiQuestion === true) {
+                    choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  }
                 }
                 await this.choicesRepository.createMany(choices)
               }
