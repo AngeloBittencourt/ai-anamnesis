@@ -4,6 +4,11 @@ export class CreateCustomChoiceDto {
   @ApiProperty()
   choiceText: string
 
-  @ApiProperty()
+  @ApiProperty({ example: false })
   aiQuestion: boolean
+}
+
+export class ChoseCustomChoiceDto {
+  @ApiProperty({ example: ['a', 'b', 'c'] })
+  choices: string[]
 }

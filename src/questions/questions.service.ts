@@ -368,7 +368,10 @@ export class QuestionsService {
     }
   }
 
-  async updateService(questionId: string, updateQuestionDto: UpdateQuestionDto): Promise<CustomQuestions> {
+  async updateService(
+    questionId: string,
+    updateQuestionDto: UpdateQuestionDto
+  ): Promise<CustomQuestions> {
     try {
       await this.questionsRepository.update(questionId, updateQuestionDto)
       return await this.questionsRepository.getQuestionById(questionId)

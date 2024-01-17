@@ -164,4 +164,22 @@ export class QuestionsRepository {
         throw e
       })
   }
+
+  async markAsNotAnswered(id: string): Promise<Question> {
+    return await this.prisma.question
+      .update({
+        where: {
+          id
+        },
+        data: {
+          answered: false
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
+  }
 }
