@@ -47,7 +47,12 @@ export class ChoicesService {
       }
 
       await this.choicesRepository.chooseMany(questionId, choiceIds, true)
-      await this.questionsRepository.markAsAnswered(questionId)
+
+      if (choiceIds.length === 0) {
+        await this.questionsRepository.markAsNotAnswered(questionId)
+      } else {
+        await this.questionsRepository.markAsAnswered(questionId)
+      }
     } catch (error) {
       throw new Error(error.message)
     }
@@ -71,8 +76,6 @@ export class ChoicesService {
         )
       }
 
-      await this.questionsRepository.markAsAnswered(questionId)
-
       const createChoiceDto: CreateChoiceDto = new CreateChoiceDto(
         questionId,
         createCustomChoiceDto.choiceText,
@@ -84,5 +87,9 @@ export class ChoicesService {
     } catch (error) {
       throw new Error(error.message)
     }
+  }
+
+  async deleteCustomChoiceService(choiceId: string): Promise<void> {
+    await this.choicesRepository.deleteById(choiceId)
   }
 }

@@ -12,7 +12,7 @@ export class ChoicesRepository {
       .create({
         data: {
           ...createChoiceDto,
-          chosen: true
+          chosen: false
         }
       })
       .catch((e) => {
@@ -99,6 +99,21 @@ export class ChoicesRepository {
         where: {
           questionId,
           choiceText
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
+  }
+
+  async deleteById(choiceId: string): Promise<void> {
+    await this.prisma.choice
+      .delete({
+        where: {
+          id: choiceId
         }
       })
       .catch((e) => {

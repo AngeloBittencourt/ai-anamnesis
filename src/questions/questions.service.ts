@@ -65,7 +65,9 @@ export class QuestionsService {
                 })
                 const choices = []
                 for await (const choice of question.choices) {
-                  choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  if (choice.aiQuestion === true) {
+                    choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  }
                 }
                 await this.choicesRepository.createMany(choices)
               }
@@ -207,7 +209,9 @@ export class QuestionsService {
                 })
                 const choices = []
                 for await (const choice of question.choices) {
-                  choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  if (choice.aiQuestion === true) {
+                    choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  }
                 }
                 await this.choicesRepository.createMany(choices)
               }
@@ -304,7 +308,9 @@ export class QuestionsService {
                 })
                 const choices = []
                 for await (const choice of question.choices) {
-                  choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  if (choice.aiQuestion === true) {
+                    choices.push(new CreateChoiceDto(q.id, choice.choiceText, true))
+                  }
                 }
                 await this.choicesRepository.createMany(choices)
               }
@@ -368,9 +374,17 @@ export class QuestionsService {
     }
   }
 
-  async updateService(questionId: string, updateQuestionDto: UpdateQuestionDto): Promise<CustomQuestions> {
+  async updateService(
+    questionId: string,
+    updateQuestionDto: UpdateQuestionDto
+  ): Promise<CustomQuestions> {
     try {
       await this.questionsRepository.update(questionId, updateQuestionDto)
+      if (updateQuestionDto.skipped === true) {
+        await this.questionsRepository.markAsNotAnswered(questionId)
+      } else {
+        await this.questionsRepository.markAsAnswered(questionId)
+      }
       return await this.questionsRepository.getQuestionById(questionId)
     } catch (error) {
       throw new Error(error.message)
