@@ -66,7 +66,7 @@ export class AnamnesisRepository {
     createAnamnesisWithLanguageDto: CreateAnamnesisWithLanguageDto,
     aiResponse
   ): Promise<Anamnesis> {
-    if (aiResponse.block !== 'ok') {
+    if (aiResponse.block !== 'no' && aiResponse.block !== '') {
       return await this.prisma.anamnesis
         .create({
           data: {
