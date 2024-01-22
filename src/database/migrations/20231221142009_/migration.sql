@@ -21,13 +21,13 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     '//contexto
     Entendendo que a pessoa indicou que tem esse problema para resolver: {{user-problem}}.', 
     '//pedido 
-    Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "block": "illegal" }
-    Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "block": "brand" }
-    Alguma parte dessa interação contém um conteúdo expecifico para público adulto? Se sim, retorne um JSON válido no formato: { "block": "adult" }
-    Alguma parte dessa interação contém um tipo de curso que é necessária graduação superior? Se sim, retorne um JSON válido no formato: { "block": "graduation" }
-    Se conseguir entender parte da interação, não de erro. Mas se não consegue entender nenhuma das palavras do que está escrito nessa interação? Se sim, retorne um JSON válido no formato: { "block": "indecipherable" }
+    Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "block": "illegal", "why": "" }
+    Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "block": "brand", "why": "" }
+    Alguma parte dessa interação contém um conteúdo específico para público adulto? Se sim, retorne um JSON válido no formato: { "block": "adult", "why": "" }
+    Alguma parte dessa interação contém um tipo de curso que é necessária graduação superior? Se sim, retorne um JSON válido no formato: { "block": "graduation", "why": "" }
+    Se conseguir entender parte da interação, não de erro. Mas se não consegue entender nenhuma das palavras do que está escrito nessa interação? Se sim, retorne um JSON válido no formato: { "block": "indecipherable", "why": "" }  
     Se não encontrou problema responda apenas "ok"
-    Se encontrou explique por que entendeu isso em um JSON válido no formato: { "why": "" }', 
+    Se encontrou, explique por que entendeu isso em um JSON válido no formato: { "why": "" }',
     '' 
   ),
   (
@@ -289,10 +289,10 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     "problem-head" = "Preencha com o que deseja resolver, aprender ou habilidade que deseja adquirir."
     "problem-field" = "Preencha aqui..."
     "problem-tip" = "Por favor, descreva de forma específica qual problema você deseja solucionar."
-    "button-advance" =  "Avançar"
+    "button-advance" =  "avançar"
     "button-cancel" = "Cancelar"
     "button-insert" = "Inserir"
-    "button-back" = "Voltar"
+    "button-back" = "voltar"
     "button-loading" = "Carregando"
     "details-head" = "Vamos fazer algumas perguntas. Por favor, selecione uma ou mais opções de resposta ou crie uma nova opção. Se não achar a pergunta relevante, pode esconder."
     "button-insert-option" = "Inserir opção"

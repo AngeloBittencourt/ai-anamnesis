@@ -76,6 +76,8 @@ export class ChoicesService {
         )
       }
 
+      await this.questionsRepository.markAsAnswered(questionId)
+
       const createChoiceDto: CreateChoiceDto = new CreateChoiceDto(
         questionId,
         createCustomChoiceDto.choiceText,
@@ -90,6 +92,10 @@ export class ChoicesService {
   }
 
   async deleteCustomChoiceService(choiceId: string): Promise<void> {
-    await this.choicesRepository.deleteById(choiceId)
+    const choice = await this.choicesRepository.deleteById(choiceId)
+    const countChoice = await this.questionsRepository.countAsAnswered(choice.questionId)
+    if (countChoice === 0) {
+      await this.questionsRepository.markAsNotAnswered(choice.questionId)
+    }
   }
 }

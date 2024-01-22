@@ -12,7 +12,7 @@ export class ChoicesRepository {
       .create({
         data: {
           ...createChoiceDto,
-          chosen: false
+          chosen: true
         }
       })
       .catch((e) => {
@@ -44,6 +44,9 @@ export class ChoicesRepository {
           id: {
             in: choiceIds
           }
+        },
+        orderBy: {
+          aiQuestion: 'desc'
         }
       })
       .catch((e) => {
@@ -109,8 +112,8 @@ export class ChoicesRepository {
       })
   }
 
-  async deleteById(choiceId: string): Promise<void> {
-    await this.prisma.choice
+  async deleteById(choiceId: string): Promise<Choice> {
+    return await this.prisma.choice
       .delete({
         where: {
           id: choiceId
