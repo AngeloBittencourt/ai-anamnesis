@@ -27,7 +27,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
      Alguma parte dessa interação contém um tipo de curso que é necessária graduação superior? Se sim, retorne um JSON válido no formato: { "block": "graduation" , "why": "" }
      Se conseguir entender parte da interação, não de erro. Mas se não consegue entender nenhuma das palavras do que está escrito nessa interação? Se sim, retorne um JSON válido no formato: { "block": "indecipherable", "why": ""  }
      Se não encontrou problema responda apenas {"block":"no", "why": ""}
-     Se encontrou explique por que entendeu isso em um JSON válido no formato: { "why": "" },
+     Se encontrou explique por que entendeu isso em um JSON válido no formato: { "why": "" }',
     '' 
   ),
   (
