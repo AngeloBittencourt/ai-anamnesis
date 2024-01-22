@@ -20,14 +20,14 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     Responsa tudo em um único JSON válido. Retorne apenas o JSON, sem mais conteúdo usando o seguinte exemplo: {"block": "", "why": ""}', 
     '//contexto
     Entendendo que a pessoa indicou que tem esse problema para resolver: {{user-problem}}.', 
-    '//pedido 
-    Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "block": "illegal", "why": "" }
-    Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "block": "brand", "why": "" }
-    Alguma parte dessa interação contém um conteúdo específico para público adulto? Se sim, retorne um JSON válido no formato: { "block": "adult", "why": "" }
-    Alguma parte dessa interação contém um tipo de curso que é necessária graduação superior? Se sim, retorne um JSON válido no formato: { "block": "graduation", "why": "" }
-    Se conseguir entender parte da interação, não de erro. Mas se não consegue entender nenhuma das palavras do que está escrito nessa interação? Se sim, retorne um JSON válido no formato: { "block": "indecipherable", "why": "" }  
-    Se não encontrou problema responda apenas "ok"
-    Se encontrou, explique por que entendeu isso em um JSON válido no formato: { "why": "" }',
+    '//pedido
+     Alguma parte dessa interação parece conter algum conteúdo ilegal? Se sim, retorne um JSON válido no formato: { "block": "illegal", "why": "" }
+     Alguma parte dessa interação contém o nome de alguma marca? Se sim, retorne um JSON válido no formato: { "block": "brand", "why": ""  }
+     Alguma parte dessa interação contém um conteúdo expecifico para público adulto? Se sim, retorne um JSON válido no formato: { "block": "adult" , "why": "" }
+     Alguma parte dessa interação contém um tipo de curso que é necessária graduação superior? Se sim, retorne um JSON válido no formato: { "block": "graduation" , "why": "" }
+     Se conseguir entender parte da interação, não de erro. Mas se não consegue entender nenhuma das palavras do que está escrito nessa interação? Se sim, retorne um JSON válido no formato: { "block": "indecipherable", "why": ""  }
+     Se não encontrou problema responda apenas {"block":"no", "why": ""}
+     Se encontrou explique por que entendeu isso em um JSON válido no formato: { "why": "" },
     '' 
   ),
   (
