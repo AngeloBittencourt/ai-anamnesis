@@ -39,7 +39,9 @@ export class QuestionsRepository {
           anamnesisId
         },
         include: {
-          choices: true
+          choices: {
+            orderBy: { aiQuestion: 'desc' }
+          }
         }
       })
       .catch((e) => {
@@ -57,7 +59,9 @@ export class QuestionsRepository {
           id: id
         },
         include: {
-          choices: true
+          choices: {
+            orderBy: { aiQuestion: 'desc' }
+          }
         }
       })
       .catch((e) => {
@@ -79,7 +83,9 @@ export class QuestionsRepository {
           anamnesisId
         },
         include: {
-          choices: true
+          choices: {
+            orderBy: { aiQuestion: 'desc' }
+          }
         }
       })
       .catch((e) => {
@@ -181,5 +187,20 @@ export class QuestionsRepository {
         }
         throw e
       })
+  }
+
+  async countAsAnswered(id: string): Promise<number> {
+    return await this.prisma.question.count({
+      where: {
+        id,
+        choices: {
+          some: {
+            chosen: {
+              equals: true
+            }
+          }
+        }
+      }
+    })
   }
 }
