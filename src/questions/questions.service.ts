@@ -79,9 +79,7 @@ export class QuestionsService {
             if (questionsCount === 0) {
               const aiResponse = await this.questionsAiService.getExpertTopic(
                 language.languageDescription,
-                anamnesis.problem,
-                anamnesis.purpose,
-                anamnesis.country
+                anamnesis.problem
               )
 
               const choices = []
@@ -106,9 +104,7 @@ export class QuestionsService {
               const aiResponse = await this.questionsAiService.getExpertAudience(
                 language.languageDescription,
                 anamnesis.problem,
-                prevQuestions,
-                anamnesis.purpose,
-                anamnesis.country
+                prevQuestions
               )
 
               const choices = []
@@ -130,9 +126,7 @@ export class QuestionsService {
               const aiResponse = await this.questionsAiService.getExpertObjective(
                 language.languageDescription,
                 anamnesis.problem,
-                prevQuestions,
-                anamnesis.purpose,
-                anamnesis.country
+                prevQuestions
               )
 
               const choices = []
@@ -153,8 +147,7 @@ export class QuestionsService {
                 language.languageDescription,
                 anamnesis.problem,
                 prevQuestions,
-                anamnesis.purpose,
-                anamnesis.country
+                anamnesis.purpose
               )
 
               const choices = []
@@ -252,8 +245,7 @@ export class QuestionsService {
               language.languageDescription,
               anamnesis.problem,
               prevQuestions,
-              anamnesis.purpose,
-              anamnesis.country
+              anamnesis.purpose
             )
 
             const choices = []
@@ -349,8 +341,7 @@ export class QuestionsService {
               language.languageDescription,
               anamnesis.problem,
               prevQuestions,
-              anamnesis.purpose,
-              anamnesis.country
+              anamnesis.purpose
             )
 
             const choices = []

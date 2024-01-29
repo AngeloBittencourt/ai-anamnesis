@@ -39,17 +39,12 @@ export class QuestionsAiService {
     language: string,
     problem: string,
     questions: Question[],
-    purpose: string,
-    country: string
+    purpose: string
   ): Promise<QuestionAiDto> {
     const baseQuestions = [
       {
         question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
         answer: purpose
-      },
-      {
-        question: 'Qual é o seu país?',
-        answer: country
       }
     ]
     const onelinedQuestions = questions.map((question: Question) => {
@@ -82,21 +77,12 @@ export class QuestionsAiService {
     )
   }
 
-  async getExpertTopic(
-    language: string,
-    problem: string,
-    purpose: string,
-    country: string
-  ): Promise<QuestionAiDto> {
+  async getExpertTopic(language: string, problem: string): Promise<QuestionAiDto> {
     const onelinedQuestions = [
       {
         question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
         answer:
           'Como especialista, expert, autoridade ou profissional no tema, desejo compartilhar meu conhecimento através deste curso'
-      },
-      {
-        question: 'Qual é o seu país?',
-        answer: country
       }
     ]
 
@@ -126,19 +112,13 @@ export class QuestionsAiService {
   async getExpertAudience(
     language: string,
     problem: string,
-    questions: Question[],
-    purpose: string,
-    country: string
+    questions: Question[]
   ): Promise<QuestionAiDto> {
     const baseQuestions = [
       {
         question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
         answer:
           'Como especialista, expert, autoridade ou profissional no tema, desejo compartilhar meu conhecimento através deste curso'
-      },
-      {
-        question: 'Qual é o seu país?',
-        answer: country
       }
     ]
     const onelinedQuestions = questions.map((question: Question) => {
@@ -174,19 +154,13 @@ export class QuestionsAiService {
   async getExpertObjective(
     language: string,
     problem: string,
-    questions: Question[],
-    purpose: string,
-    country: string
+    questions: Question[]
   ): Promise<QuestionAiDto> {
     const baseQuestions = [
       {
         question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
         answer:
           'Como especialista, expert, autoridade ou profissional no tema, desejo compartilhar meu conhecimento através deste curso'
-      },
-      {
-        question: 'Qual é o seu país?',
-        answer: country
       }
     ]
 
