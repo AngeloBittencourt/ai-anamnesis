@@ -68,10 +68,18 @@ export class TutorsRepository {
   }
 
   async remove(id: string): Promise<void> {
-    await this.prisma.tutor.delete({
-      where: {
-        id
-      }
-    })
+    await this.prisma.tutor
+      .delete({
+        where: {
+          id
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
+    return null
   }
 }
