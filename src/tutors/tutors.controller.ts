@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common'
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common'
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
 import { Tutor } from '@prisma/client'
 import { TutorsService } from 'src/tutors/tutors.service'
@@ -134,5 +134,10 @@ export class TutorsController {
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<Tutor> {
     return await this.tutorsService.findOneService(id)
+  }
+
+  @Delete(':id')
+  async remove(@Param('id') id: string): Promise<void> {
+    await this.tutorsService.removeService(id)
   }
 }
