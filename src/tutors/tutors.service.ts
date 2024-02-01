@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { HttpException, Injectable } from '@nestjs/common'
 import { Tutor } from '@prisma/client'
 import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
 import { LanguagesRepository } from './../languages/language.repository'
@@ -150,6 +150,7 @@ export class TutorsService {
     try {
       await this.tutorsRepository.remove(id)
     } catch (error) {
+      console.error(error.message)
       throw new Error(error.message)
     }
   }

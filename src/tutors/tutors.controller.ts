@@ -138,6 +138,6 @@ export class TutorsController {
 
   @Delete(':id')
   async remove(@Param('id') id: string): Promise<void> {
-    await this.tutorsService.removeService(id)
+    return await this.tutorsService.removeService(id)
   }
 }
