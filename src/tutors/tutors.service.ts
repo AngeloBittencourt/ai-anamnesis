@@ -145,4 +145,12 @@ export class TutorsService {
       throw new Error(error.message)
     }
   }
+
+  async removeService(id: string): Promise<void> {
+    try {
+      await this.tutorsRepository.remove(id)
+    } catch (error) {
+      throw new Error(error.message)
+    }
+  }
 }
