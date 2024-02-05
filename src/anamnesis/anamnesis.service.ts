@@ -96,7 +96,6 @@ export class AnamnesisService {
   ): Promise<IAnamnesisResponse> {
     try {
       if (updateAnamnesisDto.purpose) {
-        console.log('entrou')
         await this.questionsRepository.deleteAll(id)
         await this.tutorsRepository.removeAll(id)
       }
