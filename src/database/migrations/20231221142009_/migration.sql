@@ -357,7 +357,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     "faq-question-9" = "Como recebo os dados de acesso?"
     "faq-answer-9" = "Após a aprovação do pagamento, você terá acesso imediato ao ambiente. Como nosso cadastro é feito com uma conta do Google, é importante lembrar qual conta foi usada para fazer a assinatura."
     "faq-question-10" = "Posso acessar pelo celular ou pelo computador?"
-    "faq-answer-10" = "Sim, a plataforma da Lifewide pode ser acessada por qualquer dispositivo que tenha acesso à internet."
+    "faq-answer-10" = "Sim, a plataforma da Netser pode ser acessada por qualquer dispositivo que tenha acesso à internet."
     "faq-question-11" = "Posso baixar o material?"
     "faq-answer-11" = "O conteúdo cadastrado em texto na plataforma pode ser impresso ou salvo em PDF usando o navegador, com exceção dos áudios e vídeos, quando existirem."
     "faq-question-12" = "Quando começa o treinamento?"
@@ -373,7 +373,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     "faq-question-17" = "Posso comprar e dividir o acesso com meu amigo?"
     "faq-answer-17" = "Não, o acesso ao curso é individual. Não pode haver acesso simultâneo e os dados do aluno são anexados ao vídeo, podendo identificar possíveis compartilhamentos indevidos."
     "faq-question-18" = "Como posso entrar em contato para tirar outras dúvidas?"
-    "faq-answer-18" = "Para outras dúvidas, envie um e-mail para help@lifewide.com."', 
+    "faq-answer-18" = "Para outras dúvidas, envie um e-mail para help@netser.ai"', 
     '' 
   ),
   (
