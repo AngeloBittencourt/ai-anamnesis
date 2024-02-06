@@ -82,4 +82,19 @@ export class TutorsRepository {
       })
     return null
   }
+
+  async removeAll(anamnesisId: string) {
+    await this.prisma.tutor
+      .deleteMany({
+        where: {
+          anamnesisId: anamnesisId
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
+  }
 }

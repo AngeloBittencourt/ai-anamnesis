@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common'
 import { LanguagesRepository } from './../languages/language.repository'
 import { QuestionsRepository } from './../questions/questions.repository'
 import { AnamnesisAiService } from './anamnesis-ai.service'
@@ -10,6 +10,7 @@ import {
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto'
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
 import { IAnamnesisResponse } from './interfaces/anamnesis.interface'
+import { TutorsRepository } from 'src/tutors/tutors.repository'
 
 @Injectable()
 export class AnamnesisService {
@@ -17,7 +18,8 @@ export class AnamnesisService {
     private readonly languagesRepository: LanguagesRepository,
     private readonly anamnesisAiService: AnamnesisAiService,
     private readonly anamnesisRepository: AnamnesisRepository,
-    private readonly questionsRepository: QuestionsRepository
+    private readonly questionsRepository: QuestionsRepository,
+    private readonly tutorsRepository: TutorsRepository
   ) {}
 
   async createService(createAnamnesisDto: CreateAnamnesisDto): Promise<IAnamnesisResponse> {
@@ -93,9 +95,14 @@ export class AnamnesisService {
     updateAnamnesisDto: UpdateAnamnesisDto
   ): Promise<IAnamnesisResponse> {
     try {
+      if (updateAnamnesisDto.purpose) {
+        await this.questionsRepository.deleteAll(id)
+        await this.tutorsRepository.removeAll(id)
+      }
       return await this.anamnesisRepository.update(id, updateAnamnesisDto)
     } catch (error) {
-      throw new Error(error.message)
+      console.error(error.message)
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST)
     }
   }
 }
