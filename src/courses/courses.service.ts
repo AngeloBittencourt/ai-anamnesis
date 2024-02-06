@@ -38,7 +38,7 @@ export class CoursesService {
             questions,
             choiceAnswer.choiceText
           )
-
+          //curso expert
           const newCourse = await this.coursesRepository.createCourse(
             anamnesisId,
             aiCourse,
@@ -56,13 +56,13 @@ export class CoursesService {
           tutor,
           questions
         )
-
+        // curso para alunos
         const newCourse = await this.coursesRepository.createCourse(
           anamnesisId,
           aiCourse,
           anamnesis.tutorId,
           language.tld,
-          true
+          false
         )
 
         return newCourse
