@@ -21,13 +21,13 @@ model Language {
 }
 
 model PromptFields {
-  id           Int @id @default(autoincrement())
-  routine      String @db.VarChar(100)
-  method       String @db.VarChar(100)
-  json         String @db.Text
-  context      String @db.Text
-  request      String @db.Text
-  complement   String @db.Text
+  id         Int    @id @default(autoincrement())
+  routine    String @db.VarChar(100)
+  method     String @db.VarChar(100)
+  json       String @db.Text
+  context    String @db.Text
+  request    String @db.Text
+  complement String @db.Text
 
   @@map("prompt_fields")
 }
@@ -87,7 +87,7 @@ model Choice {
   questionId String   @map("question_id")
   chosen     Boolean  @default(false)
   aiQuestion Boolean  @default(true) @map("ai_question")
-  question   Question @relation(fields: [questionId], references: [id])
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@index([questionId], map: "choice_question_id_fkey")
   @@map("choice")

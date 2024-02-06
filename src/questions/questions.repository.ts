@@ -203,4 +203,19 @@ export class QuestionsRepository {
       }
     })
   }
+
+  async deleteAll(anamnesisId: string) {
+    await this.prisma.question
+      .deleteMany({
+        where: {
+          anamnesisId: anamnesisId
+        }
+      })
+      .catch((e) => {
+        if (e instanceof Prisma.PrismaClientKnownRequestError) {
+          console.error(e.code)
+        }
+        throw e
+      })
+  }
 }
