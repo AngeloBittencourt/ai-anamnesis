@@ -49,7 +49,8 @@ export class QuestionsAiService {
     ]
     const onelinedQuestions = questions.map((question: Question) => {
       return {
-        question: question.stem
+        question: question.stem,
+        options: question['choices'].map((choice: Choice) => choice.choiceText)
       }
     })
 
