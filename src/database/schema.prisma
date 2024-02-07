@@ -83,7 +83,7 @@ model Question {
 
 model Choice {
   id         String   @id @default(uuid())
-  choiceText String   @map("choice_text")
+  choiceText String   @map("choice_text") @db.VarChar(320)
   questionId String   @map("question_id")
   chosen     Boolean  @default(false)
   aiQuestion Boolean  @default(true) @map("ai_question")

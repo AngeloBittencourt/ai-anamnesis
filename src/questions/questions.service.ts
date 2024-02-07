@@ -390,7 +390,7 @@ export class QuestionsService {
         anamnesisId
       )
 
-      const previousQuestions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
+      let previousQuestions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
 
       const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
 
@@ -518,16 +518,46 @@ export class QuestionsService {
           await this.choicesRepository.createMany(choices)
           const questions = [await this.questionsRepository.getQuestionById(question.id)]
           return questions
-        } else if (questionsCount > 11) {
+        } else if (questionsCount === 12) {
+          previousQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
+            anamnesisId,
+            12
+          )
+
+          const investigationResponse = await this.questionsAiService.investigationQuestion(
+            language.languageDescription,
+            anamnesis.problem,
+            tutor,
+            previousQuestions
+          )
+
+          const choices = []
+
+          const question = await this.questionsRepository.create(
+            new CreateQuestionDto(anamnesisId, investigationResponse.question)
+          )
+
+          for (const option of investigationResponse.options) {
+            choices.push(new CreateChoiceDto(question.id, option, true))
+          }
+          await this.choicesRepository.createMany(choices)
+          const questions = [await this.questionsRepository.getQuestionById(question.id)]
+          return questions
+        } else if (questionsCount > 12) {
           const investigationResponse = await this.questionsRepository.getNewestsQuestions(
             anamnesis.id,
-            6
+            7
           )
 
           return investigationResponse
         }
       } else {
         if (questionsCount <= 11) {
+          previousQuestions = await this.questionsRepository.getQuestionsByAnamnesisId(
+            anamnesisId,
+            11
+          )
+
           const investigationResponse = await this.questionsAiService.investigationQuestion(
             language.languageDescription,
             anamnesis.problem,
