@@ -6,9 +6,10 @@ export class MessageProducer {
   constructor(private readonly sqsService: SqsService) {}
   async sendMessage(body: any): Promise<void> {
     const message: any = JSON.stringify(body)
+    console.log(body)
     try {
       await this.sqsService.send(process.env.AWS_QUEUE_NAME, {
-        id: body.anamnesisId,
+        id: body.anamnesisId || body.courseId,
         body: message
       })
     } catch (error) {

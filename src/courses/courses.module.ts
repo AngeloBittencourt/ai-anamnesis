@@ -24,6 +24,7 @@ import { CoursesController } from './courses.controller'
 import { CoursesService } from './courses.service'
 import { AnamnesisRepository } from '../anamnesis/anamnesis.repository'
 import { HttpModule } from '@nestjs/axios'
+import { ConsumerService } from 'src/aws/consumer.service'
 
 @Module({
   imports: [PrismaModule, AiInterfaceModule, AnamnesisModule, LanguagesModule, HttpModule],

@@ -125,7 +125,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     Entendendo que o nome do curso é esse: {{course-title}}.
     Entendendo que é um curso de {{course-time}} módulos. ', 
     '//pedido
-    Defina em uma promessa em uma frase que defina qual a principal transformação que seu conhecimento oferece de forma clara, objetiva e atrativa.
+    Defina uma promessa em uma frase que defina qual a principal transformação que seu conhecimento oferece de forma clara, objetiva e atrativa.
     Entendendo que essa promessa é o destino que os alunos precisam chegar quando consome o seu conteúdo. Onde a pessoa vai chegar se fizer esse curso. Deve ser um destino e precisa ser simples de entender e atrativa o suficiente pra que os alunos queiram fazer o curso. Deve ser uma promessa fácil de entender e memorizar facilmente. As pessoas têm que entender a promessa sem que você precise contextualizar o que ela significa, por isso tem que ser simples.
     Essa promessa deve ser persuasiva e atrativa. Na promessa não traga nada referente ao tutor.
     Pra finalizar, é válido que sua promessa possa ser medida ou mensurada, uma promessa que não estabelece formar de saber se foi cumprida acaba perdendo força.
@@ -210,8 +210,9 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     Entendendo que é um curso de {{course-time}} módulos. 
     Entendendo que a promessa do curso é {{course-promise}}.', 
     '//pedido
-    Crie um texto de no mínimo 500 palavras que explique em detalhes com conteúdo do: {{course-module}} , {{course-class}}. 
-    Traga nesse texto todo o conteúdo da aula explicando todos os conceitos. Lembre-se esta aula após gravada deve ter no mínimo 500 palavras.', 
+    Crie o conteúdo da uma aula explicando todos os conceitos com : {{course-module}} , {{course-class}}. 
+    Lembre-se esta aula após gravada deve ter no mínimo 500 palavras.
+    Retorne as quebras de linha com /n', 
     '' 
   ),
   (
@@ -612,7 +613,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     'questions',     
     'getExpertInvestigationTitle',     
     '//json
-    Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio: { "question": {"tutor-question": "Com base nas dores e desejos identificados, sugira cinco títulos criativos e eficazes para o curso que reflitam claramente o valor oferecido:", "tutor-options":[""]}}',     
+    Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio: { "question": {"tutor-question": "Com base nas dores e desejos identificados, escolha qual dos cinco títulos é o mais apropriado para o curso que reflitam claramente o valor oferecido:", "tutor-options":[""]}}',     
     '//contexto
     À medida que avançamos para a etapa final de desenvolvimento do seu curso sobre {{user-problem}}, a escolha de um título que reflita claramente o valor do curso e se conecte diretamente com as dores e desejos do público-alvo é crucial. 
     O título do curso, sendo o primeiro ponto de contato com potenciais alunos, deve ser informativo e atraente, projetado para capturar a essência do que o curso oferece e como ele atende às necessidades do público.',     

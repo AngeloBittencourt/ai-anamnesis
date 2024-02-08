@@ -21,4 +21,9 @@ export class UpdateAnamnesisDto {
 
   @ApiProperty()
   title?: string
+
+  @ApiProperty()
+  promise?: string
+
+  status?: string
 }

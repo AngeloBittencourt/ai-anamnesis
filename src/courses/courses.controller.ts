@@ -44,9 +44,9 @@ export class CoursesController {
     }
   })
   @Get('title')
-  async createCurseTitle(
+  async createCourseTitle(
     @Param('anamnesisId') anamnesisId: string
   ): Promise<{ course: CourseTitle }> {
-    return await this.coursesService.createCurseTitleService(anamnesisId)
+    return await this.coursesService.createCourseTitleService(anamnesisId)
   }
 }

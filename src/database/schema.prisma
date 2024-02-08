@@ -57,6 +57,7 @@ model Anamnesis {
   purpose               String?
   whyBlock              String?    @db.VarChar(800)
   title                 String?    @map("title") @db.VarChar(300)
+  promise               String?    @db.VarChar(300)
   language              Language   @relation(fields: [languageId], references: [id])
   tutor                 Tutor?     @relation(fields: [tutorId], references: [id])
   questions             Question[]

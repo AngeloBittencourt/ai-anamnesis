@@ -39,7 +39,7 @@ export class CoursesRepository {
   async getCategoryData(courseCategory: string): Promise<Category> {
     return await firstValueFrom(
       this.httpService
-        .get(`${process.env.COURSE_API_URL}/category/${courseCategory}`)
+        .get(`${process.env.COURSE_API_URL}/courses/category/${courseCategory}`)
         .pipe(
           map(async (response) => {
             return await response.data
@@ -57,7 +57,7 @@ export class CoursesRepository {
   async courseUpdate(courseId: string, data: Courses): Promise<Courses> {
     return await firstValueFrom(
       this.httpService
-        .patch(`${process.env.COURSE_API_URL}/${courseId}`, data)
+        .patch(`${process.env.COURSE_API_URL}/courses/${courseId}`, data)
         .pipe(
           map(async (response) => {
             return await response.data
@@ -77,11 +77,12 @@ export class CoursesRepository {
     courseInfo: CourseTitleDto,
     tutorId: string,
     language: string,
-    isPublic: boolean
+    isPublic: boolean,
+    promise: string
   ): Promise<{ course: CourseTitle }> {
     return await firstValueFrom(
       this.httpService
-        .post(process.env.COURSE_API_URL, {
+        .post(`${process.env.COURSE_API_URL}/courses`, {
           anamnesis_id: anamnesisId,
           title: courseInfo.title,
           seo_title: courseInfo.seo_title,
@@ -89,6 +90,7 @@ export class CoursesRepository {
           seo_url: courseInfo.seo_url,
           seo_keywords: courseInfo.seo_keywords,
           professional_id: tutorId,
+          promise: promise,
           language: language,
           public: isPublic
         })
