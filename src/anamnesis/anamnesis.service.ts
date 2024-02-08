@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common'
+import { TutorsRepository } from 'src/tutors/tutors.repository'
 import { LanguagesRepository } from './../languages/language.repository'
 import { QuestionsRepository } from './../questions/questions.repository'
 import { AnamnesisAiService } from './anamnesis-ai.service'
@@ -10,10 +11,11 @@ import {
 import { CreateAnamnesisDto } from './dto/create-anamnesis.dto'
 import { UpdateAnamnesisDto } from './dto/update-anamnesis.dto'
 import { IAnamnesisResponse } from './interfaces/anamnesis.interface'
-import { TutorsRepository } from 'src/tutors/tutors.repository'
 
 @Injectable()
 export class AnamnesisService {
+  private purpose: string
+  private country: string
   constructor(
     private readonly languagesRepository: LanguagesRepository,
     private readonly anamnesisAiService: AnamnesisAiService,
@@ -95,7 +97,16 @@ export class AnamnesisService {
     updateAnamnesisDto: UpdateAnamnesisDto
   ): Promise<IAnamnesisResponse> {
     try {
-      if (updateAnamnesisDto.purpose) {
+      const anamnesis = await this.anamnesisRepository.findOne(id)
+ 
+      if (
+        updateAnamnesisDto.purpose !== anamnesis.purpose ||
+        updateAnamnesisDto.country !== anamnesis.country
+      ) {
+        //guarda o proposito e o país anterior
+        this.purpose = updateAnamnesisDto.purpose
+        this.country = updateAnamnesisDto.country
+
         await this.questionsRepository.deleteAll(id)
         await this.tutorsRepository.removeAll(id)
       }
