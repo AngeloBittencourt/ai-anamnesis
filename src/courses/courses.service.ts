@@ -135,7 +135,6 @@ export class CoursesService {
         hasPreviousClass: previous ? true : false,
         previousClass: previous ? { id: previous.id, title: previous.title } : null
       }
-      console.log(fullContent)
       return fullContent
     } catch (error) {
       throw new BadRequestException(error.message)

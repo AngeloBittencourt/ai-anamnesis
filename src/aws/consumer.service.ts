@@ -24,7 +24,6 @@ export class ConsumerService {
   ) {}
   @SqsMessageHandler(process.env.AWS_QUEUE_NAME, false)
   async handleMessage(message: AWS.SQS.Message) {
-    console.log(message)
     const { anamnesisId, courseId }: any = JSON.parse(message.Body) as {
       message: string
       date: string
@@ -51,8 +50,6 @@ export class ConsumerService {
       const {
         data: { course }
       } = await axios.get(`${process.env.COURSE_API_URL}/courses/anamnesis/${anamnesisId}`)
-
-      console.log(course)
 
       const sqs = new AWS.SQS()
       await sqs
@@ -147,7 +144,6 @@ export class ConsumerService {
         })()
       ])
 
-      console.log(modules)
       //course update info
       await Promise.all([
         this.coursesAiService
@@ -210,8 +206,6 @@ export class ConsumerService {
             moduleInfo
           )
           .then((data) => {
-            console.log(data['class-content'])
-
             axios.patch(`${process.env.COURSE_API_URL}/courses/${course.id}`, {
               objection_content: data['class-content']
             })
@@ -236,12 +230,9 @@ export class ConsumerService {
       ]).catch((error) => console.error(error))
     }
     if (courseId) {
-      console.log('entrou aula', courseId)
       const {
         data: { course }
       } = await axios.get(`${process.env.COURSE_API_URL}/courses/${courseId}`)
-
-      console.log(course)
 
       const anamnesis = await this.anamnesisRepository.findOne(course.anamnesisId)
 
@@ -287,7 +278,6 @@ export class ConsumerService {
             course: { modules: fetchedModules }
           }
         } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
-        console.log(fetchedModules)
         moduleInfo = fetchedModules
       } catch (error) {
         console.error(error)

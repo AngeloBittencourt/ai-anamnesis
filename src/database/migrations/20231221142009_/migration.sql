@@ -210,9 +210,11 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     Entendendo que é um curso de {{course-time}} módulos. 
     Entendendo que a promessa do curso é {{course-promise}}.', 
     '//pedido
-    Crie o conteúdo da uma aula explicando todos os conceitos com : {{course-module}} , {{course-class}}. 
+    //pedido
+    Crie um texto de no mínimo 500 palavras que explique em detalhes o conteúdo : {{course-module}} , {{course-class}}. 
+    Traga nesse texto todo o conteúdo da aula explicando todos os conceitos. 
     Lembre-se esta aula após gravada deve ter no mínimo 500 palavras.
-    Retorne as quebras de linha com /n', 
+    Retorne a quebra de linha com /n',
     '' 
   ),
   (

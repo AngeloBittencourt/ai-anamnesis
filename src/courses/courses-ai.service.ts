@@ -374,7 +374,6 @@ export class CoursesAiService {
     }
     const aiResponse = await this.aiInterfaceService.requestToAi(language, questionPrompt)
 
-    console.log(aiResponse.content)
     return aiResponse.content
   }
 
