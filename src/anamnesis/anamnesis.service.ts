@@ -97,9 +97,11 @@ export class AnamnesisService {
     updateAnamnesisDto: UpdateAnamnesisDto
   ): Promise<IAnamnesisResponse> {
     try {
+      const anamnesis = await this.anamnesisRepository.findOne(id)
+ 
       if (
-        updateAnamnesisDto.purpose !== this.purpose ||
-        updateAnamnesisDto.country !== this.country
+        updateAnamnesisDto.purpose !== anamnesis.purpose ||
+        updateAnamnesisDto.country !== anamnesis.country
       ) {
         //guarda o proposito e o país anterior
         this.purpose = updateAnamnesisDto.purpose
