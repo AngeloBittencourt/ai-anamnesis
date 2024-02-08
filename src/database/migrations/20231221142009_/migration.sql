@@ -615,7 +615,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     'questions',     
     'getExpertInvestigationTitle',     
     '//json
-    Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio: { "question": {"tutor-question": "Com base nas dores e desejos identificados, escolha qual dos cinco títulos é o mais apropriado para o curso que reflitam claramente o valor oferecido:", "tutor-options":[""]}}',     
+    Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio: { "question": {"tutor-question": "Escolha uma única opção. Com base nas dores e desejos identificados, escolha qual dos cinco títulos é o mais apropriado para o curso que reflitam claramente o valor oferecido:", "tutor-options":[""]}}',     
     '//contexto
     À medida que avançamos para a etapa final de desenvolvimento do seu curso sobre {{user-problem}}, a escolha de um título que reflita claramente o valor do curso e se conecte diretamente com as dores e desejos do público-alvo é crucial. 
     O título do curso, sendo o primeiro ponto de contato com potenciais alunos, deve ser informativo e atraente, projetado para capturar a essência do que o curso oferece e como ele atende às necessidades do público.',     
@@ -637,7 +637,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     'questions',     
     'getExpertInvestigationPromise',    
     '//json
-    Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio: { "question": {"tutor-question": "Qual é a promessa central do curso que ressoará com o público-alvo, destacando a transformação e os resultados tangíveis que eles podem esperar?", "tutor-options":[""]}}',     
+    Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio: { "question": {"tutor-question": "Escolha uma única opção. Qual é promessa central do curso que ressoará com o público-alvo, destacando a transformação e os resultados tangíveis que eles podem esperar?", "tutor-options":[""]}}',     
     '//contexto
     À medida que finalizamos os preparativos para lançar o curso focado em {{user-problem}}, a definição de uma promessa clara e atraente é fundamental. 
     Esta promessa deve encapsular a transformação que os alunos vivenciarão, indo além das ferramentas e técnicas para alcançar resultados tangíveis. 
