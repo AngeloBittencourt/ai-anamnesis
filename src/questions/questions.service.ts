@@ -515,6 +515,7 @@ export class QuestionsService {
           for (const option of investigationResponse.options) {
             choices.push(new CreateChoiceDto(question.id, option, true))
           }
+          await this.anamnesisRepository.update(anamnesisId, { promise: question.id })
           await this.choicesRepository.createMany(choices)
           const questions = [await this.questionsRepository.getQuestionById(question.id)]
           return questions
@@ -549,7 +550,7 @@ export class QuestionsService {
             7
           )
 
-          return investigationResponse
+          return investigationResponse.reverse()
         }
       } else {
         if (questionsCount <= 11) {
@@ -586,14 +587,14 @@ export class QuestionsService {
               8
             )
 
-            return investigationResponse
+            return investigationResponse.reverse()
           } else {
             const investigationResponse = await this.questionsRepository.getNewestsQuestions(
               anamnesis.id,
               9
             )
 
-            return investigationResponse
+            return investigationResponse.reverse()
           }
         }
       }

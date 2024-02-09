@@ -21,6 +21,8 @@ import { TutorsService } from 'src/tutors/tutors.service'
 import { ConsumerService } from './consumer.service'
 import { AnamnesisRepository } from '../anamnesis/anamnesis.repository'
 import { HttpModule } from '@nestjs/axios'
+import { CoursesService } from 'src/courses/courses.service'
+import { CoursesRepository } from 'src/courses/courses.repository'
 
 AWS.config.update({
   region: process.env.AWS_REGION,
@@ -53,6 +55,7 @@ AWS.config.update({
     LanguagesService,
     TutorsService,
     CoursesAiService,
+    CoursesService,
     QuestionsAiService,
     QuestionsRepository,
     ChoicesRepository,
@@ -63,7 +66,8 @@ AWS.config.update({
     TutorsRepository,
     TutorsAiService,
     PromptService,
-    PromptRepository
+    PromptRepository,
+    CoursesRepository
   ],
   exports: [ConsumerService]
 })

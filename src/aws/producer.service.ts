@@ -8,7 +8,7 @@ export class MessageProducer {
     const message: any = JSON.stringify(body)
     try {
       await this.sqsService.send(process.env.AWS_QUEUE_NAME, {
-        id: body.anamnesisId,
+        id: body.anamnesisId || body.courseId,
         body: message
       })
     } catch (error) {
