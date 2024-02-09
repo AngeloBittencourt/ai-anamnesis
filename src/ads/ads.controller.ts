@@ -13,9 +13,15 @@ export class AdsController {
     return await this.adsService.getEventNamesService(courseId)
   }
 
-  @ApiOperation({ summary: 'Return ads event names' })
+  @ApiOperation({ summary: 'Return ads event content' })
   @Get('content')
   async createEventConent(@Param('courseId') courseId: string) {
     return await this.adsService.createEventContentService(courseId)
+  }
+
+  @ApiOperation({ summary: 'Return ads event calendar' })
+  @Get('calendar')
+  async createEventCalendar(@Param('courseId') courseId: string) {
+    return await this.adsService.createEventCalendarService(courseId)
   }
 }

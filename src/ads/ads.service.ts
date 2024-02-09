@@ -73,4 +73,20 @@ export class AdsService {
 
     await this.adsRepository.createArchetypeRepository(courseId, eventArchetype['event-archetype'])
   }
+
+  public async createEventCalendarService(courseId: string) {
+    const data = await this.getCommonInformation(courseId)
+
+    const ads = (await axios.get(`${process.env.COURSE_API_URL}/courses/ads/${courseId}`)).data
+
+    const eventCalendar = await this.adsAiService.createEventCalendar(
+      data.anamnesis,
+      data.language,
+      data.tutor,
+      data.questions,
+      data.course.promise
+    )
+
+    await this.adsRepository.createCalendarRepository(ads.id, eventCalendar['content-schedule'])
+  }
 }

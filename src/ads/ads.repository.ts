@@ -1,7 +1,7 @@
 import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { AxiosError } from 'axios'
-import { catchError, firstValueFrom, map } from 'rxjs'
+import { firstValueFrom, map } from 'rxjs'
 
 @Injectable()
 export class AdsRepository {
@@ -47,5 +47,31 @@ export class AdsRepository {
       console.error('axios error: ' + error.message)
       throw new BadRequestException(error.message)
     })
+  }
+
+  public async createCalendarRepository(id, calendar) {
+    const updateWeekPromises = calendar.map(async ({ week, themes }) => {
+      const weekData = {
+        week,
+        ...themes.reduce((acc, theme, index) => ({ ...acc, [`theme${index + 1}`]: theme }), {})
+      }
+
+      try {
+        const response = await firstValueFrom(
+          this.httpService.post(
+            `${process.env.COURSE_API_URL}/courses/ads/calendar/${id}`,
+            weekData
+          )
+        )
+        return response.data
+      } catch (error) {
+        console.error('axios error: ' + error.message)
+        throw new BadRequestException(error.message)
+      }
+    })
+
+    await Promise.all(updateWeekPromises)
+
+    console.log(calendar)
   }
 }
