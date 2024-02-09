@@ -776,7 +776,10 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio:{"event-scripts": {
     "script-option-1": "Texto do Anúncio 1",
     "script-option-2": "Texto do Anúncio 2",
-    "script-option-3": "Texto do Anúncio 3" }}',     
+    "script-option-3": "Texto do Anúncio 3",
+    "script-option-4": "Texto do Anúncio 4",
+    "script-option-5": "Texto do Anúncio 5",
+    "script-option-6": "Texto do Anúncio 6" }}',     
     '//contexto
     Estamos na fase final de preparação para o lançamento de um evento online significativo que promete transformar a maneira como nossa audiência enfrenta {{user-problem}}. 
     Este evento, liderado por {{tutor-name}}, um(a) {{tutor-profession}} reconhecido(a) por {{tutor-description}}, visa cumprir a promessa de {{course-promise}}. 

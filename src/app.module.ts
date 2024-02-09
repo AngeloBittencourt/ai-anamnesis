@@ -14,6 +14,7 @@ import { CoursesModule } from './courses/courses.module'
 import { ProducerModule } from './aws/producer.module'
 import { ConfigModule } from '@nestjs/config'
 import { ConsumerModule } from './aws/consumer.module'
+import { AdsModule } from './ads/ads.module'
 
 @Module({
   imports: [
@@ -31,7 +32,8 @@ import { ConsumerModule } from './aws/consumer.module'
     CoursesModule,
     ProducerModule,
     ConsumerModule,
-    PromptsModule
+    PromptsModule,
+    AdsModule
   ],
   controllers: [AppController],
   providers: [AppService]
