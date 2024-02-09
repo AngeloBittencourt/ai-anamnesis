@@ -59,11 +59,22 @@ export class AnamnesisController {
     return await this.anamnesisService.getExplainService(anamnesisId)
   }
 
+  @Patch('purpose/:id')
+  @ApiOperation({ summary: 'Update anamnesis for fields purpose and country' })
+  @ApiResponse({
+    status: 201
+  })
+  async updatePurposeCoutry(
+    @Param('id') id: string,
+    @Body() updateAnamnesisDto: UpdateAnamnesisDto
+  ) {
+    return await this.anamnesisService.updateServicePurposeCountry(id, updateAnamnesisDto)
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Update a anamnesis' })
   @ApiResponse({
-    status: 201,
-    description: 'Return update anamnesis status 201'
+    status: 201
   })
   async update(@Param('id') id: string, @Body() updateAnamnesisDto: UpdateAnamnesisDto) {
     return await this.anamnesisService.updateService(id, updateAnamnesisDto)

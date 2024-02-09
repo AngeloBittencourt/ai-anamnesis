@@ -92,13 +92,13 @@ export class AnamnesisService {
     }
   }
 
-  async updateService(
+  async updateServicePurposeCountry(
     id: string,
     updateAnamnesisDto: UpdateAnamnesisDto
   ): Promise<IAnamnesisResponse> {
     try {
       const anamnesis = await this.anamnesisRepository.findOne(id)
- 
+
       if (
         updateAnamnesisDto.purpose !== anamnesis.purpose ||
         updateAnamnesisDto.country !== anamnesis.country
@@ -110,6 +110,19 @@ export class AnamnesisService {
         await this.questionsRepository.deleteAll(id)
         await this.tutorsRepository.removeAll(id)
       }
+
+      return await this.anamnesisRepository.update(id, updateAnamnesisDto)
+    } catch (error) {
+      console.error(error.message)
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST)
+    }
+  }
+
+  async updateService(
+    id: string,
+    updateAnamnesisDto: UpdateAnamnesisDto
+  ): Promise<IAnamnesisResponse> {
+    try {
       return await this.anamnesisRepository.update(id, updateAnamnesisDto)
     } catch (error) {
       console.error(error.message)
