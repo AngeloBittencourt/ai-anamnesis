@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { SqsService } from '@ssut/nestjs-sqs'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 @Injectable()
 export class MessageProducer {

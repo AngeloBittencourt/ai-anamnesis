@@ -13,6 +13,32 @@ export class QuestionsAiService {
     private readonly promptService: PromptService
   ) {}
 
+  private checkPurpose(purpose: string): string {
+    switch (purpose) {
+      case 'Aluno':
+        return 'Para meu próprio aprendizado e desenvolvimento pessoal'
+
+      case 'Básica':
+        return 'Sou um professor de educação básica'
+        break
+
+      case 'Superior':
+        return 'Sou um professor de educação superior'
+        break
+
+      case 'Expert':
+        return 'Sou um especialista, autoridade ou profissional no tema'
+        break
+
+      case 'Empresa':
+        return 'O curso é destinado a um time de profissionais de uma empresa'
+        break
+
+      default:
+        return 'Propósito não reconhecido'
+    }
+  }
+
   async getFirstQuestion(language: string, problem: string): Promise<QuestionAiDto> {
     const variables = `
       //variáveis
@@ -44,7 +70,7 @@ export class QuestionsAiService {
     const baseQuestions = [
       {
         question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
-        answer: purpose
+        answer: this.checkPurpose(purpose)
       }
     ]
     const onelinedQuestions = questions.map((question: Question) => {
@@ -239,8 +265,16 @@ export class QuestionsAiService {
     language: string,
     problem: string,
     tutor: Tutor,
-    questions: Question[]
+    questions: Question[],
+    purpose: string
   ): Promise<QuestionAiDto> {
+    const baseQuestions = [
+      {
+        question: 'Qual é a principal razão que o inspirou a desenvolver este curso?',
+        answer: this.checkPurpose(purpose)
+      }
+    ]
+
     const onelinedQuestions = questions.map((question: Question) => {
       return {
         question: question.stem,
@@ -252,6 +286,7 @@ export class QuestionsAiService {
       //variáveis
       {{user-problem}} = "${problem}"
       {{user-answers}} = '${JSON.stringify(onelinedQuestions)}'
+      {{base-questions}} = '${JSON.stringify(baseQuestions)}'
       {{tutor-name}} = ${tutor.name}"
       {{tutor-gender}} = ${tutor.gender}"
       {{tutor-age}} = ${tutor.age}"

@@ -529,7 +529,8 @@ export class QuestionsService {
             language.languageDescription,
             anamnesis.problem,
             tutor,
-            previousQuestions
+            previousQuestions,
+            anamnesis.purpose
           )
 
           const choices = []
@@ -563,7 +564,8 @@ export class QuestionsService {
             language.languageDescription,
             anamnesis.problem,
             tutor,
-            previousQuestions
+            previousQuestions,
+            anamnesis.purpose
           )
 
           const choices = []
