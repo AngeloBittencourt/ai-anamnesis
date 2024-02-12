@@ -51,6 +51,12 @@ export class ConsumerService {
         data: { course }
       } = await axios.get(`${process.env.COURSE_API_URL}/courses/anamnesis/${anamnesisId}`)
 
+      //insert webhook
+      await axios.post(`${process.env.COURSE_API_URL}/courses/webhooks/course`, {
+        courseId: course.id,
+        status: 'IN_PROGRESS'
+      })
+
       const sqs = new AWS.SQS()
       await sqs
         .deleteMessage(
@@ -183,10 +189,8 @@ export class ConsumerService {
 
       try {
         const {
-          data: {
-            course: { modules: fetchedModules }
-          }
-        } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
+          course: { modules: fetchedModules }
+        } = await this.coursesService.getClassRoomService(course.id)
         moduleInfo = fetchedModules
       } catch (error) {
         console.error(error)
@@ -228,11 +232,21 @@ export class ConsumerService {
             })
           )
       ]).catch((error) => console.error(error))
+
+      ////update tabela webhook courses
+      await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/course`, {
+        status: 'COMPLETED'
+      })
     }
     if (courseId) {
       const {
         data: { course }
       } = await axios.get(`${process.env.COURSE_API_URL}/courses/${courseId}`)
+
+      await axios.post(`${process.env.COURSE_API_URL}/courses/webhooks/class`, {
+        courseId: courseId,
+        status: 'IN_PROGRESS'
+      })
 
       const anamnesis = await this.anamnesisRepository.findOne(course.anamnesisId)
 
@@ -274,15 +288,14 @@ export class ConsumerService {
 
       try {
         const {
-          data: {
-            course: { modules: fetchedModules }
-          }
-        } = await axios.get(`${process.env.BFF_URL}/classroom/${course.id}`)
+          course: { modules: fetchedModules }
+        } = await this.coursesService.getClassRoomService(course.id)
         moduleInfo = fetchedModules
       } catch (error) {
         console.error(error)
       }
 
+      console.log(moduleInfo)
       for (const module of modules) {
         await Promise.all(
           module.classes.map(async (classe) => {
@@ -384,6 +397,9 @@ export class ConsumerService {
           })
         )
       }
+      await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/class`, {
+        status: 'COMPLETED'
+      })
     }
   }
 }

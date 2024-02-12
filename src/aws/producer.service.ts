@@ -16,4 +16,12 @@ export class MessageProducer {
       throw new Error(error.message)
     }
   }
+
+  //insert course
+
+  //insert classe
+
+  //update course
+
+  //update classe
 }

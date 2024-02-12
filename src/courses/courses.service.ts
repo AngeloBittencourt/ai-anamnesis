@@ -141,6 +141,27 @@ export class CoursesService {
     }
   }
 
+  public async getClassRoomService(id: string): Promise<any> {
+    try {
+      const course = await this.classGenericService(`${process.env.COURSE_API_URL}/courses/${id}`)
+
+      const module = await this.classGenericService(
+        `${process.env.COURSE_API_URL}/courses/${course.course.id}/modules`
+      )
+
+      const embeddedModule = await module.modules.map(async (module) => {
+        await this.classGenericService(
+          `${process.env.COURSE_API_URL}/modules/${module.id}/classes`
+        ).then((data) => (module.classes = data.classes))
+      })
+      await Promise.all(embeddedModule)
+      course.course.modules = module.modules
+      return course
+    } catch (error) {
+      throw new BadRequestException(error.message)
+    }
+  }
+
   private async classGenericService(url: string) {
     return await firstValueFrom(
       this.httpService
