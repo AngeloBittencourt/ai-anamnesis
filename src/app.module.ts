@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
+import { AdsModule } from './ads/ads.module'
 import { AiInterfaceModule } from './ai-interface/ai-interface.module'
 import { AnamnesisModule } from './anamnesis/anamnesis.module'
 import { AppController } from './app.controller'
@@ -14,11 +15,6 @@ import { LanguagesModule } from './languages/languages.module'
 import { PromptsModule } from './prompts/prompt.module'
 import { QuestionsModule } from './questions/questions.module'
 import { TutorsModule } from './tutors/tutors.module'
-import { CoursesModule } from './courses/courses.module'
-import { ProducerModule } from './aws/producer.module'
-import { ConfigModule } from '@nestjs/config'
-import { ConsumerModule } from './aws/consumer.module'
-import { AdsModule } from './ads/ads.module'
 
 @Module({
   imports: [
