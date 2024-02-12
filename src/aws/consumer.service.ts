@@ -295,7 +295,6 @@ export class ConsumerService {
         console.error(error)
       }
 
-      console.log(moduleInfo)
       for (const module of modules) {
         await Promise.all(
           module.classes.map(async (classe) => {
