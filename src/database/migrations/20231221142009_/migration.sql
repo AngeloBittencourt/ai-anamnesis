@@ -255,7 +255,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     'courses', 
     'createQuizz',
     '//json
-    Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio:  {"course": [{ "question-order-number": "", "question-title": "", "question-options": []}]}.', 
+    Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio:  {"course": [{ "question-order-number": "", "question-title": "", "question-options": []}, "correct-answer": ""]}.', 
     '//contexto
     Entendendo que a pessoa indicou que tem esse problema: {{user-problem}} e já respondeu isso {{user-answers}}.
     Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}} e suas especialidades: {{tutor-description}}.
@@ -343,7 +343,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     "gender-male" = "masculino"
     "gender-female" = feminino"
     "gender-neutral" = "neutro"
-        "access-course" = "Acessar o curso"
+    "access-course" = "Acessar o curso"
     "description" = "descrição"
     "course-learnings" = "O que você vai aprender"
     "course-unique" = "Por que este curso é único?"
@@ -373,6 +373,15 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     "practice" = "prática"
     "previous" = "anterior" 
     "next" = "próxima"
+    "sign-in-with-google" = "Entrar com Google"
+    noData = "Sem Dados!"
+    "try-again" = "Tentar Novamente"
+    "you-have-to-be-logged-in" = "Você precisa estar logado para acessar seus cursos"
+    "there-is-no-courses" = "Não há cursos para este usuário."
+    "access-your-account" = "Acesse sua conta para visualizar os cursos da Netser."
+    "clicking-this-button" = "Ao entrar clicando no botão ao lado, você concorda com os"
+    "and" = "e"
+    "of" = "da"
     "create-tutor-head" = "Preencha com os dados do Tutor deste curso. Esses dados ficaram na página do curso." 
     "gender" = "genero" 
     "name" = "nome" 
@@ -380,6 +389,12 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     "profession" = "profissao" 
     "mini-biography" = "Mini biografia"
     "logout" = "logout"
+    "healthy" = "Saúde e bem-estar"
+    "tech" = "Tecnologia"
+    "education" = "Educação"
+    "knowledge" = "Conhecimento geral"
+    "pro" = "Profissional"
+    "skill" = "Habilidades práticas"
     "faq" = "Perguntas Frequentes"
     "faq-question-1" = "Como funciona o curso?"
     "faq-answer-1" = "O curso é criado e ministrado por uma inteligência artificial de forma personalizada. É um curso único."

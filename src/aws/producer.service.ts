@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { SqsService } from '@ssut/nestjs-sqs'
+import axios from 'axios'
 
 @Injectable()
 export class MessageProducer {
@@ -18,10 +19,32 @@ export class MessageProducer {
   }
 
   //insert course
+  async insertCourse(courseId: string) {
+    await axios.post(`${process.env.COURSE_API_URL}/courses/webhooks/course`, {
+      courseId: courseId,
+      status: 'IN_PROGRESS'
+    })
+  }
 
   //insert classe
+  async insertClass(courseId: string) {
+    await axios.post(`${process.env.COURSE_API_URL}/courses/webhooks/class`, {
+      courseId: courseId,
+      status: 'IN_PROGRESS'
+    })
+  }
 
   //update course
+  async updateCourse(courseId: string) {
+    await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/course/${courseId}`, {
+      status: 'COMPLETED'
+    })
+  }
 
   //update classe
+  async updateClass(courseId: string) {
+    await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/class/${courseId}`, {
+      status: 'COMPLETED'
+    })
+  }
 }

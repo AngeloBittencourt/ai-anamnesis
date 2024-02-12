@@ -30,6 +30,23 @@ export class ConsumerService {
     }
 
     if (anamnesisId) {
+      const sqs = new AWS.SQS()
+      await sqs
+        .deleteMessage(
+          {
+            QueueUrl: process.env.AWS_QUEUE_URL,
+            ReceiptHandle: message.ReceiptHandle
+          },
+          (error, data) => {
+            if (error) {
+              console.error(error)
+            } else {
+              console.log(data)
+            }
+          }
+        )
+        .promise()
+
       const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
 
       const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
@@ -56,23 +73,6 @@ export class ConsumerService {
         courseId: course.id,
         status: 'IN_PROGRESS'
       })
-
-      const sqs = new AWS.SQS()
-      await sqs
-        .deleteMessage(
-          {
-            QueueUrl: process.env.AWS_QUEUE_URL,
-            ReceiptHandle: message.ReceiptHandle
-          },
-          (error, data) => {
-            if (error) {
-              console.error(error)
-            } else {
-              console.log(data)
-            }
-          }
-        )
-        .promise()
 
       const [, bonus, modules] = await Promise.all([
         this.coursesAiService
@@ -234,11 +234,28 @@ export class ConsumerService {
       ]).catch((error) => console.error(error))
 
       ////update tabela webhook courses
-      await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/course`, {
+      await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/course/${course.id}`, {
         status: 'COMPLETED'
       })
     }
     if (courseId) {
+      const sqs = new AWS.SQS()
+      await sqs
+        .deleteMessage(
+          {
+            QueueUrl: process.env.AWS_QUEUE_URL,
+            ReceiptHandle: message.ReceiptHandle
+          },
+          (error, data) => {
+            if (error) {
+              console.error(error)
+            } else {
+              console.log(data)
+            }
+          }
+        )
+        .promise()
+
       const {
         data: { course }
       } = await axios.get(`${process.env.COURSE_API_URL}/courses/${courseId}`)
@@ -262,23 +279,6 @@ export class ConsumerService {
           answers: question['choices'].map((choice: Choice) => choice.choiceText)
         }
       })
-
-      const sqs = new AWS.SQS()
-      await sqs
-        .deleteMessage(
-          {
-            QueueUrl: process.env.AWS_QUEUE_URL,
-            ReceiptHandle: message.ReceiptHandle
-          },
-          (error, data) => {
-            if (error) {
-              console.error(error)
-            } else {
-              console.log(data)
-            }
-          }
-        )
-        .promise()
 
       let moduleInfo
 
@@ -397,7 +397,7 @@ export class ConsumerService {
           })
         )
       }
-      await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/class`, {
+      await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/class/${courseId}`, {
         status: 'COMPLETED'
       })
     }
