@@ -309,7 +309,9 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     "tutor-more-info-cta" = "Inserir informações"
     "tutor-course-time" = "Em quantas semanas você gostaria de resolver esse problema?"
     "insert-tutor" = "Inserir tutor"
-    "error-message" = "Olá, ainda não posso ajudar com esse assunto. Por favor, descreva de forma breve e especifica outro tema. Tentar Novamente"
+    "error-message" = "Olá, ainda não posso ajudar com esse assunto."
+    "new-theme" =  "Por favor, descreva de forma breve e especifica outro tema."
+    "try-again"=  "Tentar Novamente"
     "3-weeks" = "3 semanas"
     "4-weeks" = "4 semanas"
     "5-weeks" = "5 semanas"
@@ -568,7 +570,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     '//json
     Forneça uma resposta JSON compatível com o RFC8259 seguindo este formato sem desvio: { "question": {"tutor-question": "", "tutor-options":[]}}',     
     '//contexto
-    Entendendo que a pessoa indicou que tem esse problema: {{user_problem}} e já respondeu isso {{user_answers}}.
+    Entendendo que a pessoa indicou que tem esse problema: {{user_problem}} e já respondeu isso {{user_answers}} {{base-questions}}.
     Considere que hipoteticamente você é uma pessoa com o nome: {{tutor-name}}, seu gênero é {{tutor-gender}}, sua idade {{tutor-age}}, é sua profissão é {{tutor-profession}}, suas especialidades: {{tutor-description}} e você vai criar um curso.',     
     '//pedido
     Sabendo que vamos oferecer um curso online rápido para ela, formule uma pergunta para que a pessoa fosse mais especifica em relação ao problema apresentado de forma que possamos ajudar ela com uma solução.',
