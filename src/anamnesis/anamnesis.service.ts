@@ -100,8 +100,8 @@ export class AnamnesisService {
       const anamnesis = await this.anamnesisRepository.findOne(id)
 
       if (
-        updateAnamnesisDto.purpose !== anamnesis.purpose ||
-        updateAnamnesisDto.country !== anamnesis.country
+        updateAnamnesisDto.purpose !== this.purpose ||
+        updateAnamnesisDto.country !== this.country
       ) {
         //guarda o proposito e o país anterior
         this.purpose = updateAnamnesisDto.purpose
