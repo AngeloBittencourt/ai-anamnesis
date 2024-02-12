@@ -14,6 +14,11 @@ import { LanguagesModule } from './languages/languages.module'
 import { PromptsModule } from './prompts/prompt.module'
 import { QuestionsModule } from './questions/questions.module'
 import { TutorsModule } from './tutors/tutors.module'
+import { CoursesModule } from './courses/courses.module'
+import { ProducerModule } from './aws/producer.module'
+import { ConfigModule } from '@nestjs/config'
+import { ConsumerModule } from './aws/consumer.module'
+import { AdsModule } from './ads/ads.module'
 
 @Module({
   imports: [
@@ -31,7 +36,8 @@ import { TutorsModule } from './tutors/tutors.module'
     CoursesModule,
     ProducerModule,
     ConsumerModule,
-    PromptsModule
+    PromptsModule,
+    AdsModule
   ],
   controllers: [AppController],
   providers: [AppService]
