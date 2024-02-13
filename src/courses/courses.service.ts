@@ -1,4 +1,7 @@
+import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import axios, { AxiosError } from 'axios'
+import { catchError, firstValueFrom, map } from 'rxjs'
 import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
 import { LanguagesRepository } from './../languages/language.repository'
 import { QuestionsRepository } from './../questions/questions.repository'
@@ -6,9 +9,6 @@ import { TutorsRepository } from './../tutors/tutors.repository'
 import { CoursesAiService } from './courses-ai.service'
 import { CoursesRepository } from './courses.repository'
 import { CourseTitle } from './interfaces/Course.interface'
-import axios, { AxiosError } from 'axios'
-import { catchError, firstValueFrom, map } from 'rxjs'
-import { HttpService } from '@nestjs/axios'
 
 @Injectable()
 export class CoursesService {
@@ -25,27 +25,35 @@ export class CoursesService {
   async createCourseTitleService(anamnesisId: string): Promise<{ course: CourseTitle }> {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
-
     const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
-
     const questions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
 
     await this.anamnesisRepository.update(anamnesisId, { status: 'COMPLETED' })
 
     try {
       if (anamnesis.title) {
-        const questionTitle = await this.questionsRepository.getQuestionById(anamnesis.title)
-        const choiceTitle = questionTitle.choices.find((question) => question.chosen === true)
-        const questionPromise = await this.questionsRepository.getQuestionById(anamnesis.promise)
-        const choicePromise = questionPromise.choices.find((question) => question.chosen === true)
+        const questionData = await this.questionsRepository
+          .getQuestionById(anamnesis.title)
+          .then((response) => {
+            return {
+              choiceTitle: response.choices.find((question) => question.chosen === true),
+              questionTitleSkipped: response.skipped
+            }
+          })
 
-        if (questionTitle.skipped === false && choiceTitle) {
+        const choicePromise = await this.questionsRepository
+          .getQuestionById(anamnesis.promise)
+          .then((response) => {
+            return response.choices.find((question) => question.chosen === true)
+          })
+
+        if (questionData.questionTitleSkipped === false && questionData.choiceTitle) {
           const aiCourse = await this.coursesAiService.createExpertTitle(
             anamnesis,
             language.languageDescription,
             tutor,
             questions,
-            choiceTitle.choiceText
+            questionData.choiceTitle.choiceText
           )
           //curso expert
           const newCourse = await this.coursesRepository.createCourse(
