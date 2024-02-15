@@ -318,6 +318,50 @@ export class ConsumerService {
                   content: createdClassesData['class-content']
                 }
               )
+              // const updateClassesData = await this.coursesAiService.aditionalClasses(
+              //   anamnesis,
+              //   language.languageDescription,
+              //   tutor,
+              //   onelinedQuestions,
+              //   course.title,
+              //   course.promise,
+              //   data
+              // )
+              // await axios.patch(
+              //   `${process.env.COURSE_API_URL}/courses/${course.id}/modules/moduleId/classes/${data.id}`,
+              //   {
+              //     example: updateClassesData.example,
+              //     wrapup: updateClassesData.wrapup,
+              //     lifewide: updateClassesData.lifewide
+              //   }
+              // )
+
+              // const createdQuizz = await this.coursesAiService.createQuizz(
+              //   anamnesis,
+              //   language.languageDescription,
+              //   tutor,
+              //   onelinedQuestions,
+              //   course.title,
+              //   course.promise,
+              //   data
+              // )
+
+              // createdQuizz.map(async (quizz) => {
+              //   try {
+              //     await axios.post(`${process.env.COURSE_API_URL}/courses/${classe.id}/quizz`, {
+              //       order: quizz.order,
+              //       question: quizz.question,
+              //       option1: quizz.answers[0],
+              //       option2: quizz.answers[1],
+              //       option3: quizz.answers[2],
+              //       option4: quizz.answers[3],
+              //       answer: quizz.correct
+              //     })
+              //   } catch (error) {
+              //     console.error(error)
+              //     throw new Error(error.message)
+              //   }
+              // })
             } catch (error) {
               console.error(error)
               throw new Error(error.message)
