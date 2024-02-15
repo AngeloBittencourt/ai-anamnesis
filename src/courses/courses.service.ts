@@ -25,9 +25,9 @@ export class CoursesService {
   async createCourseTitleService(anamnesisId: string): Promise<{ course: CourseTitle }> {
     const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
 
-    if (anamnesis.status === 'COMPLETED') {
-      return null
-    }
+    // if (anamnesis.status === 'COMPLETED') {
+    //   return null
+    // }
 
     const language = await this.languagesRepository.getLanguageId(anamnesis.languageId)
     const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
