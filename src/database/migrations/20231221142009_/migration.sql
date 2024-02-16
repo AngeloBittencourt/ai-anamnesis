@@ -360,7 +360,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
   "open-last-class" = "Open last class"
   "open-class-list" = "Open classes list"
   "close-classroom" = "Exit classroom"
-  "class-list" = "Class list"
+  "class-list" = "Classes list"
   "close-class-list" = "Close class list"
   "module-not-found" = "No module found."
   "module" = "Module"
