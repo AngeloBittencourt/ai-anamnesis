@@ -69,10 +69,6 @@ export class ConsumerService {
       } = await axios.get(`${process.env.COURSE_API_URL}/courses/anamnesis/${anamnesisId}`)
 
       //insert webhook
-      await axios.post(`${process.env.COURSE_API_URL}/courses/webhooks/course`, {
-        courseId: course.id,
-        status: 'IN_PROGRESS'
-      })
 
       const [, bonus, modules] = await Promise.all([
         this.coursesAiService
@@ -91,6 +87,9 @@ export class ConsumerService {
                   category_id: data.id
                 })
               )
+              .catch((err) => {
+                console.error(err)
+              })
           ),
 
         //aula bonus
@@ -109,6 +108,9 @@ export class ConsumerService {
                 future_title: data.bonusFuture
               })
               .then((res) => res.data.course)
+              .catch((err) => {
+                console.error(err)
+              })
           ),
 
         //modules
@@ -162,13 +164,17 @@ export class ConsumerService {
             course.promise
           )
           .then((data) =>
-            axios.patch(`${process.env.COURSE_API_URL}/courses/${course.id}`, {
-              description: data.description,
-              puv: data.puv,
-              learnings: data.learn,
-              is_for: data.is_for,
-              is_not: data.is_not
-            })
+            axios
+              .patch(`${process.env.COURSE_API_URL}/courses/${course.id}`, {
+                description: data.description,
+                puv: data.puv,
+                learnings: data.learn,
+                is_for: data.is_for,
+                is_not: data.is_not
+              })
+              .catch((err) => {
+                console.error(err)
+              })
           ),
 
         this.coursesAiService
@@ -185,6 +191,9 @@ export class ConsumerService {
               prerequisites: data.prerequisites
             })
           )
+          .catch((err) => {
+            console.error(err)
+          })
       ])
 
       try {
@@ -234,9 +243,6 @@ export class ConsumerService {
       ]).catch((error) => console.error(error))
 
       ////update tabela webhook courses
-      await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/course/${course.id}`, {
-        status: 'COMPLETED'
-      })
     }
     if (courseId) {
       const sqs = new AWS.SQS()
@@ -259,11 +265,6 @@ export class ConsumerService {
       const {
         data: { course }
       } = await axios.get(`${process.env.COURSE_API_URL}/courses/${courseId}`)
-
-      await axios.post(`${process.env.COURSE_API_URL}/courses/webhooks/class`, {
-        courseId: courseId,
-        status: 'IN_PROGRESS'
-      })
 
       const anamnesis = await this.anamnesisRepository.findOne(course.anamnesisId)
 
@@ -440,9 +441,6 @@ export class ConsumerService {
           })
         )
       }
-      await axios.patch(`${process.env.COURSE_API_URL}/courses/webhooks/class/${courseId}`, {
-        status: 'COMPLETED'
-      })
     }
   }
 }
