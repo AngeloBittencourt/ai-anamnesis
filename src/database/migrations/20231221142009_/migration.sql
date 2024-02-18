@@ -229,11 +229,11 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     Entendendo que a promessa do curso é {{course-promise}}.', 
     '//pedido
     Para esse módulo {{course-module}} e essa aula {{course-class}}.
-    Traga exemplo possível de mercado para essa aula.
+    Traga um possível exemplo de mercado para essa aula.
     Traga um wrap-up para esse aula.
-    Traga uma proposta de prática imaginando a metodologia lifewide learning. Já traga como uma tarefa como se fosse o aluno já lendo o que deve fazer. 
-    Lembrando que não precisa entregar, executar a tarefa só ajuda o aluno a melhorar o que aprendeu.
-    Não crie novas chaves no objeto apenas retorne conforme o exmplo.', 
+    Traga uma proposta de prática imaginando a metodologia lifewide learning. 
+    Lembrando que não precisa entregar, executar a tarefa só ajudar o aluno a melhorar o que aprendeu.
+    Não crie novas chaves no objeto apenas retorne conforme o exemplo.', 
     '' 
   ),
   (
@@ -361,7 +361,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
   "open-class-list" = "Open classes list"
   "close-classroom" = "Exit classroom"
   "class-list" = "Classes list"
-  "close-class-list" = "Close class list"
+  "close-class-list" = "Close classes list"
   "module-not-found" = "No module found."
   "module" = "Module"
   "class-not-found" = "No class found."
