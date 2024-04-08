@@ -170,6 +170,7 @@ export class CoursesAiService {
         {{tutor-profession}} =  "${tutor.job}"
         {{tutor-description}} = "${tutor.bio}"
         {{course-time}} = "${anamnesis.duration}"
+        {{class-quantity}} = "${anamnesis.classes}"
         {{course-title}} = "${title}"`
 
     const data: GetPromptDto = {
