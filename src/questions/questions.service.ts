@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common'
 import { Choice, Question } from '@prisma/client'
 import { PrismaService } from 'src/database/prisma.service'
 import { CreateChoiceDto } from '../choices/dto/create-choice.dto'
@@ -29,6 +29,9 @@ export class QuestionsService {
   async findAllService(anamnesisId: string): Promise<CustomQuestions[]> {
     try {
       const anamnesis = await this.anamnesisRepository.findOne(anamnesisId)
+      if (!anamnesis) {
+        throw new HttpException('Invalid anamnesis', HttpStatus.NOT_FOUND)
+      }
       switch (anamnesis.purpose) {
         case 'Expert':
           {
@@ -361,7 +364,7 @@ export class QuestionsService {
           break
       }
     } catch (error) {
-      throw new Error(error.message)
+      throw new HttpException(error.message, error.status)
     }
   }
 
@@ -393,6 +396,10 @@ export class QuestionsService {
       let previousQuestions = await this.questionsRepository.getAnsweredQuestions(anamnesisId)
 
       const tutor = await this.tutorsRepository.findOne(anamnesis.tutorId)
+
+      if (!tutor) {
+        throw new HttpException('Tutor invalid or not selected', HttpStatus.NOT_FOUND)
+      }
 
       if (anamnesis.purpose === 'Expert') {
         if (questionsCount === 6) {
@@ -601,7 +608,7 @@ export class QuestionsService {
         }
       }
     } catch (error) {
-      throw new Error(error.message)
+      throw new HttpException(error.message, error.status)
     }
   }
 }

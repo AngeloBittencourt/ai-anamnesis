@@ -1,4 +1,4 @@
-import { HttpException, Injectable } from '@nestjs/common'
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common'
 import { Tutor } from '@prisma/client'
 import { AnamnesisRepository } from './../anamnesis/anamnesis.repository'
 import { LanguagesRepository } from './../languages/language.repository'
@@ -134,15 +134,19 @@ export class TutorsService {
         ...createTutorDto
       })
     } catch (error) {
-      throw new Error(error.message)
+      throw new HttpException(error.message.replace(/\n/g, ''), HttpStatus.BAD_REQUEST)
     }
   }
 
   async findOneService(id: string): Promise<Tutor> {
     try {
-      return await this.tutorsRepository.findOne(id)
+      const t = await this.tutorsRepository.findOne(id)
+      if (!t) {
+        throw new HttpException('Not found', HttpStatus.NOT_FOUND)
+      }
+      return t
     } catch (error) {
-      throw new Error(error.message)
+      throw new HttpException(error.message.replace(/\n/g, ''), HttpStatus.NOT_FOUND)
     }
   }
 
@@ -151,7 +155,7 @@ export class TutorsService {
       await this.tutorsRepository.remove(id)
     } catch (error) {
       console.error(error.message)
-      throw new Error(error.message)
+      throw new HttpException(error.message.replace(/\n/g, ''), HttpStatus.NOT_FOUND)
     }
   }
 }

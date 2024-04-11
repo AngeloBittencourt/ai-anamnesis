@@ -19,7 +19,7 @@ export class PromptRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })

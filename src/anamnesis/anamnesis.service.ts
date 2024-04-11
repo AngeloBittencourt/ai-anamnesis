@@ -67,7 +67,7 @@ export class AnamnesisService {
       return result
     } catch (error) {
       console.error(error)
-      throw new Error(error.message)
+      throw new HttpException(error.message.replace(/\n/g, ''), HttpStatus.BAD_REQUEST)
     }
   }
 
@@ -88,7 +88,7 @@ export class AnamnesisService {
       await this.anamnesisRepository.update(anamnesisId, aiExplain)
       return aiExplain
     } catch (error) {
-      throw new Error(error.message)
+      throw new HttpException(error.message.replace(/\n/g, ''), HttpStatus.BAD_REQUEST)
     }
   }
 
@@ -96,9 +96,11 @@ export class AnamnesisService {
     id: string,
     updateAnamnesisDto: UpdateAnamnesisDto
   ): Promise<IAnamnesisResponse> {
+    const anamnesis = await this.anamnesisRepository.findOne(id)
+    if (!anamnesis) {
+      throw new HttpException('Id not found', HttpStatus.NOT_FOUND)
+    }
     try {
-      const anamnesis = await this.anamnesisRepository.findOne(id)
-
       if (
         updateAnamnesisDto.purpose !== this.purpose ||
         updateAnamnesisDto.country !== this.country
@@ -110,7 +112,6 @@ export class AnamnesisService {
         await this.questionsRepository.deleteAll(id)
         await this.tutorsRepository.removeAll(id)
       }
-
       return await this.anamnesisRepository.update(id, updateAnamnesisDto)
     } catch (error) {
       console.error(error.message)
