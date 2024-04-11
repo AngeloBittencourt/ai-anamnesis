@@ -111,7 +111,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
     Entendendo que o nome do curso é esse: {{course-title}}.', 
     '//pedido
     Preciso que você formule a ementa de um curso de {{course-time}} módulos. Para cada módulo explique qual o beneficio de aprender esse módulo e que dor ele resolve.
-    Para cada módulo, traga 2 aulas em um array simples. Retorne apenas o JSON, com o título de cada módulo e o array com os títulos das aulas.', 
+    Para cada módulo, traga {{class-quantity}} aulas em um array simples. Retorne apenas o JSON, com o título de cada módulo e o array com os títulos das aulas.', 
     '' 
   ),
   (
@@ -290,7 +290,7 @@ INSERT INTO `prompt_fields` (`routine`, `method`, `json`, `context`, `request`, 
   "button-tutors" = "Tutors"
   "button-investigation" = "Investigation"
   "button-course" = "Course"
-  "problem-head" = "Fill in with what you want to solve, learn, or the skill you wish to acquire."
+  "problem-head" = "Fill in here what you want to study, learn, skill you wish to acquire or project you want to develop."
   "problem-field" = "Fill in here..."
   "problem-tip" = "Be specific"
   "button-advance" = "Next"

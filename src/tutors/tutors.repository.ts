@@ -15,7 +15,7 @@ export class TutorsRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
@@ -28,7 +28,7 @@ export class TutorsRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
@@ -43,16 +43,18 @@ export class TutorsRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
   }
 
   async findOne(id: string): Promise<Tutor> {
+    console.log(id)
+    if (id === null) id = 'notExists'
     return await this.prisma.tutor.findUnique({ where: { id } }).catch((e) => {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        console.error(e.code)
+        console.error(e.message)
       }
       throw e
     })
@@ -61,7 +63,7 @@ export class TutorsRepository {
   async updateone(id: string, data: UpdateTutorDto): Promise<Tutor> {
     return await this.prisma.tutor.update({ where: { id }, data }).catch((e) => {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        console.error(e.code)
+        console.error(e.message)
       }
       throw e
     })
@@ -76,7 +78,7 @@ export class TutorsRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
@@ -92,7 +94,7 @@ export class TutorsRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })

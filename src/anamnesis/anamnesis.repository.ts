@@ -15,7 +15,7 @@ export class AnamnesisRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
@@ -31,7 +31,7 @@ export class AnamnesisRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
@@ -56,7 +56,7 @@ export class AnamnesisRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
@@ -77,7 +77,7 @@ export class AnamnesisRepository {
         })
         .catch((e) => {
           if (e instanceof Prisma.PrismaClientKnownRequestError) {
-            console.error(e.code)
+            console.error(e.message)
           }
           throw e
         })
@@ -91,7 +91,7 @@ export class AnamnesisRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
@@ -109,7 +109,7 @@ export class AnamnesisRepository {
       })
       .catch((e) => {
         if (e instanceof Prisma.PrismaClientKnownRequestError) {
-          console.error(e.code)
+          console.error(e.message)
         }
         throw e
       })
