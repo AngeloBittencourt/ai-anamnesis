@@ -11,6 +11,9 @@ export class UpdateAnamnesisDto {
   duration?: number
 
   @ApiProperty()
+  classes?: number
+
+  @ApiProperty()
   explain?: string
 
   @ApiProperty()
