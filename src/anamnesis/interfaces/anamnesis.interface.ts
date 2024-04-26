@@ -8,6 +8,7 @@ export interface IAnamnesisResponse {
   tutorId: string
   additionalInformation: string
   duration: number
+  classes: number
   explain: string
   tokenId: string
   country: string
