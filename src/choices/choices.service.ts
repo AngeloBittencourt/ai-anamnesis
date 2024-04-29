@@ -54,7 +54,8 @@ export class ChoicesService {
         await this.questionsRepository.markAsAnswered(questionId)
       }
     } catch (error) {
-      throw new Error(error.message)
+      console.error(error)
+      throw new HttpException('choice not found', HttpStatus.NOT_FOUND)
     }
   }
 
