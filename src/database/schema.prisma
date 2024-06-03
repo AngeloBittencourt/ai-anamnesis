@@ -50,7 +50,7 @@ model Anamnesis {
   tutorId               String?    @map("tutor_id")
   additionalInformation String?    @map("additional_information")
   duration              Int        @default(4) //semanas
-  classes               Int        @default(5) //aulas
+  classes               Int        @default(5) //au
   explain               String?    @db.VarChar(1000)
   tokenId               String?    @default(uuid()) @map("token_id")
   country               String?

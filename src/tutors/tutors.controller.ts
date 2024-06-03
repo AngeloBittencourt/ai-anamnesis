@@ -19,7 +19,6 @@ export class TutorsController {
           {
             name: 'Lúcia Ferreira',
             job: 'Especialista em Restauro',
-            avatar: 'https://development-life-wide-s3-images.s3.us-east-2.amazonaws.com/w-3-50.jpg',
             anamnesisId: 'e7ad05b9-bb78-4256-a49d-799b0361db61',
             gender: 'Feminino',
             age: 52,
@@ -32,7 +31,6 @@ export class TutorsController {
           {
             name: 'Isabel Moreira',
             job: 'Caligrafa Artística',
-            avatar: 'https://development-life-wide-s3-images.s3.us-east-2.amazonaws.com/w-1-40.jpg',
             anamnesisId: 'e7ad05b9-bb78-4256-a49d-799b0361db61',
             gender: 'Feminino',
             age: 45,
@@ -45,7 +43,6 @@ export class TutorsController {
           {
             name: 'Hugo Sotero',
             job: 'Designer Gráfico',
-            avatar: 'https://development-life-wide-s3-images.s3.us-east-2.amazonaws.com/m-2-30.jpg',
             anamnesisId: 'e7ad05b9-bb78-4256-a49d-799b0361db61',
             gender: 'Masculino',
             age: 38,
@@ -90,7 +87,7 @@ export class TutorsController {
         example: {
           name: 'Lúcia Ferreira',
           job: 'Especialista em Restauro',
-          avatar: 'https://development-life-wide-s3-images.s3.us-east-2.amazonaws.com/w-3-50.jpg',
+          avatar: 'https://development--wide-s3-images.s3.us-east-2.amazonaws.com/w-3-50.jpg',
           anamnesisId: 'e7ad05b9-bb78-4256-a49d-799b0361db61',
           gender: 'Feminino',
           age: 52,
@@ -118,7 +115,6 @@ export class TutorsController {
         example: {
           name: 'Lúcia Ferreira',
           job: 'Especialista em Restauro',
-          avatar: 'https://development-life-wide-s3-images.s3.us-east-2.amazonaws.com/w-3-50.jpg',
           anamnesisId: 'e7ad05b9-bb78-4256-a49d-799b0361db61',
           gender: 'Feminino',
           age: 52,

@@ -5,9 +5,7 @@ import { firstValueFrom, map } from 'rxjs'
 
 @Injectable()
 export class AdsRepository {
-  constructor(private readonly httpService: HttpService) {
-    // initialize
-  }
+  constructor(private readonly httpService: HttpService) {}
 
   public async createScriptRepository(courseId, script) {
     return await firstValueFrom(
